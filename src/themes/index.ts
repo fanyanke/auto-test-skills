@@ -19,6 +19,7 @@ export interface ThemeGradients {
     800: string;
     900: string;
     950: string;
+    checkLabel: string;
   };
   bg: {
     50: string;
@@ -64,6 +65,8 @@ export const themes: Record<string, Theme> = {
         800: '#1f2937',
         900: '#111827',
         950: '#030712',
+        // checkLabel字体色
+        checkLabel: '#606266',
       },
       bg: {
         50: '#fafafa',
@@ -102,6 +105,8 @@ export const themes: Record<string, Theme> = {
         800: '#166534',
         900: '#14532d',
         950: '#052e16',
+        // checkLabel字体色
+        checkLabel: '#606266',
       },
       bg: {
         50: '#f0fdfa',

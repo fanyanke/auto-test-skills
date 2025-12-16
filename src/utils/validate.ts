@@ -11,6 +11,16 @@ export const isEmail = (email: string): boolean => {
 };
 
 /**
+ * 验证账号
+ * @param account 账号
+ * @returns
+ */
+export const isAccount = (account: string): boolean => {
+  const reg = /^\w{6,16}$/;
+  return reg.test(account);
+};
+
+/**
  * 验证手机号
  */
 export const isPhone = (phone: string): boolean => {
@@ -32,4 +42,14 @@ export const isIdCard = (idCard: string): boolean => {
 export const isUrl = (url: string): boolean => {
   const reg = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
   return reg.test(url);
+};
+
+/**
+ * 验证账号是否合法，[不能为空，需满足手机号/账号/身份证三种任意格式]
+ * @param account 账号
+ * @returns '' | boolean，为空字符串代表输入账号为空，否则进行正则匹配
+ */
+export const isAccountValid = (account: string): string | boolean => {
+  if (!account) return '';
+  return isPhone(account) || isAccount(account) || isIdCard(account);
 };

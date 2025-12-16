@@ -1,5 +1,5 @@
 <template>
-  <div class="default-layout">
+  <div class="default-layout size-full flex flex-col">
     <HeaderLayout />
 
     <ElMain class="layout-main">

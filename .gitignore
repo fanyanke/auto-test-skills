@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 
 *lock.yaml
+*lock.json
 
 auto-imports.d.ts
 components.d.ts

@@ -1,15 +1,216 @@
 <template>
-  <div class="text-primary login-layout flex min-h-screen items-center justify-center bg-gray-50">
-    登录
+  <div class="login-layout relative">
+    <div class="login-form rounded-lg absolute right-56 size-full top-40">
+      <div class="welcome text-4xl text-center mb-8">您好，欢迎登录</div>
+      <!-- 输入区域 -->
+      <ElForm ref="loginFormRef" :model="formState" :rules="rules">
+        <ElFormItem prop="account">
+          <ElInput
+            maxlength="18"
+            class="h-14"
+            v-model="formState.account"
+            placeholder="请输入账号/手机号/身份证号"
+          />
+        </ElFormItem>
+        <ElFormItem prop="password">
+          <ElInput
+            class="h-14"
+            v-model="formState.password"
+            placeholder="请输入密码"
+            show-password
+          />
+        </ElFormItem>
+      </ElForm>
 
-    <el-text class="mx-1" type="primary">Primary</el-text>
+      <!-- 协议区域 -->
+      <div class="flex items-center">
+        <ElTooltip
+          :visible="agreeTooltipVisible"
+          placement="top"
+          content="请先阅读并同意用户协议与隐私政策"
+        >
+          <ElCheckbox v-model="agree"> </ElCheckbox>
+        </ElTooltip>
+
+        <div class="agree-text pl-2">
+          <span> 同意 </span>
+          <span style="color: var(--color-primary)"> 《用户协议》 </span>
+          <span>与</span>
+          <span style="color: var(--color-primary)"> 《隐私政策》 </span>
+        </div>
+      </div>
+
+      <!-- 密码操作 -->
+      <div class="flex items-center justify-between">
+        <ElCheckbox v-model="rememberPassword" label="记住密码" />
+        <ElButton type="text">忘记密码？</ElButton>
+      </div>
+
+      <!-- 登录按钮 -->
+      <ElButton :loading="loginLoading" id="captcha-button" class="w-full !h-14 mt-8" type="primary"
+        >登录</ElButton
+      >
+    </div>
   </div>
+  <div id="captcha-element"></div>
 </template>
 
-<script lang="ts" setup></script>
+<script lang="ts" setup>
+import type { FormInstance } from 'element-plus';
+import { ElMessage } from 'element-plus';
+import { useRouter } from 'vue-router';
+import '@/lib/AliyunCaptcha';
+import { loginSevice, checkLoginVerifyService } from '@/api';
+import { isAccountValid } from '@/utils/validate';
+import { encrypt } from '@/utils/CryptoUtil';
+import { ResponseCode } from '@/utils/Const';
+import useUserStore from '@/stores/user';
+import { storageLoginSuccessInfo } from '@/utils/storage';
+
+const userStore = useUserStore();
+const router = useRouter();
+
+/**
+ * 验证账号/身份证/手机号
+ */
+const validateAccount = (_rule: any, value: string, callback: any) => {
+  const validRes = isAccountValid(value);
+  if (validRes === '') {
+    callback(new Error('账号/手机号/身份证号不能为空'));
+  } else if (!validRes) {
+    callback(new Error('账号/手机号/身份证号格式不正确'));
+  } else {
+    callback();
+  }
+};
+
+const rules = {
+  account: [{ required: true, validator: validateAccount, trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+};
+
+const loginFormRef = ref<FormInstance>();
+
+const formState = reactive({
+  account: '',
+  password: '',
+});
+const agree = ref(false);
+const agreeTooltipVisible = ref(false);
+const rememberPassword = ref(false);
+const loginLoading = ref(false);
+
+function loginSubmitFunc() {
+  // 对输入进行校验
+  loginFormRef.value?.validate(valid => {
+    if (valid) {
+      const param = {
+        username: encrypt(formState.account),
+        password: encrypt(formState.password),
+        /* role: 'student',
+        loginMethod: 'gateway',
+        captchaKey: '',
+        captchaValue: '',
+        clazzNumber: '', */
+      };
+      // 登录
+      loginSevice(param)
+        .then(resp => {
+          const { data } = resp;
+
+          if (resp.code === ResponseCode.SUCCESS && data && data.id) {
+            // 登录成功将用户信息与token存储到store
+            userStore.setUserInfo(data);
+            userStore.setToken(data.token);
+            storageLoginSuccessInfo(data, data.token);
+            // 跳转到首页
+            router.push('/');
+          } else {
+            ElMessage.error(resp.message);
+          }
+        })
+        .catch(err => {
+          ElMessage.error(err.message);
+        })
+        .finally(() => {
+          loginLoading.value = false;
+        });
+    }
+  });
+}
+
+/*---------- 滑块验证码 ---------*/
+async function captchaVerifyCallback(captchaVerifyParam: string) {
+  // 校验输入的格式
+  loginFormRef.value?.validate(valid => {
+    if (!valid) {
+      // 如果输入格式不符唤起错误提示
+      loginFormRef.value?.validateField();
+      return;
+    }
+  });
+  // 检查是否勾选了同意协议
+  if (!agree.value) {
+    agreeTooltipVisible.value = true;
+    setTimeout(() => {
+      agreeTooltipVisible.value = false;
+    }, 2500);
+    return;
+  }
+
+  loginLoading.value = true;
+  const verifyCodeRes = await checkLoginVerifyService({ captchaVerifyParam });
+  return {
+    captchaResult: verifyCodeRes.data.verifyResult,
+  };
+}
+
+function onBizResultCallback(bizResult: boolean) {
+  if (bizResult) {
+    loginSubmitFunc();
+  }
+}
+
+onMounted(() => {
+  /*---------- 滑块验证码 ---------*/
+  window.initAliyunCaptcha?.({
+    SceneId: 'b5s5iei6', // 场景ID。根据步骤二新建验证场景后，您可以在验证码场景列表，获取该场景的场景ID
+    prefix: 'yzoec0', // 身份标。开通阿里云验证码2.0后，您可以在控制台概览页面的实例基本信息卡片区域，获取身份标
+    mode: 'popup', // 验证码模式。popup表示要集成的验证码模式为弹出式。无需修改
+    element: '#captcha-element', // 页面上预留的渲染验证码的元素，与原代码中预留的页面元素保持一致。
+    button: '#captcha-button', // 触发验证码弹窗的元素。button表示单击登录按钮后，触发captchaVerifyCallback函数。您可以根据实际使用的元素修改element的值
+    captchaVerifyCallback: captchaVerifyCallback, // 业务请求(带验证码校验)回调函数，无需修改
+    onBizResultCallback: onBizResultCallback, // 业务请求结果回调函数，无需修改
+    language: 'cn', // 验证码语言类型，支持简体中文（cn）、繁体中文（tw）、英文（en）
+  });
+});
+
+onUnmounted(() => {
+  // 必须删除相关元素，否则再次mount多次调用 initAliyunCaptcha 会导致多次回调 captchaVerifyCallback
+  document.getElementById('aliyunCaptcha-mask')?.remove();
+  document.getElementById('aliyunCaptcha-window-popup')?.remove();
+});
+</script>
 
 <style lang="scss" scoped>
 .login-layout {
   color: var(--text-600);
+
+  .login-form {
+    width: 520px;
+    height: 474px;
+    border: 1px solid red;
+    padding: 40px 42px 40px 38px;
+
+    .el-form-item {
+      margin-bottom: 32px;
+    }
+
+    .agree-text {
+      font-size: 14px;
+      color: var(--text-checkLabel);
+      font-weight: 500;
+    }
+  }
 }
 </style>

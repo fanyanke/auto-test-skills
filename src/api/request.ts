@@ -6,9 +6,14 @@ import axios, {
 } from 'axios';
 import { ElMessage } from 'element-plus';
 
+import { getUnifyToken } from '@/utils';
+import { HeaderParamConst } from '@/utils/Const';
+import Consts from '@/utils/Const';
+
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_APP_BASE_API,
+  // baseURL: import.meta.env.VITE_APP_BASE_API,
+  baseURL: location.origin,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json;charset=UTF-8',
@@ -18,10 +23,13 @@ const service: AxiosInstance = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   (config: any) => {
-    const token = localStorage.getItem('token');
+    const token = getUnifyToken();
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers[HeaderParamConst.UNIFY_TOKEN_KEY] = token;
     }
+    config.headers![Consts.HeaderParamConst.TIMESTAMP_KEY] = window.GLOBAL_T
+      ? window.GLOBAL_T
+      : new Date().getTime();
     return config;
   },
   (error: AxiosError) => {

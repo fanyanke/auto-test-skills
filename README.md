@@ -205,20 +205,20 @@ pnpm build:green
 export const themes = {
   default: {
     colors: {
-      primary: '#409eff',   // 主色
-      success: '#67c23a',   // 成功色
-      warning: '#e6a23c',   // 警告色
-      danger: '#f56c6c',    // 危险色
-      info: '#909399',      // 信息色
+      primary: '#409eff', // 主色
+      success: '#67c23a', // 成功色
+      warning: '#e6a23c', // 警告色
+      danger: '#f56c6c', // 危险色
+      info: '#909399', // 信息色
     },
   },
   green: {
     colors: {
-      primary: '#10b981',   // 主色
-      success: '#34d399',   // 成功色
-      warning: '#fbbf24',   // 警告色
-      danger: '#ef4444',    // 危险色
-      info: '#6b7280',      // 信息色
+      primary: '#10b981', // 主色
+      success: '#34d399', // 成功色
+      warning: '#fbbf24', // 警告色
+      danger: '#ef4444', // 危险色
+      info: '#6b7280', // 信息色
     },
   },
 };
@@ -242,31 +242,31 @@ export const themes = {
 ```scss
 // 基础主题色
 .header {
-  color: var(--color-primary);      // 主色
-  background: var(--color-success);  // 成功色
+  color: var(--color-primary); // 主色
+  background: var(--color-success); // 成功色
 }
 
 // 阶梯色 - 文字
 .title {
-  color: var(--text-900);    // 深色文字
+  color: var(--text-900); // 深色文字
 }
 
 .subtitle {
-  color: var(--text-600);    // 中等文字
+  color: var(--text-600); // 中等文字
 }
 
 .description {
-  color: var(--text-400);    // 浅色文字
+  color: var(--text-400); // 浅色文字
 }
 
 // 阶梯色 - 背景
 .card {
-  background: var(--bg-50);       // 浅色背景
+  background: var(--bg-50); // 浅色背景
   border: 1px solid var(--bg-200); // 稍深边框
 }
 
 .sidebar {
-  background: var(--bg-900);  // 深色背景
+  background: var(--bg-900); // 深色背景
 }
 ```
 
@@ -277,7 +277,7 @@ export const themes = {
   <div class="container">
     <!-- 使用主题色 -->
     <el-button type="primary">主色按钮</el-button>
-    
+
     <!-- 使用阶梯色 -->
     <h1 style="color: var(--text-900)">深色标题</h1>
     <p style="color: var(--text-600)">正文内容</p>
@@ -288,20 +288,20 @@ export const themes = {
 
 ### 阶梯色使用建议
 
-| 级别 | 变量名 | 推荐用途 |
-|------|--------|---------|
-| **文字颜色** | | |
-| 900-950 | `--text-900` | 主标题、重要文字 |
-| 700-800 | `--text-700` | 次级标题 |
-| 500-600 | `--text-600` | 正文内容、标准文字 |
-| 300-400 | `--text-400` | 辅助说明、次要信息 |
-| 50-200 | `--text-200` | 禁用状态、占位符 |
-| **背景颜色** | | |
-| 900-950 | `--bg-900` | 深色背景、侧边栏 |
-| 700-800 | `--bg-800` | 深色卡片 |
-| 500-600 | `--bg-500` | 中性背景 |
-| 100-300 | `--bg-100` | 浅色卡片、区块背景 |
-| 50 | `--bg-50` | 页面背景、极浅背景 |
+| 级别         | 变量名       | 推荐用途           |
+| ------------ | ------------ | ------------------ |
+| **文字颜色** |              |                    |
+| 900-950      | `--text-900` | 主标题、重要文字   |
+| 700-800      | `--text-700` | 次级标题           |
+| 500-600      | `--text-600` | 正文内容、标准文字 |
+| 300-400      | `--text-400` | 辅助说明、次要信息 |
+| 50-200       | `--text-200` | 禁用状态、占位符   |
+| **背景颜色** |              |                    |
+| 900-950      | `--bg-900`   | 深色背景、侧边栏   |
+| 700-800      | `--bg-800`   | 深色卡片           |
+| 500-600      | `--bg-500`   | 中性背景           |
+| 100-300      | `--bg-100`   | 浅色卡片、区块背景 |
+| 50           | `--bg-50`    | 页面背景、极浅背景 |
 
 ### 添加新主题
 
@@ -335,7 +335,7 @@ purple: {
 
 ```env
 VITE_APP_TITLE=人工智能数字学习平台
-VITE_APP_BASE_API=/api
+VITE_APP_BASE_API=https://xk.epubedu.com
 VITE_APP_PORT=5678
 VITE_THEME=purple
 ```
