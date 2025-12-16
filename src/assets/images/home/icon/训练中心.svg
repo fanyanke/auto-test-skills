@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="100px" height="100px" viewBox="0 0 100 100" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs>
+        <linearGradient x1="5.9883986%" y1="6.44063317%" x2="45.5868081%" y2="100%" id="linearGradient-1">
+            <stop stop-color="#FFF8C8" offset="0%"></stop>
+            <stop stop-color="#F88A0A" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="3.86133005%" y1="-2.77555756e-14%" x2="95.9401366%" y2="93.904568%" id="linearGradient-2">
+            <stop stop-color="#FFC668" offset="0%"></stop>
+            <stop stop-color="#FFDA6D" offset="13.7741812%"></stop>
+            <stop stop-color="#F88A0B" offset="48.008632%"></stop>
+            <stop stop-color="#FFDA6D" offset="83.6374563%"></stop>
+            <stop stop-color="#FFC668" offset="100%"></stop>
+        </linearGradient>
+        <rect id="path-3" x="10.7142857" y="0" width="89.2857143" height="89.2857143" rx="17.8571429"></rect>
+        <filter x="-4.5%" y="-4.5%" width="109.0%" height="109.0%" filterUnits="objectBoundingBox" id="filter-4">
+            <feGaussianBlur stdDeviation="4" in="SourceAlpha" result="shadowBlurInner1"></feGaussianBlur>
+            <feOffset dx="0" dy="0" in="shadowBlurInner1" result="shadowOffsetInner1"></feOffset>
+            <feComposite in="shadowOffsetInner1" in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="shadowInnerInner1"></feComposite>
+            <feColorMatrix values="0 0 0 0 1   0 0 0 0 1   0 0 0 0 1  0 0 0 0.8 0" type="matrix" in="shadowInnerInner1"></feColorMatrix>
+        </filter>
+        <linearGradient x1="3.86133005%" y1="-2.77555756e-14%" x2="96.7777243%" y2="94.7587636%" id="linearGradient-5">
+            <stop stop-color="#F88A0A" offset="0%"></stop>
+            <stop stop-color="#F0C798" offset="13.5735205%"></stop>
+            <stop stop-color="#FFFFFF" offset="49.3280157%"></stop>
+            <stop stop-color="#F0C798" offset="83.2277098%"></stop>
+            <stop stop-color="#F88A0A" offset="100%"></stop>
+        </linearGradient>
+        <rect id="path-6" x="0" y="10.6071429" width="89.2857143" height="89.2857143" rx="17.8571429"></rect>
+        <filter x="-3.9%" y="-3.9%" width="107.8%" height="107.8%" filterUnits="objectBoundingBox" id="filter-7">
+            <feGaussianBlur stdDeviation="3.5" in="SourceAlpha" result="shadowBlurInner1"></feGaussianBlur>
+            <feOffset dx="0" dy="0" in="shadowBlurInner1" result="shadowOffsetInner1"></feOffset>
+            <feComposite in="shadowOffsetInner1" in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="shadowInnerInner1"></feComposite>
+            <feColorMatrix values="0 0 0 0 1   0 0 0 0 1   0 0 0 0 1  0 0 0 0.4 0" type="matrix" in="shadowInnerInner1"></feColorMatrix>
+        </filter>
+        <linearGradient x1="50%" y1="1.52152535%" x2="50%" y2="100%" id="linearGradient-8">
+            <stop stop-color="#FFFFFF" offset="0%"></stop>
+            <stop stop-color="#FFECCC" offset="100%"></stop>
+        </linearGradient>
+        <path d="M18.0687579,20.9984946 L3.80451255,14.6535971 C3.03443511,14.2432803 2.11059079,14.2432803 1.34051335,14.6535971 C0.525909074,15.0935544 0.013069189,15.939727 6.87659735e-06,16.8653871 L6.87659735e-06,33.0548495 C-0.0022792143,34.0420448 0.565598801,34.9418384 1.45776332,35.3646302 L15.7535086,41.7165269 C16.1140085,41.8985096 16.5130084,41.9947505 16.9172582,41.9965003 C17.3635081,41.9825017 17.8010079,41.8565136 18.1895078,41.6342847 C18.9945076,41.1845774 19.5002574,40.3411575 19.5195074,39.4189951 L19.5195074,23.2102845 C19.4728848,22.2640049 18.9168909,21.4173666 18.0670079,20.9984946 L18.0687579,20.9984946 Z M39.4012509,10.4697445 C39.9962507,9.20986414 39.3995009,7.73125456 38.0660013,7.16955791 L23.0300062,0.429198053 C21.7365716,-0.143066018 20.2616922,-0.143066018 18.9682576,0.429198053 L3.9305125,7.16955791 C3.3444533,7.41102353 2.8687204,7.86115019 2.59526294,8.43293792 C2.00376314,9.69281827 2.60051294,11.1714278 3.9305125,11.7331245 L19.7505073,18.7884544 C20.1355072,18.9809362 20.562507,19.087676 21.0035069,19.0964252 C21.4361703,19.0805997 21.8609262,18.9757611 22.2512565,18.7884544 L38.0712513,11.7331245 C38.6538874,11.4883497 39.1269155,11.0390156 39.4012509,10.4697445 L39.4012509,10.4697445 Z M42,33.0565994 L42,16.8706366 C41.9826472,15.9466651 41.4709296,15.1030122 40.6595004,14.6605965 C39.9130732,14.2450711 39.0099388,14.2234765 38.2445012,14.602852 L23.880506,20.9984946 C23.0457562,21.4272038 22.5102564,22.2758732 22.4805064,23.2120343 L22.4805064,39.4714901 C22.4945064,40.3761542 22.9915062,41.2108249 23.810506,41.6815302 C24.2007558,41.8880106 24.6382557,42 25.0827556,42 C25.4870054,42 25.8895053,41.9090086 26.2465052,41.7200266 L40.5982505,35.3681298 C41.4680002,34.9289216 42.01225,34.0312568 41.99825,33.0583492 L42,33.0565994 Z" id="path-9"></path>
+        <filter x="-16.7%" y="-11.9%" width="133.3%" height="133.3%" filterUnits="objectBoundingBox" id="filter-10">
+            <feOffset dx="0" dy="2" in="SourceAlpha" result="shadowOffsetOuter1"></feOffset>
+            <feGaussianBlur stdDeviation="2" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur>
+            <feComposite in="shadowBlurOuter1" in2="SourceAlpha" operator="out" result="shadowBlurOuter1"></feComposite>
+            <feColorMatrix values="0 0 0 0 0.851987092   0 0 0 0 0.561279991   0 0 0 0 0.0629249613  0 0 0 1 0" type="matrix" in="shadowBlurOuter1"></feColorMatrix>
+        </filter>
+    </defs>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="首页" transform="translate(-986, -574)">
+            <g id="编组-11" transform="translate(375, 574)">
+                <g id="训练中心" transform="translate(611, 0)">
+                    <g id="矩形">
+                        <use fill="url(#linearGradient-1)" fill-rule="evenodd" xlink:href="#path-3"></use>
+                        <use fill="black" fill-opacity="1" filter="url(#filter-4)" xlink:href="#path-3"></use>
+                        <rect stroke="url(#linearGradient-2)" stroke-width="0.892857143" stroke-linejoin="square" x="11.1607143" y="0.446428571" width="88.3928571" height="88.3928571" rx="17.8571429"></rect>
+                    </g>
+                    <g id="矩形备份-2">
+                        <use fill-opacity="0.3" fill="#FFFFFF" fill-rule="evenodd" xlink:href="#path-6"></use>
+                        <use fill="black" fill-opacity="1" filter="url(#filter-7)" xlink:href="#path-6"></use>
+                        <rect stroke="url(#linearGradient-5)" stroke-width="1.17481203" stroke-linejoin="square" x="0.587406015" y="11.1945489" width="88.1109023" height="88.1109023" rx="17.8571429"></rect>
+                    </g>
+                    <g id="形状" transform="translate(24, 34.6071)">
+                        <use fill="black" fill-opacity="1" filter="url(#filter-10)" xlink:href="#path-9"></use>
+                        <use fill="url(#linearGradient-8)" fill-rule="evenodd" xlink:href="#path-9"></use>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
