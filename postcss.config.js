@@ -8,9 +8,16 @@ export default {
       selectorBlackList: [], // 忽略转换的选择器
       replace: true, // 直接替换而不是添加备用属性
       mediaQuery: false, // 是否转换媒体查询中的 px
-      minPixelValue: 1, // 最小转换数值，小于此值的 px 不会被转换
+      minPixelValue: 2, // 最小转换数值，设为 2 可保护 1px 边框不被转换
       unitPrecision: 5, // 保留小数位数
-      exclude: /node_modules/i, // 排除 node_modules 目录
+      exclude: (file) => {
+        // 允许转换 element-plus 的样式
+        if (file.includes('node_modules/element-plus')) {
+          return false;
+        }
+        // 排除其他 node_modules
+        return /node_modules/.test(file);
+      },
     },
   },
 };

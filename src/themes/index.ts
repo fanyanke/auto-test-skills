@@ -45,7 +45,7 @@ export const themes: Record<string, Theme> = {
   default: {
     name: '默认主题',
     colors: {
-      primary: '#409eff',
+      primary: '#022B9A',
       success: '#67c23a',
       warning: '#e6a23c',
       danger: '#f56c6c',

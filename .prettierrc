@@ -6,6 +6,5 @@
   "trailingComma": "all",
   "endOfLine": "auto",
   "arrowParens": "avoid",
-  "bracketSpacing": true,
-  "plugins": ["prettier-plugin-tailwindcss"]
+  "bracketSpacing": true
 }

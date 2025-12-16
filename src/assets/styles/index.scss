@@ -1,5 +1,6 @@
 /* 全局基础样式 */
 @use './variables.scss' as *;
+@use './element.scss';
 
 * {
   margin: 0;

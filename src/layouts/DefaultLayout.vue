@@ -1,11 +1,15 @@
 <template>
   <div class="default-layout">
-    <main class="layout-main">
+    <HeaderLayout />
+
+    <ElMain class="layout-main">
       <router-view />
-    </main>
+    </ElMain>
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import HeaderLayout from '@/components/common/header/Index.vue';
+</script>
 
 <style scoped lang="scss"></style>

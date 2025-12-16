@@ -9,6 +9,7 @@ module.exports = {
     'eslint:recommended',
     'plugin:vue/vue3-recommended',
     'plugin:@typescript-eslint/recommended',
+    'prettier', // 必须放在最后，禁用与 Prettier 冲突的规则
   ],
   parser: 'vue-eslint-parser',
   parserOptions: {
@@ -36,12 +37,5 @@ module.exports = {
         ignores: [],
       },
     ],
-
-    // 代码风格规则
-    semi: ['error', 'always'],
-    'comma-dangle': ['error', 'always-multiline'],
-    'object-curly-spacing': ['error', 'always'],
-    'array-bracket-spacing': ['error', 'never'],
-    'space-in-parens': ['error', 'never'],
   },
 };
