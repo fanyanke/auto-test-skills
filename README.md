@@ -1,10 +1,10 @@
-# view-ai-literacy
+# view-ai-study
 
 > AI 素养课程学习与赛事平台
 
 ## 🎯 项目简介
 
-view-ai-literacy 是一个基于 Vue3 + Vite + TypeScript 的前端项目
+view-ai-study 是一个基于 Vue3 + Vite + TypeScript 的前端项目
 
 ## ⚡ 技术栈
 
@@ -76,7 +76,7 @@ pnpm format
 ## 📁 项目结构
 
 ```
-view-ai-literacy/
+view-ai-study/
 ├── public/                  # 静态资源
 ├── src/
 │   ├── api/                # API 接口

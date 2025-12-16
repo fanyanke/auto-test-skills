@@ -2,7 +2,7 @@
  * 本地存储工具
  */
 
-const STORAGE_PREFIX = 'ai_literacy_';
+const STORAGE_PREFIX = 'ai_study_';
 
 export const storage = {
   /**
