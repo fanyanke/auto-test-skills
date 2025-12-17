@@ -1,5 +1,6 @@
 import { StoreConst } from './Const';
 import Consts from './Const';
+import { encrypt, decrypt } from './CryptoUtil';
 
 /**
  * 本地存储工具
@@ -227,5 +228,65 @@ function clearLoginSuccessInfo() {
   removeToken();
   removeUnifyToken();
 }
+
+/**
+ * 保存记住的账号密码（加密存储）
+ * @param account 账号（原始值）
+ * @param password 密码（原始值）
+ */
+export const storageRememberPassword = (account: string, password: string) => {
+  const timestamp = Date.now();
+  // 加密账号和密码
+  const encryptedAccount = encrypt(account, timestamp);
+  const encryptedPassword = encrypt(password, timestamp);
+
+  // 存储加密后的数据和时间戳
+  Local.set('REMEMBER_ACCOUNT', encryptedAccount);
+  Local.set('REMEMBER_PASSWORD', encryptedPassword);
+  Local.set('REMEMBER_TIMESTAMP', String(timestamp));
+  Local.set('REMEMBER_FLAG', 'true');
+};
+
+/**
+ * 获取记住的账号密码（解密后的原始值）
+ * @returns 返回记住的账号密码，如果未记住则返回 null
+ */
+export const getRememberPassword = (): { account: string; password: string } | null => {
+  const flag = Local.get<string>('REMEMBER_FLAG');
+  if (flag !== 'true') return null;
+
+  const encryptedAccount = Local.get<string>('REMEMBER_ACCOUNT');
+  const encryptedPassword = Local.get<string>('REMEMBER_PASSWORD');
+  const timestamp = Local.get<string>('REMEMBER_TIMESTAMP');
+
+  if (!encryptedAccount || !encryptedPassword || !timestamp) {
+    return null;
+  }
+
+  try {
+    const timestampNum = Number(timestamp);
+
+    // 解密账号和密码
+    const account = decrypt(encryptedAccount, timestampNum);
+    const password = decrypt(encryptedPassword, timestampNum);
+
+    return { account, password };
+  } catch (error) {
+    console.error('解密记住的密码失败:', error);
+    // 解密失败时清除数据
+    clearRememberPassword();
+    return null;
+  }
+};
+
+/**
+ * 清除记住的密码
+ */
+export const clearRememberPassword = () => {
+  Local.remove('REMEMBER_ACCOUNT');
+  Local.remove('REMEMBER_PASSWORD');
+  Local.remove('REMEMBER_TIMESTAMP');
+  Local.remove('REMEMBER_FLAG');
+};
 
 export { storageLoginSuccessInfo, clearLoginSuccessInfo };

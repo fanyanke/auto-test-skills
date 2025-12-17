@@ -77,7 +77,12 @@ import { isAccountValid } from '@/utils/validate';
 import { encrypt } from '@/utils/CryptoUtil';
 import { ResponseCode } from '@/utils/Const';
 import useUserStore from '@/stores/user';
-import { storageLoginSuccessInfo } from '@/utils/storage';
+import {
+  storageLoginSuccessInfo,
+  getRememberPassword,
+  storageRememberPassword,
+  clearRememberPassword,
+} from '@/utils/storage';
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -136,6 +141,15 @@ function loginSubmitFunc() {
           const { data } = resp;
 
           if (resp.code === ResponseCode.SUCCESS && data && data.id) {
+            // 处理记住密码
+            if (rememberPassword.value) {
+              // 保存加密后的账号密码
+              storageRememberPassword(formState.account, formState.password);
+            } else {
+              // 清除记住的密码
+              clearRememberPassword();
+            }
+
             // 登录成功将用户信息与token存储到store
             userStore.setUserInfo(data);
             userStore.setToken(data.token);
@@ -196,7 +210,23 @@ function handleAgreeClick(type: AgreeEnum) {
   }
 }
 
+// 监听记住密码复选框变化
+const watchRememberPassword = watch(rememberPassword, newVal => {
+  // 如果取消勾选记住密码，立即清除存储
+  if (!newVal) {
+    clearRememberPassword();
+  }
+});
+
 onMounted(() => {
+  // 检查是否有记住的密码，如果有则自动填充
+  const remembered = getRememberPassword();
+  if (remembered) {
+    formState.account = remembered.account;
+    formState.password = remembered.password;
+    rememberPassword.value = true;
+  }
+
   /*---------- 滑块验证码 ---------*/
   window.initAliyunCaptcha?.({
     SceneId: 'b5s5iei6', // 场景ID。根据步骤二新建验证场景后，您可以在验证码场景列表，获取该场景的场景ID
@@ -214,6 +244,7 @@ onUnmounted(() => {
   // 必须删除相关元素，否则再次mount多次调用 initAliyunCaptcha 会导致多次回调 captchaVerifyCallback
   document.getElementById('aliyunCaptcha-mask')?.remove();
   document.getElementById('aliyunCaptcha-window-popup')?.remove();
+  watchRememberPassword();
 });
 </script>
 
