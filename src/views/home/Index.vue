@@ -3,7 +3,9 @@
     <!-- 首屏跳转list列表 -->
     <div class="home-list flex flex-row gap-14 justify-center">
       <div
-        class="item flex flex-col items-center justify-center gap-4 text-xl"
+        @click="gotoMoreClickPathFunc(item.path as keyof typeof gotoMoreClickMap)"
+        class="item flex flex-col items-center justify-center gap-4 text-xl mouse-hover-float"
+        :class="{ '!cursor-not-allowed': notOpenRouteList.includes(item.path) }"
         v-for="item in list"
         :key="item.path"
       >
@@ -17,7 +19,12 @@
       <div class="course-layout flex flex-col gap-8">
         <div class="title flex items-center justify-between">
           <span class="text-50">课程</span>
-          <img class="size-7" :src="MoreIcon" alt="" />
+          <img
+            @click="gotoMoreClickPathFunc('/course')"
+            class="size-7 cursor-pointer"
+            :src="MoreIcon"
+            alt=""
+          />
         </div>
         <div class="content p-6 flex flex-row gap-5">
           <img class="cover" :src="CourseCover" alt="" />
@@ -32,7 +39,7 @@
             <div class="validity-time text-200 mb-4 text-sm">有效期至2025-12-17</div>
             <div class="course-info-card flex gap-4">
               <div
-                class="info-item bg-white rounded-lg p-3"
+                class="info-item bg-white rounded-lg p-3 gap-1 flex flex-col mouse-hover-float-shadow"
                 v-for="item in courseInfoCardList"
                 :key="item.content"
               >
@@ -56,7 +63,12 @@
           <div class="p-6 exam-layout relative">
             <div class="title flex items-center justify-between mb-4">
               <span class="text-50">考试中心</span>
-              <img class="size-6" :src="MoreIcon" alt="" />
+              <img
+                @click="gotoMoreClickPathFunc('/exam-center')"
+                class="size-6 cursor-pointer"
+                :src="MoreIcon"
+                alt=""
+              />
             </div>
             <hr class="mb-6" />
             <div class="content">
@@ -80,19 +92,29 @@
                   </div>
                 </div>
               </div>
-              <ElButton class="h-9 absolute bottom-6 right-6" type="primary">进入考试</ElButton>
+              <ElButton
+                @click="gotoMoreClickPathFunc('/exam-center')"
+                class="h-9 absolute bottom-6 right-6"
+                type="primary"
+                >进入考试</ElButton
+              >
             </div>
           </div>
           <div class="question-layout p-6">
             <div class="title flex items-center justify-between mb-4">
               <span class="text-50">题库训练</span>
-              <img class="size-6" :src="MoreIcon" alt="" />
+              <img
+                @click="gotoMoreClickPathFunc('/question-bank-training')"
+                class="size-6 cursor-pointer"
+                :src="MoreIcon"
+                alt=""
+              />
             </div>
             <hr class="mb-6" />
             <div class="content">
               <div class="question-list flex flex-col gap-5">
                 <div
-                  class="relative question-item p-5 bg-white rounded-lg"
+                  class="relative question-item p-5 bg-white rounded-lg mouse-hover-float-shadow"
                   v-for="item in papersList"
                   :key="item.title"
                 >
@@ -129,6 +151,8 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
+
 // 导入list所需的Icon图标，【课程、考试中心、题库训练、AI工具、训练中心、错题本、我的学习、素养课程】
 import CourseIcon from '@/assets/images/home/icon/课程.svg';
 import ExamCenterIcon from '@/assets/images/home/icon/考试中心.svg';
@@ -159,6 +183,45 @@ import QuestionBankTrainingTimeIcon from '@/assets/images/home/icon/icon-创建�
 
 // 公共Icon图标，【更新时间--考试时长】
 import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
+
+const router = useRouter();
+
+// 暂时不开放的路由
+const notOpenRouteList = [
+  '/course',
+  '/exam-center',
+  '/training-center',
+  '/mistake-book',
+  '/my-learning',
+  '/moral-education',
+];
+
+const gotoMoreClickMap = {
+  '/course': () => {
+    ElMessage.warning('课程正在开发中，敬请期待');
+  },
+  '/exam-center': () => {
+    ElMessage.warning('考试中心正在开发中，敬请期待');
+  },
+  '/question-bank-training': () => {
+    router.push('/question-bank-training');
+  },
+  '/ai-tools': () => {
+    router.push('/ai-tools');
+  },
+  '/training-center': () => {
+    ElMessage.warning('训练中心正在开发中，敬请期待');
+  },
+  '/mistake-book': () => {
+    ElMessage.warning('错题本正在开发中，敬请期待');
+  },
+  '/my-learning': () => {
+    ElMessage.warning('我的学习正在开发中，敬请期待');
+  },
+  '/moral-education': () => {
+    ElMessage.warning('素养课程正在开发中，敬请期待');
+  },
+};
 
 const list = [
   {
@@ -312,6 +375,10 @@ const papersList = ref([
     ],
   },
 ]);
+
+function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
+  gotoMoreClickMap[type]?.();
+}
 </script>
 
 <style scoped lang="scss">

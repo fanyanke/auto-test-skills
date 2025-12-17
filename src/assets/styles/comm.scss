@@ -36,3 +36,24 @@
     padding-bottom: 0;
   }
 }
+
+// 鼠标移入浮动
+.mouse-hover-float {
+  transition: all 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-6px);
+  }
+}
+
+// 带阴影的鼠标移入浮动
+.mouse-hover-float-shadow {
+  transition: all 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  }
+}

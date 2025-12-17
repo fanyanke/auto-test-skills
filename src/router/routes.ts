@@ -30,6 +30,46 @@ export const routes: RouteRecordRaw[] = [
       title: '个人中心',
     },
   },
+  /* {
+    path: '/course',
+    name: 'Course',
+    component: () => import('@/views/course/Index.vue'),
+    meta: {
+      title: '课程',
+    },
+  },
+  {
+    path: '/exam-center',
+    name: 'ExamCenter',
+    component: () => import('@/views/exam-center/Index.vue'),
+    meta: {
+      title: '考试中心',
+    },
+  }, */
+  {
+    path: '/question-bank-training',
+    name: 'QuestionBankTraining',
+    component: () => import('@/views/question-bank-training/Index.vue'),
+    meta: {
+      title: '题库训练',
+    },
+  },
+  {
+    path: '/ai-tools',
+    name: 'AITools',
+    component: () => import('@/views/ai-tools/Index.vue'),
+    meta: {
+      title: 'AI工具',
+    },
+  },
+  {
+    path: '/training-center',
+    name: 'TrainingCenter',
+    component: () => import('@/views/training-center/Index.vue'),
+    meta: {
+      title: '训练中心',
+    },
+  },
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',

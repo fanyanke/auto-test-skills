@@ -129,6 +129,7 @@ onMounted(() => {});
 <style lang="scss" scoped>
 .header-layout {
   height: 72px;
+  background: var(--bg-headerBg);
 
   .left {
   }
@@ -167,5 +168,6 @@ onMounted(() => {});
 }
 
 .header-layout.is-home-page {
+  background: transparent;
 }
 </style>
