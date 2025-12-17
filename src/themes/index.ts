@@ -1,5 +1,7 @@
 export interface ThemeColors {
   primary: string;
+  primaryLight: string; // 主题色弱色值（用于 hover 等）
+  primaryDark: string; // 主题色深色值（用于 active 激活态）
   success: string;
   warning: string;
   danger: string;
@@ -40,6 +42,8 @@ export interface ThemeGradients {
     headerBg: string;
     // 登录表单背景色
     loginForm: string;
+    // tag背景色
+    tagBg: string;
   };
   // 阴影变量
   bs: {
@@ -59,6 +63,8 @@ export const themes: Record<string, Theme> = {
     name: '默认主题',
     colors: {
       primary: '#022B9A',
+      primaryLight: '#5072C4', // 主题色的弱色值
+      primaryDark: '#011D6B', // 主题色的深色值（激活态）
       success: '#67c23a',
       warning: '#e6a23c',
       danger: '#f56c6c',
@@ -66,9 +72,9 @@ export const themes: Record<string, Theme> = {
     },
     gradients: {
       text: {
-        50: '#f9fafb',
-        100: '#f3f4f6',
-        200: '#e5e7eb',
+        50: '#333333',
+        100: '#666666',
+        200: '#999999',
         300: '#d1d5db',
         400: '#9ca3af',
         500: '#6b7280',
@@ -93,6 +99,7 @@ export const themes: Record<string, Theme> = {
         950: '#09090b',
         headerBg: 'rgba(255, 255, 255, 0.4)',
         loginForm: 'rgba(255, 255, 255, 0.6)',
+        tagBg: 'rgba(2,43,154,0.10)',
       },
       bs: {
         loginForm:
@@ -104,6 +111,8 @@ export const themes: Record<string, Theme> = {
     name: '绿色主题',
     colors: {
       primary: '#10b981',
+      primaryLight: '#6ee7b7', // 绿色主题的弱色值
+      primaryDark: '#059669', // 绿色主题的深色值（激活态）
       success: '#34d399',
       warning: '#fbbf24',
       danger: '#ef4444',

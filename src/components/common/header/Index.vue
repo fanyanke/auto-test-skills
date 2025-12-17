@@ -1,5 +1,8 @@
 <template>
-  <div class="header-layout" :class="{ 'is-login-page': isLoginPage, 'is-home-page': isHomePage }">
+  <div
+    class="header-layout sticky top-0 z-10"
+    :class="{ 'is-login-page': isLoginPage, 'is-home-page': isHomePage }"
+  >
     <ElHeader class="flex flex-flow items-center justify-between !pl-20 !pr-20 !h-full">
       <div class="left flex items-center gap-6">
         <div class="logo-layout flex items-center gap-2">
@@ -126,7 +129,7 @@ onMounted(() => {});
 <style lang="scss" scoped>
 .header-layout {
   height: 72px;
-  backdrop-filter: blur(4px);
+  // backdrop-filter: blur(4px);
 
   .left {
   }

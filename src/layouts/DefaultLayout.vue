@@ -1,13 +1,15 @@
 <template>
   <div
-    class="default-layout size-full flex flex-col"
+    class="default-layout min-h-screen flex flex-col"
     :class="{ 'is-login-page': isLoginPage, 'is-home-page': isHomePage }"
   >
     <HeaderLayout />
 
-    <ElMain class="layout-main !p-0">
+    <ElMain class="layout-main !p-0 flex-1">
       <router-view />
     </ElMain>
+
+    <FooterLayout />
   </div>
 </template>
 
@@ -15,6 +17,7 @@
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import HeaderLayout from '@/components/common/header/Index.vue';
+import FooterLayout from '@/components/common/footer/Index.vue';
 import useRouteStore from '@/stores/route';
 
 const route = useRoute();
@@ -57,5 +60,7 @@ onUnmounted(() => {
   background-image: url('@/assets/images/home/banner.png');
   background-size: 100% 800px;
   background-repeat: no-repeat;
+  background-position: top center;
+  // background-attachment: scroll; /* 背景图跟随页面滚动 */
 }
 </style>

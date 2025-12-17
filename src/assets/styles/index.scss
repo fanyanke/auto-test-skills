@@ -1,6 +1,7 @@
 /* 全局基础样式 */
 @use './variables.scss' as *;
 @use './element.scss';
+@use './comm.scss';
 
 * {
   margin: 0;
@@ -14,12 +15,16 @@ body,
 #app {
   width: 100%;
   height: 100%;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--text-primary);
   background-color: var(--bg-page);
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
 }
 
 a {

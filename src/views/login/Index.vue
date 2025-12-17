@@ -250,8 +250,6 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .login-layout {
-  color: var(--text-600);
-
   .login-form {
     width: 520px;
     height: 474px;
@@ -260,6 +258,11 @@ onUnmounted(() => {
     border-radius: 12px;
     box-shadow: var(--bs-loginForm);
     backdrop-filter: blur(4px);
+
+    .welcome {
+      color: var(--text-50);
+      font-weight: 500;
+    }
 
     .el-form-item {
       margin-bottom: 32px;
