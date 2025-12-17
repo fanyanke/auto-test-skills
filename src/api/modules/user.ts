@@ -1,13 +1,24 @@
 import { request } from '../request';
+import type { LoginParams, CheckLoginVerifyParams } from '@/types/modules/user';
 
-function loginSevice<T>(data: T) {
+/**
+ * 登录
+ * @param data 登录参数
+ */
+function loginSevice(data: LoginParams) {
   return request.post('/xxkj/api/sys/user/login', data);
 }
 
-function checkLoginVerifyService<T>(data: T) {
+function checkLoginVerifyService(data: CheckLoginVerifyParams) {
   return request.post('/xxkj/api/common/aliCaptcha/check', data);
 }
 
-function getUserInfoService() {}
+function exitLoginService() {
+  return request.post('/xxkj/api/xxkj/user/logout');
+}
 
-export { loginSevice, checkLoginVerifyService, getUserInfoService };
+function getUserInfoService() {
+  return request.get('/xxkj/api/xxkj/user/userInfo');
+}
+
+export { loginSevice, checkLoginVerifyService, exitLoginService, getUserInfoService };

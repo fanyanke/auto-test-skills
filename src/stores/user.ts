@@ -1,15 +1,16 @@
 import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
+import type { UserInfo } from '@/types/modules/user';
 
 const userStore = defineStore(
   StoreConst.PREFIX + 'user',
   () => {
-    const userInfo = ref();
+    const userInfo = ref<UserInfo>();
 
     const token = ref<string>('');
     const unifyToken = ref<string>('');
 
-    function setUserInfo(userInfoParam: any) {
+    function setUserInfo(userInfoParam: UserInfo) {
       userInfo.value = userInfoParam;
     }
 

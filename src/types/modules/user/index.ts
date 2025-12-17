@@ -1,11 +1,118 @@
+/**
+ * 登录接口参数
+ */
 interface LoginParams {
-  captchaKey: string;
-  captchaValue: string;
-  clazzNumber: string;
-  loginMethod: string;
+  captchaKey?: string;
+  captchaValue?: string;
+  clazzNumber?: string;
+  loginMethod?: string;
   password: string;
-  role: string;
+  role?: string;
   username: string;
 }
 
-export type { LoginParams };
+/**
+ * 检查登录环境是否异常参数
+ */
+interface CheckLoginVerifyParams {
+  captchaVerifyParam: string;
+}
+
+/**
+ * 用户登录/个人信息接口定义
+ */
+interface UserInfo {
+  /** 用户唯一 ID */
+  id: string;
+
+  /** 用户名 */
+  userName: string;
+
+  /** 头像 URL */
+  avatar: string;
+
+  face: string;
+
+  /** 真实姓名 */
+  realName: string;
+
+  /** 身份证号 */
+  idCard: string;
+
+  /** 手机号 */
+  mobile: string;
+
+  /** 积分 */
+  points: number;
+
+  /** 数据权限范围标识 */
+  dataScope: number;
+
+  /** 角色等级 */
+  roleLevel: number;
+
+  /** 部门编码 */
+  deptCode: string;
+
+  /** 部门名称 */
+  deptCode_dictText: string;
+
+  /** 角色类型标识 */
+  roleType: number;
+
+  /** 是否实名认证 */
+  realPerson: boolean;
+
+  /** 账号状态 */
+  state: number;
+
+  /** 角色列表 (例如: ['teacher']) */
+  roles: string[];
+
+  /** 权限列表 (例如: ['repo:list', 'repo:add']) */
+  permissions: string[];
+
+  /** JWT 访问令牌 */
+  token: string;
+
+  /** 昵称 */
+  nickname: string;
+
+  /** VIP 等级 */
+  vipLevel: number;
+
+  /** 月度积分 */
+  monthlyPoints: number;
+
+  /** 用户签名 (通常用于 IM 即时通讯，如腾讯云 IM UserSig) */
+  userSig: string;
+
+  /** 所属学校名称 */
+  school: string;
+
+  /** 关联的年级/班级 ID 列表 */
+  gradeValueIds: string[];
+
+  /** 密码提示标识 */
+  passwordHint: number;
+
+  /** 班级号/班级代码 */
+  classNumber: string;
+
+  /** 省份 */
+  province: string;
+
+  /** 城市 */
+  city: string;
+
+  /** 区/县 */
+  county: string;
+
+  /** 是否激活 (1 表示已激活) */
+  isActivate: number;
+
+  /** 编辑器显示权限/开关 */
+  editorShow: boolean;
+}
+
+export type { LoginParams, UserInfo, CheckLoginVerifyParams };

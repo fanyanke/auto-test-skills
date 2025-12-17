@@ -34,9 +34,21 @@
 
         <div class="agree-text pl-2">
           <span> 同意 </span>
-          <span style="color: var(--color-primary)"> 《用户协议》 </span>
+          <span
+            @click="handleAgreeClick(AgreeEnum.USER)"
+            class="cursor-pointer"
+            style="color: var(--color-primary)"
+          >
+            《用户协议》
+          </span>
           <span>与</span>
-          <span style="color: var(--color-primary)"> 《隐私政策》 </span>
+          <span
+            @click="handleAgreeClick(AgreeEnum.PRIVACY)"
+            class="cursor-pointer"
+            style="color: var(--color-primary)"
+          >
+            《隐私政策》
+          </span>
         </div>
       </div>
 
@@ -88,6 +100,11 @@ const rules = {
   account: [{ required: true, validator: validateAccount, trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
 };
+
+enum AgreeEnum {
+  USER = 'user',
+  PRIVACY = 'privacy',
+}
 
 const loginFormRef = ref<FormInstance>();
 
@@ -168,6 +185,14 @@ async function captchaVerifyCallback(captchaVerifyParam: string) {
 function onBizResultCallback(bizResult: boolean) {
   if (bizResult) {
     loginSubmitFunc();
+  }
+}
+
+function handleAgreeClick(type: AgreeEnum) {
+  if (type === AgreeEnum.USER) {
+    ElMessage.success('打开用户协议');
+  } else if (type === AgreeEnum.PRIVACY) {
+    ElMessage.success('打开隐私政策');
   }
 }
 

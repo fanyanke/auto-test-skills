@@ -37,8 +37,8 @@ export const Local = {
   /**
    * 删除本地存储
    */
-  remove(key: string) {
-    localStorage.removeItem(STORAGE_PREFIX + key);
+  remove(key: string, isPrefix = true) {
+    localStorage.removeItem(isPrefix ? STORAGE_PREFIX + key : key);
   },
 
   /**
@@ -156,6 +156,20 @@ export const removeUserInfo = () => {
 };
 
 /**
+ * 删除token缓存
+ */
+export const removeToken = () => {
+  Local.remove(Consts.StorageConst.TOKEN_KEY, false);
+};
+
+/**
+ * 删除unify-token缓存
+ */
+export const removeUnifyToken = () => {
+  Local.remove(Consts.StorageConst.UNIFY_TOKEN_KEY, false);
+};
+
+/**
  * 从缓存中获取用户IM信息
  * @returns 返回用户IM信息
  */
@@ -205,4 +219,13 @@ function storageLoginSuccessInfo(userInfo: any, token: string) {
   storageUnifyToken(token);
 }
 
-export { storageLoginSuccessInfo };
+/**
+ * 退出登录成功后清除相关信息
+ */
+function clearLoginSuccessInfo() {
+  removeUserInfo();
+  removeToken();
+  removeUnifyToken();
+}
+
+export { storageLoginSuccessInfo, clearLoginSuccessInfo };

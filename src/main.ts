@@ -12,6 +12,10 @@ import 'element-plus/dist/index.css';
 import { loadTheme } from './utils/theme';
 loadTheme();
 
+// 初始化 REM 适配
+import { initRem } from './utils/rem';
+initRem();
+
 const app = createApp(App);
 
 app.use(router);
