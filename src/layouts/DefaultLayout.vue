@@ -5,7 +5,7 @@
   >
     <HeaderLayout />
 
-    <ElMain class="layout-main !p-0 flex-1">
+    <ElMain class="layout-main !p-0 !flex flex-col">
       <router-view />
     </ElMain>
 

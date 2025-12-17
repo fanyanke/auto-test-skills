@@ -23,6 +23,14 @@ export const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/user',
+    name: 'User',
+    component: () => import('@/views/user/Index.vue'),
+    meta: {
+      title: '个人中心',
+    },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/404.vue'),

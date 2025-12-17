@@ -129,11 +129,6 @@ function loginSubmitFunc() {
       const param = {
         username: encrypt(formState.account),
         password: encrypt(formState.password),
-        /* role: 'student',
-        loginMethod: 'gateway',
-        captchaKey: '',
-        captchaValue: '',
-        clazzNumber: '', */
       };
       // 登录
       loginSevice(param)
@@ -157,11 +152,11 @@ function loginSubmitFunc() {
             // 跳转到首页
             router.push('/');
           } else {
-            ElMessage.error(resp.message);
+            ElMessage.error(resp.msg);
           }
         })
         .catch(err => {
-          ElMessage.error(err.message);
+          ElMessage.error(err.msg);
         })
         .finally(() => {
           loginLoading.value = false;

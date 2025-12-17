@@ -5,7 +5,7 @@
   >
     <ElHeader class="flex flex-flow items-center justify-between !pl-20 !pr-20 !h-full">
       <div class="left flex items-center gap-6">
-        <div class="logo-layout flex items-center gap-2">
+        <div @click="router.push('/')" class="logo-layout flex items-center gap-2 cursor-pointer">
           <img src="@/assets/vue.svg" alt="" />
           <span>人工智能数字学习平台</span>
         </div>
@@ -129,7 +129,6 @@ onMounted(() => {});
 <style lang="scss" scoped>
 .header-layout {
   height: 72px;
-  // backdrop-filter: blur(4px);
 
   .left {
   }
@@ -137,17 +136,6 @@ onMounted(() => {});
   .right {
     .search {
       :deep(.el-input) {
-        /* .el-input__wrapper {
-          box-shadow: none;
-          border: 1px solid var(--el-color-primary);
-          border-radius: 8px;
-          border-top-right-radius: 0;
-          border-bottom-right-radius: 0;
-          border-right-width: 0;
-          padding-top: 0;
-          padding-bottom: 0;
-        } */
-
         .el-input-group__append {
           width: 32px;
           max-height: 32px;
