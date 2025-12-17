@@ -19,6 +19,11 @@ export function loadTheme() {
     root.style.setProperty(`--bg-${level}`, value);
   });
 
+  // 应用阶梯色 - 阴影颜色
+  Object.entries(theme.gradients.bs).forEach(([level, value]) => {
+    root.style.setProperty(`--bs-${level}`, value);
+  });
+
   // 同时设置 Element Plus 的主题变量
   root.style.setProperty('--el-color-primary', theme.colors.primary);
   root.style.setProperty('--el-color-success', theme.colors.success);

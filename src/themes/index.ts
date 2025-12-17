@@ -7,6 +7,7 @@ export interface ThemeColors {
 }
 
 export interface ThemeGradients {
+  // 文字变量
   text: {
     50: string;
     100: string;
@@ -19,8 +20,10 @@ export interface ThemeGradients {
     800: string;
     900: string;
     950: string;
+    // checkLabel字体色
     checkLabel: string;
   };
+  // 背景变量
   bg: {
     50: string;
     100: string;
@@ -33,6 +36,15 @@ export interface ThemeGradients {
     800: string;
     900: string;
     950: string;
+    // header背景色
+    headerBg: string;
+    // 登录表单背景色
+    loginForm: string;
+  };
+  // 阴影变量
+  bs: {
+    // 登录表单阴影
+    loginForm: string;
   };
 }
 
@@ -65,7 +77,6 @@ export const themes: Record<string, Theme> = {
         800: '#1f2937',
         900: '#111827',
         950: '#030712',
-        // checkLabel字体色
         checkLabel: '#606266',
       },
       bg: {
@@ -80,6 +91,12 @@ export const themes: Record<string, Theme> = {
         800: '#27272a',
         900: '#18181b',
         950: '#09090b',
+        headerBg: 'rgba(255, 255, 255, 0.4)',
+        loginForm: 'rgba(255, 255, 255, 0.6)',
+      },
+      bs: {
+        loginForm:
+          '0px 0px 8px 0px rgba(0, 0, 0, 0.1), 0px 0px 7px 0px rgba(255, 255, 255, 0.4) inset',
       },
     },
   },
@@ -105,7 +122,6 @@ export const themes: Record<string, Theme> = {
         800: '#166534',
         900: '#14532d',
         950: '#052e16',
-        // checkLabel字体色
         checkLabel: '#606266',
       },
       bg: {
@@ -120,6 +136,12 @@ export const themes: Record<string, Theme> = {
         800: '#115e59',
         900: '#134e4a',
         950: '#042f2e',
+        headerBg: 'rgba(255, 255, 255, 0.4)',
+        loginForm: 'rgba(255, 255, 255, 0.6)',
+      },
+      bs: {
+        loginForm:
+          '0px 0px 8px 0px rgba(0, 0, 0, 0.1), 0px 0px 7px 0px rgba(255, 255, 255, 0.4) inset',
       },
     },
   },

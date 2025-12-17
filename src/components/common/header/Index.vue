@@ -51,7 +51,8 @@ onMounted(() => {});
 <style lang="scss" scoped>
 .header-layout {
   height: 72px;
-  background-color: var(--bg-500);
+  background: var(--bg-headerBg);
+  backdrop-filter: blur(4px);
 
   .left {
     .search {

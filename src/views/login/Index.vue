@@ -1,5 +1,5 @@
 <template>
-  <div class="login-layout relative">
+  <div class="login-layout relative size-full">
     <div class="login-form rounded-lg absolute right-56 size-full top-40">
       <div class="welcome text-4xl text-center mb-8">您好，欢迎登录</div>
       <!-- 输入区域 -->
@@ -199,8 +199,11 @@ onUnmounted(() => {
   .login-form {
     width: 520px;
     height: 474px;
-    border: 1px solid red;
     padding: 40px 42px 40px 38px;
+    background: var(--bg-loginForm);
+    border-radius: 12px;
+    box-shadow: var(--bs-loginForm);
+    backdrop-filter: blur(4px);
 
     .el-form-item {
       margin-bottom: 32px;
