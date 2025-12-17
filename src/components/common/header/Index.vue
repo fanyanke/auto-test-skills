@@ -15,7 +15,7 @@
       <div class="right" v-if="!isLoginPage">
         <div class="user-layout flex items-center gap-6">
           <div class="search h-8">
-            <ElInput placeholder="请输入课堂号">
+            <ElInput class="border-radius-el-input-append" placeholder="请输入课堂号">
               <template #append>
                 <ElButton
                   class="!bg-primary items-center justify-center flex"
@@ -136,15 +136,38 @@ onMounted(() => {});
 
   .right {
     .search {
-      :deep(.el-input-group__append) {
-        width: 32px;
-        max-height: 32px;
-        padding: 0;
-        .el-button {
-          padding: 0;
-          padding-top: 2px;
-          max-width: 32px;
+      :deep(.el-input) {
+        /* .el-input__wrapper {
+          box-shadow: none;
+          border: 1px solid var(--el-color-primary);
+          border-radius: 8px;
+          border-top-right-radius: 0;
+          border-bottom-right-radius: 0;
+          border-right-width: 0;
+          padding-top: 0;
+          padding-bottom: 0;
+        } */
+
+        .el-input-group__append {
+          width: 32px;
           max-height: 32px;
+          padding: 0;
+          .el-button {
+            padding: 0;
+            padding-top: 2px;
+            max-width: 32px;
+            max-height: 32px;
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+
+            &:hover {
+              opacity: 0.8;
+            }
+
+            .el-icon {
+              color: #fff;
+            }
+          }
         }
       }
     }

@@ -9,7 +9,9 @@
       <router-view />
     </ElMain>
 
-    <FooterLayout />
+    <template v-if="isHomePage">
+      <FooterLayout />
+    </template>
   </div>
 </template>
 

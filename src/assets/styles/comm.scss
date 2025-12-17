@@ -18,3 +18,21 @@
 .text-200 {
   color: var(--text-200);
 }
+
+.\!bg-primary {
+  background-color: var(--color-primary) !important;
+}
+
+// 带后缀图标且圆角的 el-input
+.border-radius-el-input-append {
+  .el-input__wrapper {
+    box-shadow: none;
+    border: 1px solid var(--el-color-primary);
+    border-radius: 8px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right-width: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
