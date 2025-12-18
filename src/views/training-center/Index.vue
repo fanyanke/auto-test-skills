@@ -1,5 +1,5 @@
 <template>
-  <div class="training-center-layout main-center-layout p-2">
+  <div class="training-center-layout main-center-layout">
     <!-- 只在父路由时显示训练列表 -->
     <div v-if="isParentRoute" class="train-list grid grid-cols-2 gap-4">
       <div

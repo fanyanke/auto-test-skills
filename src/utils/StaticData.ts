@@ -53,4 +53,17 @@ const trainList: TrainItem[] = [
   },
 ];
 
-export { trainList };
+const viewIframeMeta: { [key in TrainItem['name']]: TrainItem['title'] } = getViewIframeMeta();
+
+/**
+ * 设置当前所有ViewIframe应有的meta信息，【name对应title】
+ */
+function getViewIframeMeta(otherMeta: { name: string; title: string }[] = []) {
+  const meta: Record<string, string> = {};
+  [...otherMeta, ...trainList].forEach(item => {
+    meta[item.name] = item.title;
+  });
+  return meta;
+}
+
+export { trainList, viewIframeMeta, getViewIframeMeta };

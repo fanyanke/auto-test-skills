@@ -111,6 +111,16 @@ export enum ResponseCode {
   SUCCESS = 0,
 }
 
+/**
+ * loading
+ */
+export enum Loading {
+  /**
+   * iframe样式loading的src
+   */
+  IFRAMESRC = 'https://ebook-mypep.mypep.cn/static/loading.html',
+}
+
 const Consts = {
   HeaderParamConst,
   StorageConst,
@@ -119,6 +129,7 @@ const Consts = {
   HelpCenterConst,
   StoreConst,
   ResponseCode,
+  Loading,
 };
 
 export default Consts;

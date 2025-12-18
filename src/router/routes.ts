@@ -74,6 +74,9 @@ export const routes: RouteRecordRaw[] = [
         path: 'view-iframe',
         name: 'ViewIframe',
         component: () => import('@/components/common/iframe-view/Index.vue'),
+        meta: {
+          title: '',
+        },
       },
     ],
   },

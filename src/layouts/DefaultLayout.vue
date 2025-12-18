@@ -50,6 +50,7 @@ import HeaderLayout from '@/components/common/header/Index.vue';
 import FooterLayout from '@/components/common/footer/Index.vue';
 import useRouteStore from '@/stores/route';
 import AiToolsBgImg from '@/assets/images/route/模拟考试bg.png';
+import { viewIframeMeta } from '@/utils/StaticData';
 
 const route = useRoute();
 
@@ -81,13 +82,36 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     path: '/home',
   });
 
-  // 添加当前页面（从路由 meta 中获取标题）
-  if (route.meta?.title && route.name !== 'Home') {
-    items.push({
-      title: route.meta.title as string,
-      path: route.path,
-    });
-  }
+  // 遍历匹配的路由，构建完整的面包屑路径
+  // route.matched 包含了从根路由到当前路由的所有匹配路由
+  const filteredMatched = route.matched.filter(r => {
+    // 过滤掉没有 name 的路由和首页
+    return r.name && r.name !== 'Home';
+  });
+
+  filteredMatched.forEach((matched, index) => {
+    // 特殊处理 ViewIframe 路由 - 从 query 参数动态获取标题
+    if (matched.name === 'ViewIframe' && route.query.name) {
+      const dynamicTitle = viewIframeMeta[route.query.name as keyof typeof viewIframeMeta];
+      if (dynamicTitle) {
+        items.push({
+          title: dynamicTitle,
+          path: index === filteredMatched.length - 1 ? undefined : matched.path,
+        });
+        return;
+      }
+    }
+
+    // 获取路由的标题
+    const title = matched.meta?.title as string;
+    if (title) {
+      items.push({
+        title,
+        // 最后一项（当前页）不需要路径，其他项需要
+        path: index === filteredMatched.length - 1 ? undefined : matched.path,
+      });
+    }
+  });
 
   return items;
 });
