@@ -43,7 +43,9 @@ export interface ThemeGradients {
     // 登录表单背景色
     loginForm: string;
     // tag背景色
-    tagBg: string;
+    tagBg?: string;
+    // 页面背景色
+    pageBg?: string;
   };
   // 阴影变量
   bs: {
@@ -100,6 +102,7 @@ export const themes: Record<string, Theme> = {
         headerBg: 'rgba(255, 255, 255, 0.4)',
         loginForm: 'rgba(255, 255, 255, 0.6)',
         tagBg: 'rgba(2,43,154,0.10)',
+        pageBg: '#ECF2FF',
       },
       bs: {
         loginForm:

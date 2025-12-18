@@ -4,7 +4,7 @@
     :class="{
       'is-login-page': isLoginPage,
       'is-home-page': isHomePage,
-      'is-theme-top-bg': !!ThemeTopBg,
+      'is-theme-top-bg-img': !!ThemeTopBg,
     }"
     :style="{
       'background-image': ThemeTopBg ? `url(${ThemeTopBg})` : '',
@@ -61,6 +61,7 @@ const { isLoginPage, isHomePage } = storeToRefs(routeStore);
 const ThemeTopBgMap = {
   AITools: AiToolsBgImg,
   TrainingCenter: AiToolsBgImg,
+  User: AiToolsBgImg,
 };
 
 const ThemeTopBg = computed(() => {
@@ -141,6 +142,10 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
+.default-layout {
+  background-color: var(--bg-pageBg);
+}
+
 .default-layout.is-login-page {
   background-image: url('@/assets/images/login/登录页面bg.png');
   background-size: 100% 100%;
@@ -154,13 +159,13 @@ onUnmounted(() => {
   // background-attachment: scroll; /* 背景图跟随页面滚动 */
 }
 
-.default-layout.is-theme-top-bg {
+.default-layout.is-theme-top-bg-img {
   background-repeat: no-repeat;
   background-size: 100% 272px;
 }
 
 .layout-main {
-  .theme-top-bg {
+  .theme-top-bg-img {
     height: 272px;
   }
 }

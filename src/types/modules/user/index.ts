@@ -113,6 +113,15 @@ interface UserInfo {
 
   /** 编辑器显示权限/开关 */
   editorShow: boolean;
+
+  /** 班级 */
+  clazzName: string;
+
+  /** 年级 */
+  grade: string;
+
+  /** 性别 */
+  sex: string;
 }
 
 export type { LoginParams, UserInfo, CheckLoginVerifyParams };
