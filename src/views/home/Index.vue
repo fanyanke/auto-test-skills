@@ -190,7 +190,6 @@ const router = useRouter();
 const notOpenRouteList = [
   '/course',
   '/exam-center',
-  '/training-center',
   '/mistake-book',
   '/my-learning',
   '/moral-education',
@@ -210,7 +209,7 @@ const gotoMoreClickMap = {
     router.push('/ai-tools');
   },
   '/training-center': () => {
-    ElMessage.warning('训练中心正在开发中，敬请期待');
+    router.push('/training-center');
   },
   '/mistake-book': () => {
     ElMessage.warning('错题本正在开发中，敬请期待');

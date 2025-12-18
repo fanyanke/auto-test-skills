@@ -1,5 +1,5 @@
 <template>
-  <div class="ai-tools-layout">ai工具</div>
+  <div class="ai-tools-layout main-center-layout">ai工具</div>
 </template>
 <script setup lang="ts">
 const props = defineProps<{}>();

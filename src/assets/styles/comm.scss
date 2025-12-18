@@ -43,7 +43,7 @@
   cursor: pointer;
 
   &:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
   }
 }
 
@@ -53,7 +53,19 @@
   cursor: pointer;
 
   &:hover {
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   }
+}
+
+.main-center-layout {
+  max-width: 1200px;
+  width: 1200px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1.17px solid #ffffff;
+  border-radius: 12px;
+  box-shadow: 0px 0px 7px 0px rgba(255, 255, 255, 0.4) inset;
+  backdrop-filter: blur(8px);
+  min-height: 860px;
 }

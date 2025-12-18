@@ -69,6 +69,13 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: '训练中心',
     },
+    children: [
+      {
+        path: 'view-iframe',
+        name: 'ViewIframe',
+        component: () => import('@/components/common/iframe-view/Index.vue'),
+      },
+    ],
   },
   {
     path: '/:pathMatch(.*)*',
