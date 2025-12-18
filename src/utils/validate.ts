@@ -39,10 +39,18 @@ export const isIdCard = (idCard: string): boolean => {
 
 /**
  * 验证 URL
+ * 规则：必须以 http:// 或 https:// 开头，且包含有效域名
+ * @param url URL 字符串
+ * @returns true 表示符合规则，false 表示不符合
  */
 export const isUrl = (url: string): boolean => {
-  const reg = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
-  return reg.test(url);
+  try {
+    const urlObj = new URL(url);
+    // 只允许 http 和 https 协议，且必须有 hostname
+    return ['http:', 'https:'].includes(urlObj.protocol) && !!urlObj.hostname;
+  } catch {
+    return false;
+  }
 };
 
 /**

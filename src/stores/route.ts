@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
 
-const routeStore = defineStore(
+const useRouteStore = defineStore(
   StoreConst.PREFIX + 'route',
   () => {
     const isLoginPage = ref(false);
@@ -15,4 +15,4 @@ const routeStore = defineStore(
   {},
 );
 
-export default routeStore;
+export default useRouteStore;

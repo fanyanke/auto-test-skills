@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
 import type { UserInfo } from '@/types/modules/user';
 
-const userStore = defineStore(
+const useUserStore = defineStore(
   StoreConst.PREFIX + 'user',
   () => {
     const userInfo = ref<UserInfo>();
@@ -30,4 +30,4 @@ const userStore = defineStore(
   {},
 );
 
-export default userStore;
+export default useUserStore;

@@ -70,7 +70,7 @@ export const themes: Record<string, Theme> = {
       success: '#67c23a',
       warning: '#e6a23c',
       danger: '#f56c6c',
-      info: '#909399',
+      info: '#73757A',
     },
     gradients: {
       text: {

@@ -49,8 +49,12 @@ import type { ElBreadcrumb } from 'element-plus';
 import HeaderLayout from '@/components/common/header/Index.vue';
 import FooterLayout from '@/components/common/footer/Index.vue';
 import useRouteStore from '@/stores/route';
-import AiToolsBgImg from '@/assets/images/route/模拟考试bg.png';
 import { viewIframeMeta } from '@/utils/StaticData';
+import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';
+import TrainingCenterBgImg from '@/assets/images/training-center/训练中心bg.png';
+import QuestionTrainingBgImg from '@/assets/images/question-training/题库训练bg.png';
+import UserCenterBgImg from '@/assets/images/user/个人中心bg.png';
+import CourseBgImg from '@/assets/images/course/课程bg.png';
 
 const route = useRoute();
 
@@ -59,9 +63,12 @@ const routeStore = useRouteStore();
 const { isLoginPage, isHomePage } = storeToRefs(routeStore);
 
 const ThemeTopBgMap = {
-  AITools: AiToolsBgImg,
-  TrainingCenter: AiToolsBgImg,
-  User: AiToolsBgImg,
+  // AITools: AiToolsBgImg,
+  ExamCenter: ExamCenterBgImg,
+  TrainingCenter: TrainingCenterBgImg,
+  QuestionBankTraining: QuestionTrainingBgImg,
+  User: UserCenterBgImg,
+  Course: CourseBgImg,
 };
 
 const ThemeTopBg = computed(() => {
@@ -175,6 +182,9 @@ onUnmounted(() => {
   min-width: 1200px;
   padding: 20px 360px;
   margin-top: 46px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 
   :deep(.el-breadcrumb) {
     font-size: 16px;
