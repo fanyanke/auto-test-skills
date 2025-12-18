@@ -140,7 +140,7 @@ export const getUserInfo = () => {
   let storeUserInfo;
   let userInfo = Local.get(Consts.StorageConst.USER_INFO_KEY);
   if (userInfo) {
-    storeUserInfo = JSON.parse(userInfo);
+    storeUserInfo = userInfo;
     // 无id属性，尝试从store里面当前userInfos信息
     if (!storeUserInfo.id && storeUserInfo.userInfos) {
       storeUserInfo = storeUserInfo.userInfos;

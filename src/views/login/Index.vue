@@ -1,70 +1,76 @@
 <template>
-  <div class="login-layout relative size-full">
-    <div class="login-form rounded-lg absolute right-56 size-full top-40">
-      <div class="welcome text-4xl text-center mb-8">您好，欢迎登录</div>
-      <!-- 输入区域 -->
-      <ElForm ref="loginFormRef" :model="formState" :rules="rules">
-        <ElFormItem prop="account">
-          <ElInput
-            maxlength="18"
-            class="h-14"
-            v-model="formState.account"
-            placeholder="请输入账号/手机号/身份证号"
-          />
-        </ElFormItem>
-        <ElFormItem prop="password">
-          <ElInput
-            class="h-14"
-            v-model="formState.password"
-            placeholder="请输入密码"
-            show-password
-          />
-        </ElFormItem>
-      </ElForm>
+  <div class="login-page-wrapper size-full">
+    <div class="login-layout relative size-full">
+      <div class="login-form rounded-lg absolute right-56 size-full top-40">
+        <div class="welcome text-4xl text-center mb-8">您好，欢迎登录</div>
+        <!-- 输入区域 -->
+        <ElForm ref="loginFormRef" :model="formState" :rules="rules">
+          <ElFormItem prop="account">
+            <ElInput
+              maxlength="18"
+              class="h-14"
+              v-model="formState.account"
+              placeholder="请输入账号/手机号/身份证号"
+            />
+          </ElFormItem>
+          <ElFormItem prop="password">
+            <ElInput
+              class="h-14"
+              v-model="formState.password"
+              placeholder="请输入密码"
+              show-password
+            />
+          </ElFormItem>
+        </ElForm>
 
-      <!-- 协议区域 -->
-      <div class="flex items-center">
-        <ElTooltip
-          :visible="agreeTooltipVisible"
-          placement="top"
-          content="请先阅读并同意用户协议与隐私政策"
-        >
-          <ElCheckbox v-model="agree"> </ElCheckbox>
-        </ElTooltip>
+        <!-- 协议区域 -->
+        <div class="flex items-center">
+          <ElTooltip
+            :visible="agreeTooltipVisible"
+            placement="top"
+            content="请先阅读并同意用户协议与隐私政策"
+          >
+            <ElCheckbox v-model="agree"> </ElCheckbox>
+          </ElTooltip>
 
-        <div class="agree-text pl-2">
-          <span> 同意 </span>
-          <span
-            @click="handleAgreeClick(AgreeEnum.USER)"
-            class="cursor-pointer"
-            style="color: var(--color-primary)"
-          >
-            《用户协议》
-          </span>
-          <span>与</span>
-          <span
-            @click="handleAgreeClick(AgreeEnum.PRIVACY)"
-            class="cursor-pointer"
-            style="color: var(--color-primary)"
-          >
-            《隐私政策》
-          </span>
+          <div class="agree-text pl-2">
+            <span> 同意 </span>
+            <span
+              @click="handleAgreeClick(AgreeEnum.USER)"
+              class="cursor-pointer"
+              style="color: var(--color-primary)"
+            >
+              《用户协议》
+            </span>
+            <span>与</span>
+            <span
+              @click="handleAgreeClick(AgreeEnum.PRIVACY)"
+              class="cursor-pointer"
+              style="color: var(--color-primary)"
+            >
+              《隐私政策》
+            </span>
+          </div>
         </div>
-      </div>
 
-      <!-- 密码操作 -->
-      <div class="flex items-center justify-between">
-        <ElCheckbox v-model="rememberPassword" label="记住密码" />
-        <ElButton type="text">忘记密码？</ElButton>
-      </div>
+        <!-- 密码操作 -->
+        <div class="flex items-center justify-between">
+          <ElCheckbox v-model="rememberPassword" label="记住密码" />
+          <ElButton type="text">忘记密码？</ElButton>
+        </div>
 
-      <!-- 登录按钮 -->
-      <ElButton :loading="loginLoading" id="captcha-button" class="w-full !h-14 mt-8" type="primary"
-        >登录</ElButton
-      >
+        <!-- 登录按钮 -->
+        <ElButton
+          :loading="loginLoading"
+          id="captcha-button"
+          class="w-full !h-14 mt-8"
+          type="primary"
+          >登录</ElButton
+        >
+      </div>
     </div>
+    <div id="captcha-element"></div>
   </div>
-  <div id="captcha-element"></div>
 </template>
 
 <script lang="ts" setup>
@@ -172,6 +178,7 @@ async function captchaVerifyCallback(captchaVerifyParam: string) {
     if (!valid) {
       // 如果输入格式不符唤起错误提示
       loginFormRef.value?.validateField();
+      loginLoading.value = false;
       return;
     }
   });

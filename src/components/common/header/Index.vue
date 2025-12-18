@@ -14,7 +14,7 @@
       <!-- 右侧用户只有登录才展示 -->
       <div class="right" v-if="!isLoginPage">
         <div class="user-layout flex items-center gap-6">
-          <div class="search h-8">
+          <div v-if="isStudent()" class="search h-8">
             <ElInput class="border-radius-el-input-append" placeholder="请输入课堂号">
               <template #append>
                 <ElButton
@@ -26,7 +26,7 @@
               </template>
             </ElInput>
           </div>
-          <ElButton type="primary">教学管理</ElButton>
+          <ElButton v-if="isTeacher()" type="primary">教学管理</ElButton>
           <ElDropdown @command="handleCommandFunc">
             <span class="el-dropdown-link">
               <ElAvatar :src="userInfo?.avatar || DefaultAvatar" />
@@ -53,7 +53,9 @@ import { storeToRefs } from 'pinia';
 import useRouteStore from '@/stores/route';
 import useUserStore from '@/stores/user';
 import { exitLoginService } from '@/api';
-import { clearLoginSuccessInfo } from '@/utils/storage';
+import { clearLoginSuccessInfo } from '@/utils';
+import { isTeacher, isStudent } from '@/utils';
+
 import DefaultAvatar from '@/assets/images/home/icon/默认头像.svg';
 
 const router = useRouter();

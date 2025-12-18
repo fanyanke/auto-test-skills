@@ -1,7 +1,7 @@
 <template>
   <div class="training-center-layout main-center-layout">
     <!-- 只在父路由时显示训练列表 -->
-    <div v-if="isParentRoute" class="train-list grid grid-cols-2 gap-4">
+    <div v-if="isParentRoute" class="train-list grid grid-cols-2 gap-4 p-4">
       <div
         @click="handleTrainClickFunc(item)"
         class="train-item p-2 flex items-center flex-row min-h-24 flex-wrap rounded-xl border-2 cursor-pointer"
@@ -22,7 +22,7 @@
 </template>
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
-import { trainList } from '@/utils/StaticData';
+import { trainList } from '@/utils';
 import type { TrainItem } from '@/types/modules/training-center';
 
 const router = useRouter();
