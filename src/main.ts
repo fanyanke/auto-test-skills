@@ -16,9 +16,15 @@ loadTheme();
 import { initRem } from './utils/rem';
 initRem();
 
+// 注册全局组件
+import LoadingIframe from './components/common/LoadingIframe.vue';
+
 const app = createApp(App);
 
 app.use(router);
 app.use(pinia);
+
+// 全局注册 LoadingIframe 组件
+app.component('LoadingIframe', LoadingIframe);
 
 app.mount('#app');

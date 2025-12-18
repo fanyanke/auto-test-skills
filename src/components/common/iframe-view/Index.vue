@@ -9,18 +9,14 @@
       class="iframe-view size-full border-2 border-gray-200 flex-1"
     >
     </iframe>
-    <iframe
-      v-show="loading"
-      class="size-full border-2 border-gray-200 flex-1"
-      :src="IframeLoading.IFRAMESRC"
-      frameborder="0"
-    ></iframe>
+
+    <!-- 全局 LoadingIframe 组件 -->
+    <LoadingIframe :visible="loading" class-name="size-full border-2 border-gray-200 flex-1" />
   </div>
 </template>
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { trainList } from '@/utils/StaticData';
-import { Loading as IframeLoading } from '@/utils/Const';
 
 const route = useRoute();
 
