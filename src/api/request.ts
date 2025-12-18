@@ -6,9 +6,10 @@ import axios, {
 } from 'axios';
 import { ElMessage } from 'element-plus';
 
-import { getUnifyToken } from '@/utils';
+import { getUnifyToken, clearLoginSuccessInfo } from '@/utils';
 import { HeaderParamConst } from '@/utils/Const';
 import Consts from '@/utils/Const';
+import router from '@/router';
 
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
@@ -45,20 +46,57 @@ service.interceptors.response.use(
 
     // 根据实际业务调整
     if (status === 200) {
-      return data;
+      if (data.code == 0 || data.code == 200) {
+        // 接口正常，则直接返回业务接口的全数据： {code: 0, data: xxx, msg: ""}
+        return data;
+      }
+
+      // 10010005: 账号未激活; 90010012: 注销失败
+      if (data.code === 10010005 || data.code === 90010012) {
+        return data;
+      }
+
+      // 登录失效410、10010002；登录被踢下线10010004
+      if (data.code === 410 || data.code === 10010002 || data.code === 10010004) {
+        clearLoginSuccessInfo();
+        setTimeout(() => {
+          router.push({
+            name: 'Login',
+            query: { redirect: router.currentRoute.value.path },
+          });
+        }, 500);
+      }
+
+      if (data instanceof Blob) {
+        return response;
+      }
     }
 
-    ElMessage.error(data.message || '请求失败');
-    return Promise.reject(new Error(data.message || '请求失败'));
+    ElMessage.error(data.message || data.msg || '请求失败');
+    return Promise.reject(new Error(data.message || data.msg || '请求失败'));
   },
   (error: AxiosError) => {
+    window.GLOBAL_T = undefined;
+
     let message = '请求失败';
 
-    if (error.response) {
+    // 处理错误消息
+    if (error.message.indexOf('timeout') !== -1) {
+      message = '网络超时';
+    } else if (error.message === 'Network Error') {
+      message = '网络连接错误';
+    } else if (error.response) {
+      // 处理 HTTP 状态码错误
       switch (error.response.status) {
         case 401:
-          message = '未授权，请重新登录';
-          // 可以在这里跳转到登录页
+          message = '登录失效，请重新登录';
+          clearLoginSuccessInfo();
+          setTimeout(() => {
+            router.push({
+              name: 'Login',
+              query: { redirect: router.currentRoute.value.path },
+            });
+          }, 500);
           break;
         case 403:
           message = '拒绝访问';
@@ -70,12 +108,14 @@ service.interceptors.response.use(
           message = '服务器错误';
           break;
         default:
-          message = (error.response.data as any)?.message || '请求失败';
+          message =
+            error.response.statusText || (error.response.data as any)?.message || '请求失败';
       }
     } else if (error.request) {
       message = '网络错误，请检查网络连接';
     }
 
+    console.error('请求错误:', error);
     ElMessage.error(message);
     return Promise.reject(error);
   },

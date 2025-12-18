@@ -76,7 +76,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from 'element-plus';
 import { ElMessage } from 'element-plus';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import '@/lib/AliyunCaptcha';
 import { loginSevice, checkLoginVerifyService } from '@/api';
 import { isAccountValid } from '@/utils/validate';
@@ -92,6 +92,7 @@ import {
 
 const userStore = useUserStore();
 const router = useRouter();
+const route = useRoute();
 
 /**
  * 验证账号/身份证/手机号
@@ -155,8 +156,10 @@ function loginSubmitFunc() {
             userStore.setUserInfo(data);
             userStore.setToken(data.token);
             storageLoginSuccessInfo(data, data.token);
+            // 获取redirect
+            const redirect = route.query.redirect || '/';
             // 跳转到首页
-            router.push('/');
+            router.push(redirect as string);
           } else {
             ElMessage.error(resp.msg);
           }

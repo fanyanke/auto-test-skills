@@ -113,7 +113,7 @@ function exitLoginFunc() {
           }
         })
         .catch(error => {
-          ElMessage.error(error.msg || '退出登录失败');
+          done();
         })
         .finally(() => {
           instance.confirmButtonLoading = false;
