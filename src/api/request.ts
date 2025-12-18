@@ -13,7 +13,6 @@ import router from '@/router';
 
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
-  // baseURL: import.meta.env.VITE_APP_BASE_API,
   baseURL: location.origin,
   timeout: 15000,
   headers: {
@@ -90,13 +89,27 @@ service.interceptors.response.use(
       switch (error.response.status) {
         case 401:
           message = '登录失效，请重新登录';
-          clearLoginSuccessInfo();
-          setTimeout(() => {
-            router.push({
-              name: 'Login',
-              query: { redirect: router.currentRoute.value.path },
-            });
-          }, 500);
+          // 防止重复跳转 - 使用一个标志位
+          if (!(window as any).__isRedirectingToLogin) {
+            (window as any).__isRedirectingToLogin = true;
+            clearLoginSuccessInfo();
+
+            // 只有不在登录页时才携带 redirect 参数
+            const currentPath = router.currentRoute.value.path;
+            const redirectPath = currentPath !== '/login' ? currentPath : '/';
+
+            setTimeout(() => {
+              router
+                .push({
+                  name: 'Login',
+                  query: currentPath !== '/login' ? { redirect: redirectPath } : {},
+                })
+                .finally(() => {
+                  // 跳转完成后重置标志位
+                  (window as any).__isRedirectingToLogin = false;
+                });
+            }, 500);
+          }
           break;
         case 403:
           message = '拒绝访问';

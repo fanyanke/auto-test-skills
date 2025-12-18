@@ -15,10 +15,8 @@
   </div>
 </template>
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
 import { trainList } from '@/utils/StaticData';
-
-const route = useRoute();
+import { useRouteQuery } from '@vueuse/router';
 
 const props = defineProps<{}>();
 
@@ -28,7 +26,7 @@ const loading = ref(true);
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
-  return trainList.find(item => item.name === route.query.name)?.url;
+  return trainList.find(item => item.name === useRouteQuery('name').value)?.url;
 });
 </script>
 <style scoped lang="scss"></style>

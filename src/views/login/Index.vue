@@ -110,7 +110,10 @@ const validateAccount = (_rule: any, value: string, callback: any) => {
 
 const rules = {
   account: [{ required: true, validator: validateAccount, trigger: 'blur' }],
-  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, max: 18, message: '密码长度6-18位', trigger: 'blur' },
+  ],
 };
 
 enum AgreeEnum {

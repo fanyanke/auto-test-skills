@@ -1,5 +1,6 @@
 import type { ConfigEnv } from 'vite';
 import { defineConfig, loadEnv } from 'vite';
+import vueDevTools from 'vite-plugin-vue-devtools';
 import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 import AutoImport from 'unplugin-auto-import/vite';
@@ -13,6 +14,7 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
   return {
     base: '/aistudy/',
     plugins: [
+      vueDevTools(),
       vue(),
       AutoImport({
         resolvers: [ElementPlusResolver()],
