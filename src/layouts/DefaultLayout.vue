@@ -55,6 +55,7 @@ import TrainingCenterBgImg from '@/assets/images/training-center/训练中心bg.
 import QuestionTrainingBgImg from '@/assets/images/question-training/题库训练bg.png';
 import UserCenterBgImg from '@/assets/images/user/个人中心bg.png';
 import CourseBgImg from '@/assets/images/course/课程bg.png';
+import AiToolsBgImg from '@/assets/images/ai-tools/AI工具bg.png';
 
 const route = useRoute();
 
@@ -63,7 +64,7 @@ const routeStore = useRouteStore();
 const { isLoginPage, isHomePage } = storeToRefs(routeStore);
 
 const ThemeTopBgMap = {
-  // AITools: AiToolsBgImg,
+  AITools: AiToolsBgImg,
   ExamCenter: ExamCenterBgImg,
   TrainingCenter: TrainingCenterBgImg,
   QuestionBankTraining: QuestionTrainingBgImg,
@@ -179,8 +180,8 @@ onUnmounted(() => {
 
 // 面包屑样式
 .breadcrumb-wrapper {
-  min-width: 1200px;
-  padding: 20px 360px;
+  min-width: 1600px;
+  padding: 20px 160px;
   // position: sticky;
   // top: 76px;
   // z-index: 100;

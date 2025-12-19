@@ -3,6 +3,12 @@
  */
 
 import type { TrainItem } from '@/types/modules/training-center';
+import ImgTrainCover from '@/assets/images/training-center/cover/图像训练.png';
+import DataAnnotationCover from '@/assets/images/training-center/cover/数据标注.png';
+import HandPoseCover from '@/assets/images/training-center/cover/手势分类.png';
+import PostTrainCover from '@/assets/images/training-center/cover/姿势分类.png';
+import VoiceTrainCover from '@/assets/images/training-center/cover/语音分类.png';
+import TextTrainCover from '@/assets/images/training-center/cover/文本分类.png';
 
 /**
  * 训练中心的组件list
@@ -13,42 +19,42 @@ const trainList: TrainItem[] = [
     name: 'imgTrain',
     title: '图像训练',
     desc: '图像特征智能分类',
-    cover: '',
+    cover: ImgTrainCover,
     url: '/aiTrain/imgTrain',
   },
   {
     name: 'dataAnnotation',
     title: '数据标注',
     desc: '视觉特征的精准标定',
-    cover: '',
+    cover: DataAnnotationCover,
     url: '/ai/#/dataAnnotation',
   },
   {
     name: 'handPose',
     title: '手势分类',
     desc: '骨骼节点动作捕捉',
-    cover: '',
+    cover: HandPoseCover,
     url: '/aiTrain/imgTrain/handPose',
   },
   {
     name: 'postTrain',
     title: '姿势分类',
     desc: '实时姿态追踪',
-    cover: '',
+    cover: PostTrainCover,
     url: '/aiTrain/postTrain',
   },
   {
     name: 'voiceTrain',
     title: '语音分类',
     desc: '声纹身份精准识别',
-    cover: '',
+    cover: VoiceTrainCover,
     class: ['commingSoon'],
   },
   {
     name: 'textTrain',
     title: '文本分类',
     desc: '文本层级自动化整理',
-    cover: '',
+    cover: TextTrainCover,
     class: ['commingSoon'],
   },
 ];

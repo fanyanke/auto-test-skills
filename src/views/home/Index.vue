@@ -1,7 +1,7 @@
 <template>
   <div class="home-layout">
     <!-- 首屏跳转list列表 -->
-    <div class="home-list flex flex-row gap-14 justify-center">
+    <div class="home-list flex flex-row justify-center">
       <div
         @click="gotoMoreClickPathFunc(item.path as keyof typeof gotoMoreClickMap)"
         class="item flex flex-col items-center justify-center gap-4 text-xl mouse-hover-float"
@@ -15,7 +15,7 @@
     </div>
 
     <!-- 课程 -->
-    <div class="home-content">
+    <div class="home-content main-center-width">
       <div class="course-layout flex flex-col gap-8">
         <div class="title flex items-center justify-between">
           <span class="text-50">课程</span>
@@ -28,7 +28,7 @@
         </div>
         <div class="content p-6 flex flex-row gap-5">
           <img class="cover" :src="CourseCover" alt="" />
-          <div class="info">
+          <div class="info flex flex-col justify-between">
             <div class="title mb-4 font-medium text-xl text-50">人工智能课程</div>
             <div class="msg mb-3 text-base text-100">
               想亲手搭建智能机器人？想让代码实现人脸识别、自动驾驶模拟？来解锁青少年人工智能趣味课堂！告别枯燥理论，从积木式编程入门，到
@@ -37,7 +37,7 @@
             </div>
             <!-- 课程有效期 -->
             <div class="validity-time text-200 mb-4 text-sm">有效期至2025-12-17</div>
-            <div class="course-info-card flex gap-4">
+            <div class="course-info-card grid grid-cols-4 gap-4">
               <div
                 class="info-item bg-white rounded-lg p-3 gap-1 flex flex-col mouse-hover-float-shadow"
                 v-for="item in courseInfoCardList"
@@ -59,7 +59,7 @@
         <div class="rectangle mt-20 relative -z-10"></div>
 
         <!-- 考试中心、题库训练 -->
-        <div class="exam-question-layout -mt-40 flex gap-6">
+        <div class="exam-question-layout !-mt-40 flex gap-6 main-center-width">
           <div class="p-6 exam-layout relative">
             <div class="title flex items-center justify-between mb-4">
               <span class="text-50">考试中心</span>
@@ -384,13 +384,13 @@ function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
 .home-layout {
   .home-list {
     margin-top: 502px;
+    gap: 92px;
   }
 
   .home-content {
-    margin-top: 80px;
-    padding: 80px 360px;
+    margin-top: 85.6px;
+    padding-top: 80px;
     padding-bottom: 0;
-    background: #edf3ff;
 
     .course-layout {
       .title {
@@ -411,36 +411,34 @@ function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
 
         .info {
           .msg {
-            max-width: 659px;
+            // max-width: 659px;
           }
         }
 
-        .info-item {
+        /* .info-item {
           width: 164px;
           height: 80px;
-        }
+        } */
       }
     }
 
     .bottom-bg-img-layout {
       width: 100vw;
-      margin-left: -360px;
       background-image: url('@/assets/images/home/首页bg.png');
       background-size: cover;
       background-position: center;
-      padding: 0 360px;
       padding-bottom: 80px;
+      margin-left: -160px;
     }
 
     .rectangle {
-      margin-left: -360px;
       width: 100vw;
       height: 240px;
       background: linear-gradient(179deg, #edf3ff 0%, rgba(237, 243, 255, 0) 100%);
     }
 
     .exam-question-layout {
-      height: 666px;
+      height: 710px;
 
       .title {
         font-size: 32px;
@@ -453,7 +451,7 @@ function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
 
       .exam-layout,
       .question-layout {
-        width: 588px;
+        width: 788px;
         height: 100%;
         border-radius: 16px;
         backdrop-filter: blur(8px);
@@ -462,15 +460,14 @@ function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
       }
       .exam-layout {
         .exam-cover {
-          width: 540px;
-          height: 304px;
+          width: 740px;
+          height: 417px;
         }
       }
 
       .question-layout {
         .question-item {
-          width: 540px;
-          height: 166px;
+          height: 182px;
         }
       }
     }

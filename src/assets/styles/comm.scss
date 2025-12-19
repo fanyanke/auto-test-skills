@@ -59,8 +59,8 @@
 }
 
 .main-center-layout {
-  max-width: 1200px;
-  width: 1200px;
+  max-width: 1600px;
+  width: 1600px;
   margin: 0 auto;
   background: rgba(255, 255, 255, 0.6);
   border: 1.17px solid #ffffff;
@@ -68,4 +68,10 @@
   box-shadow: 0px 0px 7px 0px rgba(255, 255, 255, 0.4) inset;
   backdrop-filter: blur(8px);
   min-height: 860px;
+}
+
+.main-center-width {
+  max-width: 1600px;
+  width: 1600px;
+  margin: 0 auto;
 }

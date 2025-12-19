@@ -19,7 +19,7 @@ export function loadTheme() {
     root.style.setProperty(`--bg-${level}`, value);
   });
 
-  // 应用阶梯色 - 阴影颜色
+  // 阴影颜色
   Object.entries(theme.gradients.bs).forEach(([level, value]) => {
     root.style.setProperty(`--bs-${level}`, value);
   });

@@ -4,7 +4,7 @@
     <div v-if="isParentRoute" class="train-list grid grid-cols-3 gap-5 p-4">
       <div
         @click="handleTrainClickFunc(item)"
-        class="train-item p-5 flex flex-row flex-wrap rounded-xl border-2 cursor-pointer bg-no-repeat bg-cover"
+        class="train-item p-5 flex flex-row flex-wrap rounded-xl cursor-pointer bg-no-repeat bg-cover"
         :class="{ '!cursor-not-allowed': item.class, 'mouse-hover-float-shadow': !item.class }"
         v-for="item in trainList"
         :key="item.title"
@@ -49,8 +49,7 @@ onMounted(() => {});
 <style scoped lang="scss">
 .training-center-layout {
   .train-item {
-    border-color: var(--el-color-primary);
-    min-height: 140px;
+    min-height: 200px;
     background-size: 100% 100%;
   }
 }
