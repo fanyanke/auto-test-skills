@@ -181,9 +181,9 @@ onUnmounted(() => {
 .breadcrumb-wrapper {
   min-width: 1200px;
   padding: 20px 360px;
-  position: sticky;
-  top: 76px;
-  z-index: 100;
+  // position: sticky;
+  // top: 76px;
+  // z-index: 100;
 
   :deep(.el-breadcrumb) {
     font-size: 16px;
