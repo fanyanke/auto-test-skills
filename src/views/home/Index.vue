@@ -152,7 +152,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-
+import { getQuestionBankPaging } from '@/api/modules/list';
 // 导入list所需的Icon图标，【课程、考试中心、题库训练、AI工具、训练中心、错题本、我的学习、素养课程】
 import CourseIcon from '@/assets/images/home/icon/课程.svg';
 import ExamCenterIcon from '@/assets/images/home/icon/考试中心.svg';
@@ -378,6 +378,7 @@ const papersList = ref([
 function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
   gotoMoreClickMap[type]?.();
 }
+// const 
 </script>
 
 <style scoped lang="scss">

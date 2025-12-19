@@ -32,6 +32,7 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
       },
     },
     server: {
+      host: '0.0.0.0',
       port: 5678,
       open: true,
       proxy: {

@@ -11,4 +11,8 @@ function getAiToolsService() {
   return request.post('/xxkj/api/ai/subjectTool/list');
 }
 
-export { getAiToolsService };
+// 获取题库训练列表
+function getQuestionBankPaging() {
+  return request.post('/xxkj/api/repo/user-paging');
+}
+export { getAiToolsService ,getQuestionBankPaging};
