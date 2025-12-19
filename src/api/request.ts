@@ -71,8 +71,10 @@ service.interceptors.response.use(
       }
     }
 
-    ElMessage.error(data.message || data.msg || '请求失败');
-    return Promise.reject(new Error(data.message || data.msg || '请求失败'));
+    const errorMsg = data.message || data.msg || '请求失败';
+
+    ElMessage.error(errorMsg);
+    return Promise.reject(new Error(errorMsg));
   },
   (error: AxiosError) => {
     window.GLOBAL_T = undefined;

@@ -167,9 +167,6 @@ function loginSubmitFunc() {
             ElMessage.error(resp.msg);
           }
         })
-        .catch(err => {
-          ElMessage.error(err.msg);
-        })
         .finally(() => {
           loginLoading.value = false;
         });
