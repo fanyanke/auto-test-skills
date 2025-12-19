@@ -25,7 +25,7 @@ const loading = ref(true);
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
-  return isDev ? '/exam/web/repo' : 'https://examination.epubedu.com/web/repo';
+  return isDev ? '/exam/web/repo' : import.meta.env.VITE_TKXL_BASE_URL;
 });
 </script>
 <style scoped lang="scss"></style>

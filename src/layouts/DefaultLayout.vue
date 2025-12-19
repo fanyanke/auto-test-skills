@@ -31,7 +31,7 @@
     <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
       <router-view v-slot="{ Component, route }">
         <Transition name="fade" mode="out-in">
-          <component :is="Component" :key="route.path" />
+          <component :is="Component" :key="route.matched[0]?.path || route.path" />
         </Transition>
       </router-view>
     </ElMain>

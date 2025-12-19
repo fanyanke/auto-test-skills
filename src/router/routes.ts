@@ -110,6 +110,24 @@ export const routes: RouteRecordRaw[] = [
           roles: ['teacher'],
         },
       },
+      {
+        path: 'question-group',
+        name: 'QuestionGroup',
+        component: () => import('@/views/teacher/question-group/Index.vue'),
+        meta: {
+          title: '试题组管理',
+          roles: ['teacher'],
+        },
+      },
+      {
+        path: 'question-paper',
+        name: 'QuestionPaper',
+        component: () => import('@/views/teacher/question-paper/Index.vue'),
+        meta: {
+          title: '试题管理',
+          roles: ['teacher'],
+        },
+      },
     ],
   },
 ];

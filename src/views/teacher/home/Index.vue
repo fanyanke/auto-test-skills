@@ -1,14 +1,15 @@
 <template>
-  <div class="teacher-home-layout">
-    教学管理首页
+  <div class="teacher-home-layout flex flex-1 max-h-full border-t">
+    <MenuLayout />
     <RouterView />
   </div>
 </template>
 <script setup lang="ts">
-const props = defineProps<{}>();
-
-const emit = defineEmits<{}>();
+import MenuLayout from '@/components/common/teacher/menu/Index.vue';
 
 onMounted(() => {});
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.teacher-home-layout {
+}
+</style>
