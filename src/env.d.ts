@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_BASE_API: string;
   readonly VITE_APP_PORT: string;
   readonly VITE_THEME?: string;
+  readonly VITE_AIQP_BASE_URL: string;
 }
 
 interface ImportMeta {

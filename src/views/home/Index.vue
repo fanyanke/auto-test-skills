@@ -184,16 +184,12 @@ import QuestionBankTrainingTimeIcon from '@/assets/images/home/icon/icon-创建�
 // 公共Icon图标，【更新时间--考试时长】
 import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
 
+const isDev = import.meta.env.DEV;
+
 const router = useRouter();
 
 // 暂时不开放的路由
-const notOpenRouteList = [
-  '/course',
-  '/exam-center',
-  '/mistake-book',
-  '/my-learning',
-  '/moral-education',
-];
+const notOpenRouteList = ['/course', '/exam-center', '/mistake-book', '/my-learning'];
 
 const gotoMoreClickMap = {
   '/course': () => {
@@ -218,7 +214,8 @@ const gotoMoreClickMap = {
     ElMessage.warning('我的学习正在开发中，敬请期待');
   },
   '/moral-education': () => {
-    ElMessage.warning('素养课程正在开发中，敬请期待');
+    const url = isDev ? '/aiqp' : import.meta.env.VITE_AIQP_BASE_URL;
+    window.open(url);
   },
 };
 
