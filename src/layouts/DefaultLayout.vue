@@ -14,7 +14,7 @@
 
     <!-- 动态面包屑导航 -->
     <div
-      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0"
+      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0 && !isTeacherRoute"
       class="breadcrumb-wrapper"
     >
       <ElBreadcrumb separator="/">
@@ -61,7 +61,7 @@ const route = useRoute();
 
 const routeStore = useRouteStore();
 
-const { isLoginPage, isHomePage } = storeToRefs(routeStore);
+const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
 
 const ThemeTopBgMap = {
   AITools: AiToolsBgImg,

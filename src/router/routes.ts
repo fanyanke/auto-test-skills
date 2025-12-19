@@ -2,6 +2,7 @@ import { type RouteRecordRaw } from 'vue-router';
 
 // 路由配置
 export const routes: RouteRecordRaw[] = [
+  /**    教师学生身份共有路由    */
   {
     path: '/login',
     name: 'Login',
@@ -87,5 +88,28 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: '页面不存在',
     },
+  },
+
+  /**    教师专属路由    */
+  {
+    path: '/teacher',
+    name: 'TeacherHome',
+    redirect: '/teacher/question-manage',
+    component: () => import('@/views/teacher/home/Index.vue'),
+    meta: {
+      title: '教学管理首页',
+      roles: ['teacher'],
+    },
+    children: [
+      {
+        path: 'question-manage',
+        name: 'QuestionManage',
+        component: () => import('@/views/teacher/question-manage/Index.vue'),
+        meta: {
+          title: '题库管理',
+          roles: ['teacher'],
+        },
+      },
+    ],
   },
 ];

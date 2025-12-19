@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { routes } from './routes';
-import { getUnifyToken } from '@/utils';
+import { getUnifyToken, isTeacher, isStudent } from '@/utils';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -28,6 +28,16 @@ router.beforeEach((to, _from, next) => {
   if (to.name === 'Login') {
     if (token) {
       // 已登录，跳转到首页
+      next({ name: 'Home' });
+      return;
+    }
+  }
+
+  // 检查要前往的路由是否为教师专属路由
+  if ((to.meta.roles as string[])?.includes('teacher')) {
+    // 检查当前用户身份
+    if (!isTeacher()) {
+      // 如果不是教师，跳转到首页
       next({ name: 'Home' });
       return;
     }

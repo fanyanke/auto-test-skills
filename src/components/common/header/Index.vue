@@ -26,7 +26,12 @@
               </template>
             </ElInput>
           </div>
-          <ElButton v-if="isTeacher()" type="primary">教学管理</ElButton>
+          <ElButton
+            v-if="isTeacher()"
+            type="primary"
+            @click="router.push({ name: isTeacherRoute ? 'Home' : 'TeacherHome' })"
+            >{{ isTeacherRoute ? '学习中心' : '教学管理' }}</ElButton
+          >
           <ElDropdown @command="handleCommandFunc">
             <span class="el-dropdown-link">
               <ElAvatar :src="userInfo?.avatar || DefaultAvatar" />
@@ -64,7 +69,7 @@ const userStore = useUserStore();
 const routeStore = useRouteStore();
 
 const { userInfo } = storeToRefs(userStore);
-const { isLoginPage, isHomePage } = storeToRefs(routeStore);
+const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
 
 enum CommandEnum {
   USER = 'user',
