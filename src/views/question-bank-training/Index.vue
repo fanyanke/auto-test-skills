@@ -1,10 +1,10 @@
 <template>
   <div class="question-bank-training-layout main-center-layout">
-    <TrainingCenterIframeView></TrainingCenterIframeView>
+    <ExamViewIframe></ExamViewIframe>
   </div>
 </template>
 <script setup lang="ts">
-import TrainingCenterIframeView from '@/components/common/training-center-iframe-view/Index.vue';
+import ExamViewIframe from '@/components/common/exam-view-iframe/Index.vue';
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();

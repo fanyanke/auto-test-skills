@@ -1,5 +1,5 @@
 <template>
-  <div class="training-iframe-view-layout main-center-layout flex flex-col">
+  <div class="training-iframe-view-layout main-center-layout flex flex-col overflow-hidden">
     <iframe
       v-show="!loading"
       ref="iframeRef"
@@ -15,8 +15,8 @@
   </div>
 </template>
 <script setup lang="ts">
-// 检测是否为开发环境
-const isDev = import.meta.env.MODE === 'development';
+import { trainList } from '@/utils/StaticData';
+import { useRouteQuery } from '@vueuse/router';
 
 const props = defineProps<{}>();
 
@@ -26,7 +26,7 @@ const loading = ref(true);
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
-  return isDev ? '/exam/web/repo' : 'https://examination.epubedu.com/web/repo';
+  return trainList.find(item => item.name === useRouteQuery('name').value)?.url;
 });
 </script>
 <style scoped lang="scss"></style>

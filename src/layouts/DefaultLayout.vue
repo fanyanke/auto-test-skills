@@ -182,6 +182,7 @@ onUnmounted(() => {
 .breadcrumb-wrapper {
   min-width: 1600px;
   padding: 20px 160px;
+  padding-top: 38px;
   // position: sticky;
   // top: 76px;
   // z-index: 100;

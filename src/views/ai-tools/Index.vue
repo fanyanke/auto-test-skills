@@ -1,5 +1,5 @@
 <template>
-  <div class="ai-tools-layout main-center-layout p-6">
+  <div class="ai-tools-layout main-center-layout p-6 flex flex-col">
     <Level></Level>
 
     <!-- ai工具，grid布局、一行四个 -->
@@ -28,6 +28,8 @@
         </div>
       </div>
     </div>
+
+    <LoadingIframe :visible="true" />
   </div>
 </template>
 <script setup lang="ts">
@@ -42,7 +44,10 @@ const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
 
+const loading = ref(true);
+
 const aiToolsList = computed(() => {
+  loading.value = false;
   return listStore.aiToolsList;
 });
 
