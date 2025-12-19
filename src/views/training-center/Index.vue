@@ -1,15 +1,16 @@
 <template>
   <div class="training-center-layout main-center-layout">
     <!-- 只在父路由时显示训练列表 -->
-    <div v-if="isParentRoute" class="train-list grid grid-cols-2 gap-4 p-4">
+    <div v-if="isParentRoute" class="train-list grid grid-cols-3 gap-5 p-4">
       <div
         @click="handleTrainClickFunc(item)"
-        class="train-item p-2 flex items-center flex-row min-h-24 flex-wrap rounded-xl border-2 cursor-pointer"
-        :class="{ 'cursor-not-allowed': item.class, 'mouse-hover-float-shadow': !item.class }"
+        class="train-item p-5 flex flex-row flex-wrap rounded-xl border-2 cursor-pointer bg-no-repeat bg-cover"
+        :class="{ '!cursor-not-allowed': item.class, 'mouse-hover-float-shadow': !item.class }"
         v-for="item in trainList"
         :key="item.title"
+        :style="{ backgroundImage: `url(${item.cover || ToolIcon})` }"
       >
-        <div class="train-item-content">
+        <div class="train-item-content flex gap-2 flex-col">
           <div class="train-item-title text-xl font-medium">{{ item.title }}</div>
           <div class="train-item-desc">{{ item.desc }}</div>
         </div>
@@ -24,6 +25,7 @@
 import { useRouter, useRoute } from 'vue-router';
 import { trainList } from '@/utils';
 import type { TrainItem } from '@/types/modules/training-center';
+import ToolIcon from '@/assets/images/temporary/CoverComponent.webp';
 
 const router = useRouter();
 const route = useRoute();
@@ -48,6 +50,8 @@ onMounted(() => {});
 .training-center-layout {
   .train-item {
     border-color: var(--el-color-primary);
+    min-height: 140px;
+    background-size: 100% 100%;
   }
 }
 </style>

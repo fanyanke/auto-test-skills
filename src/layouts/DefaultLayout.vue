@@ -12,23 +12,23 @@
   >
     <HeaderLayout />
 
-    <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
-      <!-- 动态面包屑导航 -->
-      <div
-        v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0"
-        class="breadcrumb-wrapper"
-      >
-        <ElBreadcrumb separator="/">
-          <ElBreadcrumbItem
-            v-for="(item, index) in breadcrumbItems"
-            :key="item.path"
-            :to="item.path && index !== breadcrumbItems.length - 1 ? item.path : undefined"
-          >
-            {{ item.title }}
-          </ElBreadcrumbItem>
-        </ElBreadcrumb>
-      </div>
+    <!-- 动态面包屑导航 -->
+    <div
+      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0"
+      class="breadcrumb-wrapper"
+    >
+      <ElBreadcrumb separator="/">
+        <ElBreadcrumbItem
+          v-for="(item, index) in breadcrumbItems"
+          :key="item.path"
+          :to="item.path && index !== breadcrumbItems.length - 1 ? item.path : undefined"
+        >
+          {{ item.title }}
+        </ElBreadcrumbItem>
+      </ElBreadcrumb>
+    </div>
 
+    <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
       <router-view v-slot="{ Component, route }">
         <Transition name="fade" mode="out-in">
           <component :is="Component" :key="route.path" />
@@ -181,9 +181,8 @@ onUnmounted(() => {
 .breadcrumb-wrapper {
   min-width: 1200px;
   padding: 20px 360px;
-  margin-top: 46px;
   position: sticky;
-  top: 0;
+  top: 76px;
   z-index: 100;
 
   :deep(.el-breadcrumb) {
