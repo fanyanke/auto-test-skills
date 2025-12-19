@@ -7,7 +7,7 @@
       ref="iframeRef"
       :src="iframeUrl"
       frameborder="0"
-      @load="loading = false"
+      @load="onLoad"
       class="exam-view-iframe size-full flex-1"
     >
     </iframe>
@@ -18,6 +18,8 @@
 </template>
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
+import { useIframeLoading } from '@/composables/useIframeLoading';
+
 const isDev = import.meta.env.DEV;
 const ManageNameUrlMap = {
   QuestionManage: isDev ? '/admin/admin/repo/repo' : import.meta.env.VITE_TKGL_BASE_URL,
@@ -31,7 +33,7 @@ const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
 
-const loading = ref(true);
+const { loading, onLoad } = useIframeLoading(1000);
 
 const iframeUrl = computed(() => {
   return ManageNameUrlMap[route.name as keyof typeof ManageNameUrlMap];

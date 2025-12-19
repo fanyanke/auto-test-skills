@@ -5,7 +5,7 @@
       ref="iframeRef"
       :src="iframeUrl"
       frameborder="0"
-      @load="loading = false"
+      @load="onLoadFunc"
       class="training-iframe-view size-full flex-1"
     >
     </iframe>
@@ -17,12 +17,14 @@
 <script setup lang="ts">
 import { trainList } from '@/utils/StaticData';
 import { useRouteQuery } from '@vueuse/router';
+import { useIframeLoading } from '@/composables/useIframeLoading';
 
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
 
-const loading = ref(true);
+const { loading, onLoad: onLoadFunc } = useIframeLoading(1000);
+
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {

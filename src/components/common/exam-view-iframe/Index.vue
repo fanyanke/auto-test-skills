@@ -5,7 +5,7 @@
       ref="iframeRef"
       :src="iframeUrl"
       frameborder="0"
-      @load="loading = false"
+      @load="onLoad"
       class="exam-view-iframe size-full flex-1"
     >
     </iframe>
@@ -15,13 +15,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useIframeLoading } from '@/composables/useIframeLoading';
+
 const isDev = import.meta.env.MODE === 'development';
 
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
 
-const loading = ref(true);
+const { loading, onLoad } = useIframeLoading(1000);
+
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
