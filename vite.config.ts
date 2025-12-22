@@ -32,7 +32,7 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
       },
     },
     server: {
-      allowedHosts: ['.epubedu.com'],
+      allowedHosts: ['.epubedu.com', '.codetest.org.cn'],
       host: "0.0.0.0",
       port: 5678,
       open: true,
