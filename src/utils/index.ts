@@ -4,3 +4,4 @@ export * from './format';
 export * from './validate';
 export * from './theme';
 export * from './StaticData';
+export * from './user';

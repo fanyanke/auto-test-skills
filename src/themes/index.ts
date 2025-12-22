@@ -88,7 +88,7 @@ export const themes: Record<string, Theme> = {
         checkLabel: '#606266',
       },
       bg: {
-        50: '#fafafa',
+        50: '#C6DDFF',
         100: '#f4f4f5',
         200: '#e4e4e7',
         300: '#d4d4d8',

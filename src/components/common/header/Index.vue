@@ -37,7 +37,8 @@
               <ElAvatar :src="userInfo?.avatar || DefaultAvatar" />
             </span>
             <template #dropdown>
-              <ElDropdownMenu>
+              <!-- 教学管理暂不显示个人中心 -->
+              <ElDropdownMenu v-if="!isTeacherRoute">
                 <ElDropdownItem :command="CommandEnum.USER">个人中心</ElDropdownItem>
               </ElDropdownMenu>
               <ElDropdownMenu>
@@ -51,15 +52,12 @@
   </div>
 </template>
 <script setup lang="ts">
-import { ElMessage, ElMessageBox } from 'element-plus';
 import { Search } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import useRouteStore from '@/stores/route';
 import useUserStore from '@/stores/user';
-import { exitLoginService } from '@/api';
-import { clearLoginSuccessInfo } from '@/utils';
-import { isTeacher, isStudent } from '@/utils';
+import { isTeacher, isStudent, exitLoginFunc } from '@/utils';
 
 import DefaultAvatar from '@/assets/images/home/icon/默认头像.svg';
 
@@ -80,52 +78,8 @@ const CommandFuncMap = {
   [CommandEnum.USER]: () => {
     router.push('/user');
   },
-  [CommandEnum.EXIT]: exitLoginFunc,
+  [CommandEnum.EXIT]: () => exitLoginFunc(router),
 };
-
-function exitLoginFunc() {
-  ElMessageBox({
-    closeOnClickModal: false,
-    closeOnPressEscape: false,
-    showClose: false,
-    type: 'warning',
-    title: '提示',
-    message: '确定要退出登录吗？',
-    showCancelButton: true,
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    buttonSize: 'default',
-    customClass: 'messageBox logout-message',
-    beforeClose: (action, instance, done) => {
-      if (action === 'cancel') {
-        done();
-        return;
-      }
-      instance.confirmButtonLoading = true;
-      instance.confirmButtonText = '退出中...';
-      exitLoginService()
-        .then(resp => {
-          if (resp.code === 0) {
-            clearLoginSuccessInfo();
-            done();
-            setTimeout(() => {
-              instance.confirmButtonLoading = false;
-              router.push('/login');
-            }, 300);
-          } else {
-            done();
-            ElMessage.error(resp.msg);
-          }
-        })
-        .catch(error => {
-          done();
-        })
-        .finally(() => {
-          instance.confirmButtonLoading = false;
-        });
-    },
-  });
-}
 
 function handleCommandFunc(command: CommandEnum) {
   CommandFuncMap[command]();
