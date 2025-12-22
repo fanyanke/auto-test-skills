@@ -14,7 +14,7 @@
 
     <!-- 动态面包屑导航 -->
     <div
-      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0"
+      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0 && !isTeacherRoute"
       class="breadcrumb-wrapper"
     >
       <ElBreadcrumb separator="/">
@@ -31,7 +31,7 @@
     <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
       <router-view v-slot="{ Component, route }">
         <Transition name="fade" mode="out-in">
-          <component :is="Component" :key="route.path" />
+          <component :is="Component" :key="route.matched[0]?.path || route.path" />
         </Transition>
       </router-view>
     </ElMain>
@@ -61,7 +61,7 @@ const route = useRoute();
 
 const routeStore = useRouteStore();
 
-const { isLoginPage, isHomePage } = storeToRefs(routeStore);
+const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
 
 const ThemeTopBgMap = {
   AITools: AiToolsBgImg,
@@ -182,6 +182,7 @@ onUnmounted(() => {
 .breadcrumb-wrapper {
   min-width: 1600px;
   padding: 20px 160px;
+  padding-top: 38px;
   // position: sticky;
   // top: 76px;
   // z-index: 100;

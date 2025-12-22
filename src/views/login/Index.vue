@@ -89,6 +89,7 @@ import {
   storageRememberPassword,
   clearRememberPassword,
 } from '@/utils/storage';
+import { formatAxis } from '@/utils';
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -163,6 +164,9 @@ function loginSubmitFunc() {
             const redirect = route.query.redirect || '/';
             // 跳转到首页
             router.push(redirect as string);
+            setTimeout(() => {
+              ElMessage.success(formatAxis(new Date()) + '，欢迎回来！');
+            }, 200);
           } else {
             ElMessage.error(resp.msg);
           }
