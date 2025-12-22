@@ -2,13 +2,9 @@
   <div class="home-layout">
     <!-- 首屏跳转list列表 -->
     <div class="home-list flex flex-row justify-center">
-      <div
-        @click="gotoMoreClickPathFunc(item.path as keyof typeof gotoMoreClickMap)"
+      <div @click="gotoMoreClickPathFunc(item.path as keyof typeof gotoMoreClickMap)"
         class="item flex flex-col items-center justify-center gap-4 text-xl mouse-hover-float"
-        :class="{ '!cursor-not-allowed': notOpenRouteList.includes(item.path) }"
-        v-for="item in list"
-        :key="item.path"
-      >
+        :class="{ '!cursor-not-allowed': notOpenRouteList.includes(item.path) }" v-for="item in list" :key="item.path">
         <img class="size-24" :src="item.icon" alt="" />
         <span>{{ item.title }}</span>
       </div>
@@ -19,12 +15,7 @@
       <div class="course-layout flex flex-col gap-8">
         <div class="title flex items-center justify-between">
           <span class="text-50">课程</span>
-          <img
-            @click="gotoMoreClickPathFunc('/course')"
-            class="size-7 cursor-pointer"
-            :src="MoreIcon"
-            alt=""
-          />
+          <img @click="gotoMoreClickPathFunc('/course')" class="size-7 cursor-pointer" :src="MoreIcon" alt="" />
         </div>
         <div class="content p-6 flex flex-row gap-5">
           <img class="cover" :src="CourseCover" alt="" />
@@ -38,11 +29,8 @@
             <!-- 课程有效期 -->
             <div class="validity-time text-200 mb-4 text-sm">有效期至2025-12-17</div>
             <div class="course-info-card grid grid-cols-4 gap-4">
-              <div
-                class="info-item bg-white rounded-lg p-3 gap-1 flex flex-col mouse-hover-float-shadow"
-                v-for="item in courseInfoCardList"
-                :key="item.content"
-              >
+              <div class="info-item bg-white rounded-lg p-3 gap-1 flex flex-col mouse-hover-float-shadow"
+                v-for="item in courseInfoCardList" :key="item.content">
                 <div class="icon-layout text-100 flex items-center gap-2">
                   <img class="size-5" :src="item.icon" alt="" />
                   <span class="text-100">{{ item.title }}</span>
@@ -63,12 +51,8 @@
           <div class="p-6 exam-layout relative">
             <div class="title flex items-center justify-between mb-4">
               <span class="text-50">考试中心</span>
-              <img
-                @click="gotoMoreClickPathFunc('/exam-center')"
-                class="size-6 cursor-pointer"
-                :src="MoreIcon"
-                alt=""
-              />
+              <img @click="gotoMoreClickPathFunc('/exam-center')" class="size-6 cursor-pointer" :src="MoreIcon"
+                alt="" />
             </div>
             <hr class="mb-6" />
             <div class="content">
@@ -79,11 +63,7 @@
                   <div class="exam-title text-50 text-xl">人工智能课程模拟考试A</div>
                 </div>
                 <div class="info-list flex flex-col gap-2">
-                  <div
-                    class="info-item flex items-center gap-2"
-                    v-for="item in examInfoList"
-                    :key="item.title"
-                  >
+                  <div class="info-item flex items-center gap-2" v-for="item in examInfoList" :key="item.title">
                     <div class="icon-layout text-200 flex items-center gap-2 text-base">
                       <img class="size-4" :src="item.icon" alt="" />
                       <span class="">{{ item.title + ':' }}</span>
@@ -92,54 +72,36 @@
                   </div>
                 </div>
               </div>
-              <ElButton
-                @click="gotoMoreClickPathFunc('/exam-center')"
-                class="h-9 absolute bottom-6 right-6"
-                type="primary"
-                >进入考试</ElButton
-              >
+              <ElButton @click="gotoMoreClickPathFunc('/exam-center')" class="h-9 absolute bottom-6 right-6"
+                type="primary">进入考试</ElButton>
             </div>
           </div>
           <div class="question-layout p-6">
             <div class="title flex items-center justify-between mb-4">
               <span class="text-50">题库训练</span>
-              <img
-                @click="gotoMoreClickPathFunc('/question-bank-training')"
-                class="size-6 cursor-pointer"
-                :src="MoreIcon"
-                alt=""
-              />
+              <img @click="gotoMoreClickPathFunc('/question-bank-training')" class="size-6 cursor-pointer"
+                :src="MoreIcon" alt="" />
             </div>
             <hr class="mb-6" />
             <div class="content">
               <div class="question-list flex flex-col gap-5">
-                <div
-                  class="relative question-item p-5 bg-white rounded-lg mouse-hover-float-shadow"
-                  v-for="item in papersList"
-                  :key="item.title"
-                >
-                  <div
-                    class="flex items-center gap-2 question-title text-xl text-50 mb-4 font-medium"
-                  >
+                <div class="relative question-item p-5 bg-white rounded-lg mouse-hover-float-shadow"
+                  v-for="(item, index) in papersList" :key="index">
+                  <div class="flex items-center gap-2 question-title text-xl text-50 mb-4 font-medium">
                     <span>{{ item.title }}</span>
                     <div v-if="item.isLast" class="custom-tag h-6 text-sm px-2">上次训练</div>
                   </div>
                   <div class="info-list flex flex-col gap-2">
-                    <div
-                      class="info-item flex items-center"
-                      v-for="infoItem in item.infoList"
-                      :key="infoItem.title"
-                    >
+                    <div v-for="(info, idx) in getQuestionInfoList(item)" :key="idx" class="flex">
                       <div class="icon-layout text-200 flex items-center gap-2 text-base">
-                        <img class="size-4" :src="infoItem.icon" alt="" />
-                        <span class="">{{ infoItem.title + ':' }}</span>
-                        <span>{{ infoItem.content }}</span>
+                        <img class="size-4" :src="info.icon" alt="" />
+                        <span>{{ info.label }}：{{ info.value }}</span>
                       </div>
                     </div>
                   </div>
                   <ElButton class="h-9 absolute right-5 bottom-5" type="primary">{{
                     item.isLast ? '继续训练' : '开始训练'
-                  }}</ElButton>
+                    }}</ElButton>
                 </div>
               </div>
             </div>
@@ -152,7 +114,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { getQuestionBankPaging } from '@/api/modules/list';
+import { getQuestionBankPaging ,checkProcess} from '@/api/modules/list';
 // 导入list所需的Icon图标，【课程、考试中心、题库训练、AI工具、训练中心、错题本、我的学习、素养课程】
 import CourseIcon from '@/assets/images/home/icon/课程.svg';
 import ExamCenterIcon from '@/assets/images/home/icon/考试中心.svg';
@@ -194,7 +156,14 @@ const notOpenRouteList = [
   '/my-learning',
   '/moral-education',
 ];
-
+const state = reactive({
+  "current": 1,
+  "size": 3,
+  "params": {
+    "dataType": 1,
+    "isTrain": true
+  },
+})
 const gotoMoreClickMap = {
   '/course': () => {
     ElMessage.warning('课程正在开发中，敬请期待');
@@ -305,80 +274,48 @@ const examInfoList = ref([
     content: 'x次/不限',
   },
 ]);
-
-const papersList = ref([
+const papersList = ref([]);
+const trainData = ref();
+const getQuestionInfoList = (item: any) => [
   {
-    // 是否为上次训练
-    isLast: true,
-    title: '信息科技模拟卷A',
-    infoList: [
-      {
-        icon: QuestionBankTrainingCountIcon,
-        title: '试题数量',
-        content: '20',
-      },
-      {
-        icon: QuestionBankTrainingTimeIcon,
-        title: '创建时间',
-        content: '2025-11-17 12:00:00',
-      },
-      {
-        icon: TimeIcon,
-        title: '更新时间',
-        content: '2025-11-17 12:00:00',
-      },
-    ],
+    icon: QuestionBankTrainingCountIcon,
+    label: '试题数量',
+    value: item.quCount,
   },
   {
-    // 是否为上次训练
-    isLast: false,
-    title: '信息科技模拟卷B',
-    infoList: [
-      {
-        icon: QuestionBankTrainingCountIcon,
-        title: '试题数量',
-        content: '20',
-      },
-      {
-        icon: QuestionBankTrainingTimeIcon,
-        title: '创建时间',
-        content: '2025-11-17 12:00:00',
-      },
-      {
-        icon: TimeIcon,
-        title: '更新时间',
-        content: '2025-11-17 12:00:00',
-      },
-    ],
+    icon: QuestionBankTrainingTimeIcon,
+    label: '创建时间',
+    value: item.createTime,
   },
   {
-    // 是否为上次训练
-    isLast: false,
-    title: '信息科技模拟卷C',
-    infoList: [
-      {
-        icon: QuestionBankTrainingCountIcon,
-        title: '试题数量',
-        content: '20',
-      },
-      {
-        icon: QuestionBankTrainingTimeIcon,
-        title: '创建时间',
-        content: '2025-11-17 12:00:00',
-      },
-      {
-        icon: TimeIcon,
-        title: '更新时间',
-        content: '2025-11-17 12:00:00',
-      },
-    ],
+    icon: TimeIcon,
+    label: '更新时间',
+    value: item.updateTime,
   },
-]);
+];
 
 function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
   gotoMoreClickMap[type]?.();
 }
-// const 
+const getQuestionBankFun = () => {
+  getQuestionBankPaging(state).then(resp => {
+    if (resp.code === 0 && resp.data && resp.data.records) {
+      papersList.value = resp.data.records;
+    }
+  });
+}
+// 获取训练状态
+const getCheckProcess = () => {
+  checkProcess().then(resp => {
+    if (resp.code === 0 && resp.data) {
+     trainData.value=resp.data;
+    }
+  });
+}
+onMounted(() => {
+  getQuestionBankFun();
+  // getCheckProcess()
+})
 </script>
 
 <style scoped lang="scss">
@@ -459,6 +396,7 @@ function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
         background: rgba(255, 255, 255, 0.4);
         box-shadow: 0 0 7px 0 rgba(255, 255, 255, 0.4) inset;
       }
+
       .exam-layout {
         .exam-cover {
           width: 740px;
