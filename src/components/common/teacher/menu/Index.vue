@@ -31,9 +31,7 @@ const menuList = computed(() => props.menuList ?? storeMenuList.value);
 
 const defaultActive = computed(() => props.defaultActive ?? activeMenuIndex.value);
 
-onMounted(() => {
-  console.log('MenuLayout mounted', new Date().toISOString());
-});
+onMounted(() => {});
 </script>
 <style scoped lang="scss">
 .menu-layout {

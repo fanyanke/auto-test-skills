@@ -28,7 +28,7 @@
         class="out-login flex items-center justify-center gap-2 mt-auto cursor-pointer"
         @click="exitLoginFunc(router)"
       >
-        <img class="size-5" :src="DefaultAvatar" alt="" />
+        <ExitIcon />
         <span>退出登录</span>
       </div>
     </div>
@@ -66,6 +66,7 @@
 import { useRouter } from 'vue-router';
 import type { UserInfo } from '@/types/modules/user';
 import { getUserInfo, exitLoginFunc } from '@/utils';
+import ExitIcon from '@/components/icons/Exit.vue';
 import AccountInfoIcon from '@/assets/images/user/icon/账号信息.svg';
 import UserInfoIcon from '@/assets/images/user/icon/用户信息.svg';
 import DefaultAvatar from '@/assets/images/home/icon/默认头像.svg';
@@ -127,11 +128,34 @@ onMounted(() => {});
       background-color: var(--el-color-primary);
       color: #fff;
     }
+
+    .account-info-menu {
+      img {
+        filter: invert(82%) sepia(6%) saturate(15%) hue-rotate(19deg) brightness(86%) contrast(87%);
+      }
+    }
+
+    .account-info-menu.active {
+      img {
+        filter: none;
+      }
+    }
+
+    .user-info-menu.active {
+      img {
+        filter: invert(100%) sepia(48%) saturate(0%) hue-rotate(70deg) brightness(117%)
+          contrast(103%);
+      }
+    }
   }
 
   .out-login {
     &:hover {
       color: var(--el-color-primary);
+    }
+
+    svg {
+      font-size: 20px;
     }
   }
 }
