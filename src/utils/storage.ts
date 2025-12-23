@@ -16,7 +16,7 @@ export const Local = {
    * @param isPrefix 是否使用前缀
    */
   set(key: string, value: any, isPrefix = true) {
-    const data = JSON.stringify(value);
+    const data = typeof value === 'string' ? value : JSON.stringify(value);
     localStorage.setItem(isPrefix ? STORAGE_PREFIX + key : key, data);
   },
 
@@ -57,7 +57,7 @@ export const Session = {
    * @param value 存储value
    */
   set(key: string, value: any, isPrefix = true) {
-    const data = JSON.stringify(value);
+    const data = typeof value === 'string' ? value : JSON.stringify(value);
     sessionStorage.setItem(isPrefix ? STORAGE_PREFIX + key : key, data);
   },
 

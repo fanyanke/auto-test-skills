@@ -1,28 +1,19 @@
 <template>
-  <div
-    class="default-layout min-h-screen flex flex-col"
-    :class="{
-      'is-login-page': isLoginPage,
-      'is-home-page': isHomePage,
-      'is-theme-top-bg-img': !!ThemeTopBg,
-    }"
-    :style="{
-      'background-image': ThemeTopBg ? `url(${ThemeTopBg})` : '',
-    }"
-  >
+  <div class="default-layout min-h-screen flex flex-col" :class="{
+    'is-login-page': isLoginPage,
+    'is-home-page': isHomePage,
+    'is-theme-top-bg-img': !!ThemeTopBg,
+  }" :style="{
+    'background-image': ThemeTopBg ? `url(${ThemeTopBg})` : '',
+  }">
     <HeaderLayout />
 
     <!-- 动态面包屑导航 -->
-    <div
-      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0"
-      class="breadcrumb-wrapper"
-    >
+    <div v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0 && !isTeacherRoute" class="breadcrumb-wrapper">
       <ElBreadcrumb separator="/">
-        <ElBreadcrumbItem
-          v-for="(item, index) in breadcrumbItems"
-          :key="item.path"
+        <ElBreadcrumbItem v-for="(item, index) in breadcrumbItems" :key="`${item.path}-${index}`"
           :to="item.path && index !== breadcrumbItems.length - 1 ? item.path : undefined"
-        >
+          @click="handleBreadcrumbClick(item, index)">
           {{ item.title }}
         </ElBreadcrumbItem>
       </ElBreadcrumb>
@@ -31,7 +22,8 @@
     <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
       <router-view v-slot="{ Component, route }">
         <Transition name="fade" mode="out-in">
-          <component :is="Component" :key="route.path" />
+          <component :is="Component" :key="route.matched[0]?.path || route.path"
+            @iframe-route-change="handleIframeRouteChange" />
         </Transition>
       </router-view>
     </ElMain>
@@ -61,7 +53,10 @@ const route = useRoute();
 
 const routeStore = useRouteStore();
 
-const { isLoginPage, isHomePage } = storeToRefs(routeStore);
+const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
+
+// 存储来自 iframe 的面包屑数据
+const iframeBreadcrumbs = ref<BreadcrumbItem[]>([]);
 
 const ThemeTopBgMap = {
   AITools: AiToolsBgImg,
@@ -103,9 +98,16 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     if (matched.name === 'ViewIframe' && route.query.name) {
       const dynamicTitle = viewIframeMeta[route.query.name as keyof typeof viewIframeMeta];
       if (dynamicTitle) {
+        const itemPath = matched.path;
+
         items.push({
           title: dynamicTitle,
-          path: index === filteredMatched.length - 1 ? undefined : matched.path,
+          path:
+            iframeBreadcrumbs.value.length > 0
+              ? itemPath
+              : index === filteredMatched.length - 1
+                ? undefined
+                : itemPath,
         });
         return;
       }
@@ -114,16 +116,59 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     // 获取路由的标题
     const title = matched.meta?.title as string;
     if (title) {
+      const itemPath = matched.path;
+
       items.push({
         title,
-        // 最后一项（当前页）不需要路径，其他项需要
-        path: index === filteredMatched.length - 1 ? undefined : matched.path,
+        path:
+          iframeBreadcrumbs.value.length > 0
+            ? itemPath
+            : index === filteredMatched.length - 1
+              ? undefined
+              : itemPath,
       });
     }
   });
-
+  if (iframeBreadcrumbs.value.length > 0) {
+    items.push(...iframeBreadcrumbs.value);
+  }
   return items;
 });
+
+// 处理来自 iframe 的路由变化
+const handleIframeRouteChange = (breadcrumbs: BreadcrumbItem[]) => {
+  iframeBreadcrumbs.value = breadcrumbs;
+};
+
+// 处理面包屑点击事件
+const handleBreadcrumbClick = (item: BreadcrumbItem, index: number) => {
+  if (item.title == '题库训练' && item.path) {
+    iframeBreadcrumbs.value = [];
+    const iframeTraining = document.querySelector('.question-bank-training-layout iframe');
+    if (iframeTraining && iframeTraining.contentWindow) {
+      iframeTraining.contentWindow.postMessage(
+        {
+          type: 'IFRAME_ROUTE_JUMP',
+          data: {
+            breadcrumbs: '/web/repo',
+          },
+        },
+        window.location.origin,
+      );
+    }
+  }
+};
+
+// 监听来自 iframe 的消息
+const handleMessage = (event: MessageEvent) => {
+  if (event.origin !== window.location.origin) {
+    return;
+  }
+  const { type, data } = event.data;
+  if (type === 'IFRAME_ROUTE_CHANGE') {
+    iframeBreadcrumbs.value = data.breadcrumbs || [];
+  }
+};
 
 const routeNameWatch = watch(
   () => route.name,
@@ -138,14 +183,20 @@ const routeNameWatch = watch(
     } else {
       isHomePage.value = false;
     }
+    iframeBreadcrumbs.value = [];
   },
   {
     immediate: true,
   },
 );
 
+onMounted(() => {
+  window.addEventListener('message', handleMessage);
+});
+
 onUnmounted(() => {
   routeNameWatch();
+  window.removeEventListener('message', handleMessage);
 });
 </script>
 
@@ -182,6 +233,7 @@ onUnmounted(() => {
 .breadcrumb-wrapper {
   min-width: 1600px;
   padding: 20px 160px;
+  padding-top: 38px;
   // position: sticky;
   // top: 76px;
   // z-index: 100;

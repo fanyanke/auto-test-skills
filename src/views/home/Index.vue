@@ -99,9 +99,9 @@
                       </div>
                     </div>
                   </div>
-                  <ElButton class="h-9 absolute right-5 bottom-5" type="primary">{{
+                  <ElButton class="h-9 absolute right-5 bottom-5" type="primary" @click="conTrain(item.id,13)">{{
                     item.isLast ? '继续训练' : '开始训练'
-                    }}</ElButton>
+                  }}</ElButton>
                 </div>
               </div>
             </div>
@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { getQuestionBankPaging ,checkProcess} from '@/api/modules/list';
+import { getQuestionBankPaging, checkProcess } from '@/api/modules/list';
 // 导入list所需的Icon图标，【课程、考试中心、题库训练、AI工具、训练中心、错题本、我的学习、素养课程】
 import CourseIcon from '@/assets/images/home/icon/课程.svg';
 import ExamCenterIcon from '@/assets/images/home/icon/考试中心.svg';
@@ -146,6 +146,8 @@ import QuestionBankTrainingTimeIcon from '@/assets/images/home/icon/icon-创建�
 // 公共Icon图标，【更新时间--考试时长】
 import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
 
+const isDev = import.meta.env.DEV;
+
 const router = useRouter();
 
 // 暂时不开放的路由
@@ -157,12 +159,14 @@ const notOpenRouteList = [
   '/moral-education',
 ];
 const state = reactive({
-  "current": 1,
-  "size": 3,
-  "params": {
-    "dataType": 1,
-    "isTrain": true
-  },
+  questionBankParams: {
+    "current": 1,
+    "size": 3,
+    "params": {
+      "dataType": 1,
+      "isTrain": true
+    },
+  }
 })
 const gotoMoreClickMap = {
   '/course': () => {
@@ -171,8 +175,12 @@ const gotoMoreClickMap = {
   '/exam-center': () => {
     ElMessage.warning('考试中心正在开发中，敬请期待');
   },
-  '/question-bank-training': () => {
-    router.push('/question-bank-training');
+  '/question-bank-training': (repoId?: number) => {
+    if (repoId) {
+      router.push(`/question-bank-training?repoId=${repoId}`);
+    } else {
+      router.push('/question-bank-training');
+    }
   },
   '/ai-tools': () => {
     router.push('/ai-tools');
@@ -187,7 +195,8 @@ const gotoMoreClickMap = {
     ElMessage.warning('我的学习正在开发中，敬请期待');
   },
   '/moral-education': () => {
-    ElMessage.warning('素养课程正在开发中，敬请期待');
+    const url = isDev ? '/aiqp' : import.meta.env.VITE_AIQP_BASE_URL;
+    window.open(url);
   },
 };
 
@@ -294,11 +303,11 @@ const getQuestionInfoList = (item: any) => [
   },
 ];
 
-function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap) {
-  gotoMoreClickMap[type]?.();
+function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap, repoId?: number) {
+  gotoMoreClickMap[type]?.(repoId);
 }
 const getQuestionBankFun = () => {
-  getQuestionBankPaging(state).then(resp => {
+  getQuestionBankPaging(state.questionBankParams).then(resp => {
     if (resp.code === 0 && resp.data && resp.data.records) {
       papersList.value = resp.data.records;
     }
@@ -308,9 +317,12 @@ const getQuestionBankFun = () => {
 const getCheckProcess = () => {
   checkProcess().then(resp => {
     if (resp.code === 0 && resp.data) {
-     trainData.value=resp.data;
+      trainData.value = resp.data;
     }
   });
+}
+const conTrain = (repoId: number, mode: number) => {
+  gotoMoreClickPathFunc('/question-bank-training', repoId);
 }
 onMounted(() => {
   getQuestionBankFun();

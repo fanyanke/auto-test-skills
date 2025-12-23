@@ -1,32 +1,34 @@
 <template>
-  <div class="exam-view-iframe-layout main-center-layout flex flex-col">
+  <div class="exam-view-iframe-layout main-center-layout flex flex-col overflow-hidden">
     <iframe
       v-show="!loading"
       ref="iframeRef"
       :src="iframeUrl"
       frameborder="0"
-      @load="loading = false"
-      class="exam-view-iframe size-full border-2 border-gray-200 flex-1"
+      @load="onLoad"
+      class="exam-view-iframe size-full flex-1"
     >
     </iframe>
 
     <!-- 全局 LoadingIframe 组件 -->
-    <LoadingIframe :visible="loading" class-name="size-full border-2 border-gray-200 flex-1" />
+    <LoadingIframe :visible="loading" />
   </div>
 </template>
 <script setup lang="ts">
-import { trainList } from '@/utils/StaticData';
-import { useRouteQuery } from '@vueuse/router';
-
+import { useIframeLoading } from '@/composables/useIframeLoading';
+import {useRoute} from 'vue-router'
+const isDev = import.meta.env.MODE === 'development';
+const route = useRoute();
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
 
-const loading = ref(true);
-const iframeRef = useTemplateRef('iframeRef');
+const { loading, onLoad } = useIframeLoading(1000);
 
+const iframeRef = useTemplateRef('iframeRef');
+console.log('route',route)
 const iframeUrl = computed(() => {
-  return trainList.find(item => item.name === useRouteQuery('name').value)?.url;
+  return isDev ? '/exam/web/repo' : import.meta.env.VITE_TKXL_BASE_URL;
 });
 </script>
 <style scoped lang="scss"></style>

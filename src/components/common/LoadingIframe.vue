@@ -19,7 +19,7 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   visible: true,
-  className: 'size-full',
+  className: 'flex-1',
   loadingSrc: Loading.IFRAMESRC,
 });
 </script>

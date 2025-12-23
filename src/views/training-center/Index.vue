@@ -10,10 +10,10 @@
         :key="item.title"
         :style="{ backgroundImage: `url(${item.cover || ToolIcon})` }"
       >
-        <div class="train-item-content flex gap-2 flex-col">
+        <!-- <div class="train-item-content flex gap-2 flex-col">
           <div class="train-item-title text-xl font-medium">{{ item.title }}</div>
           <div class="train-item-desc">{{ item.desc }}</div>
-        </div>
+        </div> -->
       </div>
     </div>
 
