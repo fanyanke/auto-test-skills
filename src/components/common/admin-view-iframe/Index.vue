@@ -22,9 +22,15 @@ import { useIframeLoading } from '@/composables/useIframeLoading';
 
 const isDev = import.meta.env.DEV;
 const ManageNameUrlMap = {
-  QuestionManage: isDev ? '/admin/admin/repo/repo' : import.meta.env.VITE_TKGL_BASE_URL,
-  QuestionGroup: isDev ? '/admin/admin/repo/qu' : import.meta.env.VITE_STGL_BASE_URL,
-  QuestionPaper: isDev ? '/admin/admin/tmpl/list' : import.meta.env.VITE_SJGL_BASE_URL,
+  QuestionManage: isDev
+    ? import.meta.env.VITE_TKGL_BASE_URL_DEV
+    : import.meta.env.VITE_TKGL_BASE_URL,
+  QuestionGroup: isDev
+    ? import.meta.env.VITE_STGL_BASE_URL_DEV
+    : import.meta.env.VITE_STGL_BASE_URL,
+  QuestionPaper: isDev
+    ? import.meta.env.VITE_SJGL_BASE_URL_DEV
+    : import.meta.env.VITE_SJGL_BASE_URL,
 };
 
 const route = useRoute();
@@ -35,8 +41,18 @@ const emit = defineEmits<{}>();
 
 const { loading, onLoad } = useIframeLoading(1000);
 
+const iframeRef = useTemplateRef('iframeRef');
+
 const iframeUrl = computed(() => {
   return ManageNameUrlMap[route.name as keyof typeof ManageNameUrlMap];
+});
+
+/**
+ * 暴露 iframeRef 给父组件使用
+ * 用于面包屑组件获取 iframe 元素引用
+ */
+defineExpose({
+  iframeRef,
 });
 
 onMounted(() => {});

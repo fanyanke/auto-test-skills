@@ -28,7 +28,7 @@ const { loading, onLoad } = useIframeLoading(1000);
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
-  return isDev ? '/exam/web/repo' : import.meta.env.VITE_TKXL_BASE_URL;
+  return isDev ? import.meta.env.VITE_TKXL_BASE_URL_DEV : import.meta.env.VITE_TKXL_BASE_URL;
 });
 </script>
 <style scoped lang="scss"></style>
