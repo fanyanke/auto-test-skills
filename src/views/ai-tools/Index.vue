@@ -3,8 +3,9 @@
     <Level></Level>
 
     <!-- ai工具，grid布局、一行四个 -->
-    <div class="ai-tools-list grid mt-5 grid-cols-5 gap-5">
+    <div class="ai-tools-list grid mt-5 grid-cols-5 gap-5 flex-1">
       <div
+        v-if="aiToolsList.length"
         class="ai-tool-item bg-white p-4 rounded-lg mouse-hover-float-shadow flex flex-col gap-3 justify-between"
         v-for="item in aiToolsList"
         :key="item.id"
@@ -27,18 +28,25 @@
           </div>
         </div>
       </div>
+
+      <ElEmpty v-else class="col-span-5" description="暂无数据" />
     </div>
 
     <LoadingIframe :visible="loading" />
   </div>
 </template>
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import Level from '@/components/common/level/Index.vue';
 import { useListStore } from '@/stores/list';
+import { useLevelStore } from '@/stores/level';
 import { isUrl } from '@/utils';
 import type { AIToolItem } from '@/types/modules/list';
 
+const levelStore = useLevelStore();
 const listStore = useListStore();
+
+const { selectLevel } = storeToRefs(levelStore);
 
 const props = defineProps<{}>();
 
@@ -48,7 +56,11 @@ const loading = ref(true);
 
 const aiToolsList = computed(() => {
   loading.value = false;
-  return listStore.aiToolsList;
+  if (selectLevel.value?.title === '全部') {
+    return listStore.aiToolsList;
+  } else {
+    return listStore.aiToolsList.filter(item => item.grade === selectLevel.value?.title);
+  }
 });
 
 function openAiToolFunc(item: AIToolItem) {

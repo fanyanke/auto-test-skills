@@ -202,6 +202,10 @@ onUnmounted(() => {
 
         &.is-link {
           cursor: pointer;
+          &:hover {
+            // 添加下划线
+            text-decoration: underline;
+          }
         }
       }
 
