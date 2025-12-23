@@ -12,7 +12,15 @@ function getAiToolsService() {
 }
 
 // 获取题库训练列表
-function getQuestionBankPaging() {
-  return request.post('/xxkj/api/repo/user-paging');
+function getQuestionBankPaging(data) {
+  return request.post('/xxkj/api/repo/user-paging', data);
 }
-export { getAiToolsService ,getQuestionBankPaging};
+/**
+ * 查找最新的训练
+ * @returns {*}
+ */
+function checkProcess() {
+  return request.post('/xxkj/api/repo/train/check', {})
+}
+
+  export { getAiToolsService, getQuestionBankPaging, checkProcess };
