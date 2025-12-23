@@ -16,9 +16,9 @@
 </template>
 <script setup lang="ts">
 import { useIframeLoading } from '@/composables/useIframeLoading';
-
+import {useRoute} from 'vue-router'
 const isDev = import.meta.env.MODE === 'development';
-
+const route = useRoute();
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
@@ -26,7 +26,7 @@ const emit = defineEmits<{}>();
 const { loading, onLoad } = useIframeLoading(1000);
 
 const iframeRef = useTemplateRef('iframeRef');
-
+console.log('route',route)
 const iframeUrl = computed(() => {
   return isDev ? import.meta.env.VITE_TKXL_BASE_URL_DEV : import.meta.env.VITE_TKXL_BASE_URL;
 });

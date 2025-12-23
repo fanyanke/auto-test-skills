@@ -19,13 +19,7 @@ import { trainList } from '@/utils/StaticData';
 import { useRouteQuery } from '@vueuse/router';
 import { useIframeLoading } from '@/composables/useIframeLoading';
 
-const props = defineProps<{}>();
-
-const emit = defineEmits<{}>();
-
 const { loading, onLoad: onLoadFunc } = useIframeLoading(1000);
-
-const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
   return trainList.find(item => item.name === useRouteQuery('name').value)?.url;
