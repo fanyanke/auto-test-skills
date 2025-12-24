@@ -58,6 +58,13 @@ export function useIframeBreadcrumb(
     // 处理面包屑更新消息
     if (message.type === 'UPDATE_BREADCRUMB' && Array.isArray(message.data)) {
       breadcrumbs.value = message.data;
+      // 在开头添加首页
+      breadcrumbs.value.unshift({
+        path: '/',
+        name: '首页',
+        clickable: true,
+        isMainPath: true,
+      });
     }
   }
 
@@ -83,7 +90,7 @@ export function useIframeBreadcrumb(
     // 构造导航消息
     const message: ParentToChildMessage = {
       type: 'NAVIGATE_TO',
-      data: { path: item.path },
+      data: { path: item.path || '' },
     };
 
     // 发送消息到子项目

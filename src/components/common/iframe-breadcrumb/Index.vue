@@ -16,8 +16,11 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import type { BreadcrumbItem } from '@/types/breadcrumb';
 import { useIframeBreadcrumb } from '@/composables/useIframeBreadcrumb';
+
+const router = useRouter();
 
 /**
  * 组件属性定义
@@ -81,6 +84,11 @@ const displayBreadcrumbs = computed(() => {
  * @param item - 被点击的面包屑项
  */
 function onBreadcrumbClick(item: BreadcrumbItem) {
+  if (item.isMainPath) {
+    router.push({ path: item.path });
+    return;
+  }
+
   // 触发点击事件，供父组件使用
   emit('breadcrumb-click', item);
 

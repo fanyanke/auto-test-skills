@@ -21,6 +21,11 @@ export interface BreadcrumbItem {
    * false - 仅展示，不可点击（通常用于当前页面）
    */
   clickable: boolean;
+
+  /**
+   * 是否为主站path
+   */
+  isMainPath?: boolean;
 }
 
 /**

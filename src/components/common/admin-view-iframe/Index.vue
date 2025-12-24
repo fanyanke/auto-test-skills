@@ -1,6 +1,6 @@
 <template>
   <div
-    class="admin-view-iframe-layout size-full flex-1 flex flex-col rounded-lg border border-red-600 overflow-hidden"
+    class="admin-view-iframe-layout size-full flex-1 flex flex-col rounded-lg border overflow-hidden"
   >
     <iframe
       v-show="!loading"

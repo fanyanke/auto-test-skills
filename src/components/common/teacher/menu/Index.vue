@@ -1,8 +1,13 @@
 <template>
-  <div :class="['menu-layout', className || 'min-w-72']">
+  <div :class="['menu-layout pt-6', className]">
     <ElMenu router :default-active="defaultActive">
       <ElSubMenu v-for="menu in menuList" :key="menu.id" :index="menu.index">
-        <template #title>{{ menu.title }}</template>
+        <template #title>
+          <div class="title flex items-center -ml-3 gap-3">
+            <img :src="menu.icon" alt="" />
+            <span>{{ menu.title }}</span>
+          </div>
+        </template>
         <ElMenuItem v-for="item in menu.children" :key="item.id" :index="item.index">
           {{ item.title }}
         </ElMenuItem>
@@ -34,9 +39,56 @@ const defaultActive = computed(() => props.defaultActive ?? activeMenuIndex.valu
 onMounted(() => {});
 </script>
 <style scoped lang="scss">
+$active-bg-color: #d8e4f9;
+
 .menu-layout {
-  .el-menu {
+  min-width: 280px;
+  padding-left: 26px;
+
+  :deep(.el-menu) {
     min-height: 100%;
+    background-color: transparent;
+    border: none;
+
+    .el-sub-menu {
+      .el-menu {
+        padding-right: 24px;
+      }
+    }
+
+    .el-sub-menu.is-active {
+      .el-sub-menu__title {
+        color: var(--el-color-primary);
+
+        img {
+        }
+      }
+    }
+
+    .el-sub-menu__title,
+    .el-menu-item {
+      font-size: 20px;
+      border-radius: 12px;
+      height: 64px;
+      font-weight: 400;
+
+      &:hover {
+        background-color: $active-bg-color;
+        color: var(--el-color-primary);
+      }
+
+      .el-sub-menu__icon-arrow {
+        right: 104px;
+        font-size: 20px;
+        margin-top: -0.6rem;
+      }
+    }
+
+    .el-menu-item.is-active {
+      background-color: $active-bg-color;
+      backdrop-filter: blur(4px);
+      font-weight: 500;
+    }
   }
 }
 </style>

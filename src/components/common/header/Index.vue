@@ -1,7 +1,11 @@
 <template>
   <div
     class="header-layout sticky top-0 z-10"
-    :class="{ 'is-login-page': isLoginPage, 'is-home-page': isHomePage }"
+    :class="{
+      'is-login-page': isLoginPage,
+      'is-home-page': isHomePage,
+      'is-teacher-page': isTeacherRoute,
+    }"
   >
     <ElHeader class="flex flex-flow items-center justify-between !pl-20 !pr-20 !h-full">
       <div class="left flex items-center gap-6">
@@ -130,5 +134,9 @@ onMounted(() => {});
 
 .header-layout.is-home-page {
   background: transparent;
+}
+
+.header-layout.is-teacher-page {
+  background: none;
 }
 </style>

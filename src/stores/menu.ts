@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { uniqueId } from 'lodash-es';
 import { StoreConst } from '@/utils/Const';
+import QuestionIcon from '@/assets/images/teacher/icon/题库组卷.svg';
 import type { MenuItem } from '@/types/modules/menu';
 
 const useMenuStore = defineStore(
@@ -11,7 +12,7 @@ const useMenuStore = defineStore(
         id: uniqueId('menu-'),
         index: 'question-bank',
         title: '题库组卷',
-        icon: '',
+        icon: QuestionIcon,
         children: [
           {
             id: uniqueId('menu-'),

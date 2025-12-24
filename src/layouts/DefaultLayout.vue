@@ -1,19 +1,30 @@
 <template>
-  <div class="default-layout min-h-screen flex flex-col" :class="{
-    'is-login-page': isLoginPage,
-    'is-home-page': isHomePage,
-    'is-theme-top-bg-img': !!ThemeTopBg,
-  }" :style="{
-    'background-image': ThemeTopBg ? `url(${ThemeTopBg})` : '',
-  }">
+  <div
+    class="default-layout min-h-screen flex flex-col"
+    :class="{
+      'is-login-page': isLoginPage,
+      'is-home-page': isHomePage,
+      'is-theme-top-bg-img': !!ThemeTopBg,
+      'is-teacher-page': isTeacherRoute,
+    }"
+    :style="{
+      'background-image': ThemeTopBg ? `url(${ThemeTopBg})` : '',
+    }"
+  >
     <HeaderLayout />
 
     <!-- 动态面包屑导航 -->
-    <div v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0 && !isTeacherRoute" class="breadcrumb-wrapper">
+    <div
+      v-if="!isLoginPage && !isHomePage && breadcrumbItems.length > 0 && !isTeacherRoute"
+      class="breadcrumb-wrapper"
+    >
       <ElBreadcrumb separator="/">
-        <ElBreadcrumbItem v-for="(item, index) in breadcrumbItems" :key="`${item.path}-${index}`"
+        <ElBreadcrumbItem
+          v-for="(item, index) in breadcrumbItems"
+          :key="`${item.path}-${index}`"
           :to="item.path && index !== breadcrumbItems.length - 1 ? item.path : undefined"
-          @click="handleBreadcrumbClick(item, index)">
+          @click="handleBreadcrumbClick(item, index)"
+        >
           {{ item.title }}
         </ElBreadcrumbItem>
       </ElBreadcrumb>
@@ -22,8 +33,11 @@
     <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
       <RouterView v-slot="{ Component, route }">
         <Transition name="fade" mode="out-in">
-          <component :is="Component" :key="route.matched[0]?.path || route.path"
-            @iframe-route-change="handleIframeRouteChange" />
+          <component
+            :is="Component"
+            :key="route.matched[0]?.path || route.path"
+            @iframe-route-change="handleIframeRouteChange"
+          />
         </Transition>
       </RouterView>
     </ElMain>
@@ -144,7 +158,9 @@ const handleIframeRouteChange = (breadcrumbs: BreadcrumbItem[]) => {
 const handleBreadcrumbClick = (item: BreadcrumbItem, index: number) => {
   if (item.title == '题库训练' && item.path) {
     iframeBreadcrumbs.value = [];
-    const iframeTraining = document.querySelector('.question-bank-training-layout iframe');
+    const iframeTraining: HTMLIFrameElement | null = document.querySelector(
+      '.question-bank-training-layout iframe',
+    );
     if (iframeTraining && iframeTraining.contentWindow) {
       iframeTraining.contentWindow.postMessage(
         {
@@ -203,6 +219,7 @@ onUnmounted(() => {
 <style scoped lang="scss">
 .default-layout {
   background-color: var(--bg-pageBg);
+  background-repeat: no-repeat;
 }
 
 .default-layout.is-login-page {
@@ -213,14 +230,16 @@ onUnmounted(() => {
 .default-layout.is-home-page {
   background-image: url('@/assets/images/home/banner.png');
   background-size: 100% 800px;
-  background-repeat: no-repeat;
   background-position: top center;
   // background-attachment: scroll; /* 背景图跟随页面滚动 */
 }
 
 .default-layout.is-theme-top-bg-img {
-  background-repeat: no-repeat;
   background-size: 100% 272px;
+}
+
+.default-layout.is-teacher-page {
+  background-image: url('@/assets/images/teacher/bg.png');
 }
 
 .layout-main {
