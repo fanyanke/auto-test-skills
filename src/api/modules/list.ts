@@ -12,7 +12,7 @@ function getAiToolsService() {
 }
 
 // 获取题库训练列表
-function getQuestionBankPaging(data) {
+function getQuestionBankPaging(data: {}) {
   return request.post('/xxkj/api/repo/user-paging', data);
 }
 /**
@@ -20,7 +20,7 @@ function getQuestionBankPaging(data) {
  * @returns {*}
  */
 function checkProcess() {
-  return request.post('/xxkj/api/repo/train/check', {})
+  return request.post('/xxkj/api/repo/train/check', {});
 }
 
-  export { getAiToolsService, getQuestionBankPaging, checkProcess };
+export { getAiToolsService, getQuestionBankPaging, checkProcess };
