@@ -1,11 +1,13 @@
 <template>
   <div
-    class="default-layout min-h-screen flex flex-col"
+    class="default-layout flex flex-col"
     :class="{
       'is-login-page': isLoginPage,
       'is-home-page': isHomePage,
       'is-theme-top-bg-img': !!ThemeTopBg,
       'is-teacher-page': isTeacherRoute,
+      'min-h-screen': isHomePage,
+      'h-full': !isHomePage,
     }"
     :style="{
       'background-image': ThemeTopBg ? `url(${ThemeTopBg})` : '',
@@ -30,7 +32,10 @@
       </ElBreadcrumb>
     </div>
 
-    <ElMain class="layout-main !p-0 !flex-1 !flex flex-col">
+    <ElMain
+      class="layout-main !p-0 !flex-1 !flex flex-col overflow-hidden"
+      :class="{ '!pb-4': !isHomePage }"
+    >
       <RouterView v-slot="{ Component, route }">
         <Transition name="fade" mode="out-in">
           <component

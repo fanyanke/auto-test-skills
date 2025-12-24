@@ -48,8 +48,13 @@ onMounted(() => {});
 </script>
 <style scoped lang="scss">
 .training-center-layout {
+  .train-list {
+    width: 100%;
+    height: fit-content;
+  }
   .train-item {
     min-height: 200px;
+    max-height: 200px;
     background-size: 100% 100%;
   }
 }
