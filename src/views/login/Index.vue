@@ -54,10 +54,10 @@
         </div>
 
         <!-- 密码操作 -->
-        <div class="flex items-center justify-between">
+        <!-- <div class="flex items-center justify-between">
           <ElCheckbox v-model="rememberPassword" label="记住密码" />
           <ElButton type="text">忘记密码？</ElButton>
-        </div>
+        </div> -->
 
         <!-- 登录按钮 -->
         <ElButton
@@ -70,6 +70,17 @@
       </div>
     </div>
     <div id="captcha-element"></div>
+
+    <ProtocolDialog
+      v-model:visible="showUserAgreementDialog"
+      title="用户协议"
+      :content="userAgreementContent"
+    />
+    <ProtocolDialog
+      v-model:visible="showPrivacyPolicyDialog"
+      title="隐私政策"
+      :content="privacyPolicyContent"
+    />
   </div>
 </template>
 
@@ -90,6 +101,12 @@ import {
   clearRememberPassword,
 } from '@/utils/storage';
 import { formatAxis } from '@/utils';
+import ProtocolDialog from '@/components/common/protocol-content/ProtocolDialog.vue';
+import {
+  userAgreementContent,
+  privacyPolicyContent,
+  legalNoticeContent,
+} from '@/utils/protocolContent';
 
 const userStore = useUserStore();
 const router = useRouter();
@@ -132,6 +149,8 @@ const agree = ref(false);
 const agreeTooltipVisible = ref(false);
 const rememberPassword = ref(false);
 const loginLoading = ref(false);
+const showUserAgreementDialog = ref(false);
+const showPrivacyPolicyDialog = ref(false);
 
 function loginSubmitFunc() {
   // 对输入进行校验
@@ -213,9 +232,9 @@ function onBizResultCallback(bizResult: boolean) {
 
 function handleAgreeClick(type: AgreeEnum) {
   if (type === AgreeEnum.USER) {
-    ElMessage.success('打开用户协议');
+    showUserAgreementDialog.value = true;
   } else if (type === AgreeEnum.PRIVACY) {
-    ElMessage.success('打开隐私政策');
+    showPrivacyPolicyDialog.value = true;
   }
 }
 
@@ -261,7 +280,7 @@ onUnmounted(() => {
 .login-layout {
   .login-form {
     width: 520px;
-    height: 474px;
+    height: 454px;
     padding: 40px 42px 40px 38px;
     background: var(--bg-loginForm);
     border-radius: 12px;

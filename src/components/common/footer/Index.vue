@@ -16,8 +16,8 @@
     <!-- 版权 -->
     <div class="line-2">
       <div class="copyright-layout flex gap-8">
-        <span>版权所有：人教数字出版有限公司</span>
-        <span class="cursor-pointer" @click="openUrl()">备案号：京ICP备11048806号-2</span>
+        <span>主办单位： 北京中企智造科技有限公司</span>
+        <span class="cursor-pointer" @click="openUrl()">备案号：京ICP备2021016837号-3</span>
         <div class="flex items-center gap-2">
           <img src="https://ebook-mypep.mypep.cn/static/xxkj/assets/images/icon-beian.png" alt="" />
           <span>京公网安备 11010802020304号</span>
@@ -29,19 +29,45 @@
     <!-- 客服 -->
     <div class="line-3">
       <div class="customer-service-layout flex gap-8">
-        <span>办公地址：北京市海淀区中关村南大街17号院1号楼</span>
         <span>客服电话：400-699-6958（工作日9:00-17:00）</span>
       </div>
     </div>
+
+    <!-- 弹窗 -->
+    <ProtocolDialog
+      v-model:visible="showUserAgreementDialog"
+      title="用户协议"
+      :content="userAgreementContent"
+    />
+    <ProtocolDialog
+      v-model:visible="showPrivacyPolicyDialog"
+      title="隐私政策"
+      :content="privacyPolicyContent"
+    />
+    <ProtocolDialog
+      v-model:visible="showLegalNoticeDialog"
+      title="法律声明"
+      :content="legalNoticeContent"
+    />
   </div>
 </template>
 <script setup lang="ts">
-import { ElMessage } from 'element-plus';
+import ProtocolDialog from '../protocol-content/ProtocolDialog.vue';
+import {
+  userAgreementContent,
+  privacyPolicyContent,
+  legalNoticeContent,
+} from '@/utils/protocolContent';
+
 enum ProtocolType {
   User = 'user',
   Privacy = 'privacy',
   Legal = 'legal',
 }
+
+const showUserAgreementDialog = ref(false);
+const showPrivacyPolicyDialog = ref(false);
+const showLegalNoticeDialog = ref(false);
 
 function openUrl() {
   window.open('https://beian.miit.gov.cn/');
@@ -50,13 +76,13 @@ function openUrl() {
 function openFileDialog(type: ProtocolType) {
   switch (type) {
     case ProtocolType.User:
-      ElMessage.success('打开用户协议');
+      showUserAgreementDialog.value = true;
       break;
     case ProtocolType.Privacy:
-      ElMessage.success('打开隐私政策');
+      showPrivacyPolicyDialog.value = true;
       break;
     case ProtocolType.Legal:
-      ElMessage.success('打开法律声明');
+      showLegalNoticeDialog.value = true;
       break;
   }
 }

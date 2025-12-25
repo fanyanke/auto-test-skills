@@ -10,8 +10,7 @@
     <ElHeader class="flex flex-flow items-center justify-between !pl-20 !pr-20 !h-full">
       <div class="left flex items-center gap-6">
         <div @click="router.push('/')" class="logo-layout flex items-center gap-2 cursor-pointer">
-          <img src="@/assets/vue.svg" alt="" />
-          <span>人工智能数字学习平台</span>
+          <img class="max-h-11" src="/logo.png" alt="" />
         </div>
       </div>
 
