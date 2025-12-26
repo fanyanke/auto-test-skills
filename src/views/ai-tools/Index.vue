@@ -13,7 +13,7 @@
       >
         <div class="cover-layout relative">
           <img class="size-full" :src="item.cover" alt="" />
-          <div class="active-tag absolute top-1 right-2" v-if="true || !item.isActive">
+          <div class="active-tag absolute top-1 right-2" v-if="!item.isActive">
             <ElTag size="small" round effect="dark" type="info">未激活</ElTag>
           </div>
         </div>

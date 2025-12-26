@@ -114,6 +114,7 @@
             <div class="content">
               <div class="question-list flex flex-col gap-5">
                 <div
+                  v-if="papersList.length"
                   class="relative question-item p-5 bg-white rounded-lg mouse-hover-float-shadow"
                   v-for="(item, index) in papersList"
                   :key="index"
@@ -139,6 +140,8 @@
                     >{{ item.isLast ? '继续训练' : '开始训练' }}</ElButton
                   >
                 </div>
+
+                <ElEmpty v-else class="mt-[16%]" description="暂无数据" />
               </div>
             </div>
           </div>
