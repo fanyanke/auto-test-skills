@@ -20,18 +20,18 @@
         <span class="cursor-pointer" @click="openUrl()">备案号：京ICP备2021016837号-3</span>
         <div class="flex items-center gap-2">
           <img src="https://ebook-mypep.mypep.cn/static/xxkj/assets/images/icon-beian.png" alt="" />
-          <span>京公网安备 11010802020304号</span>
+          <span>京公网安备 11010502052193号</span>
         </div>
-        <span>办公地址：北京市海淀区中关村南大街17号院1号楼</span>
+        <!-- <span>办公地址：北京市海淀区中关村南大街17号院1号楼</span> -->
       </div>
     </div>
 
     <!-- 客服 -->
-    <div class="line-3">
+    <!-- <div class="line-3">
       <div class="customer-service-layout flex gap-8">
         <span>客服电话：400-699-6958（工作日9:00-17:00）</span>
       </div>
-    </div>
+    </div> -->
 
     <!-- 弹窗 -->
     <ProtocolDialog
@@ -92,6 +92,6 @@ onMounted(() => {});
 <style scoped lang="scss">
 .footer-layout {
   background-color: var(--el-color-primary);
-  height: 170px;
+  height: 140px;
 }
 </style>
