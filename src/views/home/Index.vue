@@ -228,7 +228,7 @@ const gotoMoreClickMap = {
     ElMessage.warning('我的学习正在开发中，敬请期待');
   },
   '/moral-education': () => {
-    const url = isDev ? '/aiqp' : import.meta.env.VITE_AIQP_BASE_URL;
+    const url = import.meta.env.VITE_AIQP_BASE_URL;
     window.open(url);
   },
 };
