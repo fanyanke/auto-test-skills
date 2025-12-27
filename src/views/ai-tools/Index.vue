@@ -1,21 +1,21 @@
 <template>
-  <div class="ai-tools-layout main-center-layout p-6 flex flex-col">
+  <div class="ai-tools-layout main-center-layout p-6 flex flex-col gap-2">
     <Level></Level>
 
     <!-- ai工具，grid布局、一行四个 -->
-    <div class="ai-tools-list grid mt-5 grid-cols-5 gap-5 flex-1 overflow-y-auto hide-scrollbar">
+    <div class="ai-tools-list grid pt-5 grid-cols-5 gap-5 overflow-y-auto hide-scrollbar">
       <div
         v-if="aiToolsList.length"
         class="ai-tool-item bg-white p-4 rounded-lg mouse-hover-float-shadow flex flex-col gap-3 justify-between"
-        v-for="item in aiToolsList"
+        v-for="item in aiToolsList.filter(item => item.isActive)"
         :key="item.id"
         @click="openAiToolFunc(item)"
       >
         <div class="cover-layout relative">
           <img class="size-full" :src="item.cover" alt="" />
-          <div class="active-tag absolute top-1 right-2" v-if="!item.isActive">
+          <!-- <div class="active-tag absolute top-1 right-2" v-if="!item.isActive">
             <ElTag size="small" round effect="dark" type="info">未激活</ElTag>
-          </div>
+          </div> -->
         </div>
         <div class="title-tag flex flex-col gap-1">
           <span>{{ item.title }}</span>
@@ -64,6 +64,10 @@ const aiToolsList = computed(() => {
 });
 
 function openAiToolFunc(item: AIToolItem) {
+  if (!item.isActive) {
+    ElMessage.error('工具未激活');
+    return;
+  }
   isUrl(item.subjectModule)
     ? window.open(item.subjectModule)
     : window.open(location.origin + item.subjectModule);
