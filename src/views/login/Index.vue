@@ -89,7 +89,7 @@ import type { FormInstance } from 'element-plus';
 import { ElMessage } from 'element-plus';
 import { useRouter, useRoute } from 'vue-router';
 import '@/lib/AliyunCaptcha';
-import { loginSevice, checkLoginVerifyService } from '@/api';
+import { loginSevice, checkLoginVerifyService, getUserInfoService } from '@/api';
 import { isAccountValid } from '@/utils/validate';
 import { encrypt } from '@/utils/CryptoUtil';
 import { ResponseCode } from '@/utils/Const';
@@ -162,10 +162,31 @@ function loginSubmitFunc() {
       };
       // 登录
       loginSevice(param)
-        .then(resp => {
+        .then(async resp => {
           const { data } = resp;
 
           if (resp.code === ResponseCode.SUCCESS && data && data.id) {
+            // 获取用户信息
+            const {
+              code,
+              data: userInfoData,
+              msg,
+            } = await getUserInfoService({
+              'unify-token': data.token,
+            });
+            if (code !== 0) {
+              ElMessage.error(msg || '获取用户信息失败，请尝试重新登录');
+              return;
+            }
+
+            if (code === 0 && userInfoData) {
+              // 如果未激活直接提示不进行后续操作
+              if (!userInfoData.isActivate) {
+                ElMessage.error('账号未激活，请先激活账号');
+                return;
+              }
+            }
+
             // 处理记住密码
             if (rememberPassword.value) {
               // 保存加密后的账号密码

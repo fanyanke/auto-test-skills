@@ -18,9 +18,7 @@ function exitLoginService() {
 }
 
 function getUserInfoService(headers?: { [key: string]: string }) {
-  return request.get('/xxkj/api/xxkj/user/userInfo', {
-    headers,
-  });
+  return request.post('/xxkj/api/xxkj/user/userInfo', {}, { headers });
 }
 
 export { loginSevice, checkLoginVerifyService, exitLoginService, getUserInfoService };
