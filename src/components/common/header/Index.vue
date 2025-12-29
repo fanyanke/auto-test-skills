@@ -62,7 +62,7 @@ import useRouteStore from '@/stores/route';
 import useUserStore from '@/stores/user';
 import { isTeacher, isStudent, exitLoginFunc } from '@/utils';
 
-import DefaultAvatar from '@/assets/images/home/icon/默认头像.svg';
+import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
 
 const router = useRouter();
 

@@ -69,7 +69,7 @@ import { getUserInfo, exitLoginFunc } from '@/utils';
 import ExitIcon from '@/components/icons/Exit.vue';
 import AccountInfoIcon from '@/assets/images/user/icon/账号信息.svg';
 import UserInfoIcon from '@/assets/images/user/icon/用户信息.svg';
-import DefaultAvatar from '@/assets/images/home/icon/默认头像.svg';
+import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
 
 const router = useRouter();
 
