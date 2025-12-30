@@ -31,10 +31,6 @@ const defaultBreadcrumbs = [
     name: '题库管理',
     clickable: false,
   },
-  {
-    name: '题库管理',
-    clickable: false,
-  },
 ];
 
 /**

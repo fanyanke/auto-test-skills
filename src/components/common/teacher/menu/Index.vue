@@ -8,7 +8,12 @@
             <span>{{ menu.title }}</span>
           </div>
         </template>
-        <ElMenuItem v-for="item in menu.children" :key="item.id" :index="item.index">
+        <ElMenuItem
+          @click="menu => onMenuItemClick(menu, item)"
+          v-for="item in menu.children"
+          :key="item.id"
+          :index="item.index"
+        >
           {{ item.title }}
         </ElMenuItem>
       </ElSubMenu>
@@ -18,10 +23,11 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
+import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
 const menuStore = useMenuStore();
-const { menuList: storeMenuList, activeMenuIndex } = storeToRefs(menuStore);
+const { menuList: storeMenuList, activeMenuIndex, reloadSignal } = storeToRefs(menuStore);
 
 const props = defineProps<{
   menuList?: MenuItem[];
@@ -35,6 +41,13 @@ const emit = defineEmits<{}>();
 const menuList = computed(() => props.menuList ?? storeMenuList.value);
 
 const defaultActive = computed(() => props.defaultActive ?? activeMenuIndex.value);
+
+function onMenuItemClick(menu: MenuItemRegistered, item: MenuItem) {
+  // 检查当前点击的是否为已经激活的菜单项
+  if (item.index === activeMenuIndex.value) {
+    reloadSignal.value++;
+  }
+}
 
 onMounted(() => {});
 </script>

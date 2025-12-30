@@ -30,10 +30,6 @@ const defaultBreadcrumbs = [
     name: '试卷管理',
     clickable: false,
   },
-  {
-    name: '试卷管理',
-    clickable: false,
-  },
 ];
 
 /**

@@ -17,10 +17,12 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { useMenuStore } from '@/stores';
 import type { BreadcrumbItem } from '@/types/breadcrumb';
 import { useIframeBreadcrumb } from '@/composables/useIframeBreadcrumb';
 
 const router = useRouter();
+const menuStore = useMenuStore();
 
 /**
  * 组件属性定义
@@ -78,6 +80,16 @@ const { breadcrumbs, handleBreadcrumbClick } = useIframeBreadcrumb(
 const displayBreadcrumbs = computed(() => {
   return breadcrumbs.value.length > 0 ? breadcrumbs.value : props.defaultBreadcrumbs || [];
 });
+
+/**
+ * 监听reloadSignal变化，触发面包屑点击事件
+ */
+watch(
+  () => menuStore.reloadSignal,
+  () => {
+    onBreadcrumbClick(displayBreadcrumbs.value[0]!);
+  },
+);
 
 /**
  * 处理面包屑点击

@@ -38,9 +38,12 @@ const useMenuStore = defineStore(
 
     const activeMenuIndex = ref<string>(menuList.value?.[0]?.children?.[0]?.index || '');
 
+    const reloadSignal = ref<number>(0);
+
     return {
       menuList,
       activeMenuIndex,
+      reloadSignal,
     };
   },
   {
