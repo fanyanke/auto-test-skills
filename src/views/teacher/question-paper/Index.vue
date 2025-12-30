@@ -27,12 +27,6 @@ const adminIframeRef = ref<InstanceType<typeof AdminViewIframeLayout> | null>(nu
  */
 const defaultBreadcrumbs = [
   {
-    path: '/',
-    name: '首页',
-    clickable: true,
-    isMainPath: true,
-  },
-  {
     name: '试卷管理',
     clickable: false,
   },

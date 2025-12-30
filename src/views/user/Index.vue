@@ -70,6 +70,7 @@ import ExitIcon from '@/components/icons/Exit.vue';
 import AccountInfoIcon from '@/assets/images/user/icon/账号信息.svg';
 import UserInfoIcon from '@/assets/images/user/icon/用户信息.svg';
 import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
+import { isStudent } from '@/utils';
 
 const router = useRouter();
 
@@ -102,13 +103,16 @@ const accountInfo = ref({
 /**
  * 用户信息
  */
-const userInfo = ref({
+const userInfo = ref<{ [key: string]: string }>({
   身份: roles[0] === 'teacher' ? '老师' : roles[0] === 'student' ? '学生' : roles[0] || '未知',
   姓名: realName,
-  所在城市: `${province} / ${city} / ${county}` || '暂未选择城市',
+  所在城市: [province, city, county].filter(Boolean).join(' / ') || '暂未选择城市',
   学校: school || '暂未进入学校',
-  班级: grade + clazzName || '暂未进入班级',
 });
+
+if (isStudent()) {
+  userInfo.value['班级'] = [grade, clazzName].filter(Boolean).join('') || '暂未进入班级';
+}
 
 const activeMenu = ref('account');
 

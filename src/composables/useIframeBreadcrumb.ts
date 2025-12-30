@@ -58,13 +58,6 @@ export function useIframeBreadcrumb(
     // 处理面包屑更新消息
     if (message.type === 'UPDATE_BREADCRUMB' && Array.isArray(message.data)) {
       breadcrumbs.value = message.data;
-      // 在开头添加首页
-      breadcrumbs.value.unshift({
-        path: '/',
-        name: '首页',
-        clickable: true,
-        isMainPath: true,
-      });
     }
   }
 
