@@ -18,7 +18,7 @@ const service: AxiosInstance = axios.create({
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json;charset=UTF-8',
-    client: 'ai-study',
+    client: 'web-ai-study',
   },
 });
 
