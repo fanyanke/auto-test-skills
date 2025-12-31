@@ -65,7 +65,7 @@ $active-bg-color: #d8e4f9;
 
     .el-sub-menu {
       .el-menu {
-        padding-right: 24px;
+        // padding-right: 24px;
         .el-menu-item {
           margin-bottom: 6px;
         }
@@ -75,6 +75,7 @@ $active-bg-color: #d8e4f9;
     .el-sub-menu.is-active {
       .el-sub-menu__title {
         color: var(--el-color-primary);
+        margin-bottom: 6px;
 
         img {
         }

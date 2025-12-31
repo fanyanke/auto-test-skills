@@ -14,6 +14,10 @@
           <div class="train-item-title text-xl font-medium">{{ item.title }}</div>
           <div class="train-item-desc">{{ item.desc }}</div>
         </div> -->
+        <template v-if="item.class">
+          <!-- 添加未开放 -->
+          <div class="no-open">即将上线</div>
+        </template>
       </div>
     </div>
 
@@ -56,6 +60,22 @@ onMounted(() => {});
     min-height: 200px;
     max-height: 200px;
     background-size: 100% 100%;
+    position: relative;
+    overflow: hidden;
+
+    .no-open {
+      position: absolute;
+      top: 1rem;
+      right: -30px;
+      color: #fff;
+      background-color: rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 20px;
+      padding: 4px 30px;
+      transform: rotate(45deg);
+      user-select: none;
+    }
   }
 }
 </style>
