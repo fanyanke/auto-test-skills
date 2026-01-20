@@ -9,6 +9,7 @@ interface LoginParams {
   password: string;
   role?: string;
   username: string;
+  certifyId?: string;
 }
 
 /**

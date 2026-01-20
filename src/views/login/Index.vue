@@ -151,6 +151,7 @@ const rememberPassword = ref(false);
 const loginLoading = ref(false);
 const showUserAgreementDialog = ref(false);
 const showPrivacyPolicyDialog = ref(false);
+const certifyId = ref('');
 
 function loginSubmitFunc() {
   // 对输入进行校验
@@ -159,6 +160,7 @@ function loginSubmitFunc() {
       const param = {
         username: encrypt(formState.account),
         password: encrypt(formState.password),
+        certifyId: certifyId.value,
       };
       // 登录
       loginSevice(param)
@@ -237,6 +239,8 @@ async function captchaVerifyCallback(captchaVerifyParam: string) {
     }, 2500);
     return;
   }
+
+  certifyId.value = JSON.parse(captchaVerifyParam).certifyId || '';
 
   loginLoading.value = true;
   const verifyCodeRes = await checkLoginVerifyService({ captchaVerifyParam });
