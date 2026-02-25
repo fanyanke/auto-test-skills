@@ -1,6 +1,6 @@
 <template>
   <div
-    class="default-layout flex flex-col"
+    class="flex flex-col default-layout"
     :class="{
       'is-login-page': isLoginPage,
       'is-home-page': isHomePage,
@@ -84,6 +84,7 @@ const ThemeTopBgMap = {
   QuestionBankTraining: QuestionTrainingBgImg,
   User: UserCenterBgImg,
   Course: CourseBgImg,
+  CourseDetail: CourseBgImg,
 };
 
 const ThemeTopBg = computed(() => {

@@ -31,15 +31,25 @@ export const routes: RouteRecordRaw[] = [
       title: '个人中心',
     },
   },
-  /* {
+  {
     path: '/course',
     name: 'Course',
     component: () => import('@/views/course/Index.vue'),
     meta: {
-      title: '课程',
+      title: '课程管理',
     },
+    children: [
+      {
+        path: ':id',
+        name: 'CourseDetail',
+        component: () => import('@/views/course-detail/Index.vue'),
+        meta: {
+          title: '课程详情',
+        },
+      },
+    ],
   },
-  {
+  /* {
     path: '/exam-center',
     name: 'ExamCenter',
     component: () => import('@/views/exam-center/Index.vue'),

@@ -1,23 +1,24 @@
 <template>
   <div
-    class="header-layout sticky top-0 z-10"
+    class="sticky top-0 z-10 header-layout"
     :class="{
       'is-login-page': isLoginPage,
       'is-home-page': isHomePage,
       'is-teacher-page': isTeacherRoute,
+      'is-scrolled': isScrolled,
     }"
   >
     <ElHeader class="flex flex-flow items-center justify-between !pl-20 !pr-20 !h-full">
-      <div class="left flex items-center gap-6">
-        <div @click="router.push('/')" class="logo-layout flex items-center gap-2 cursor-pointer">
+      <div class="flex items-center gap-6 left">
+        <div @click="router.push('/')" class="flex items-center gap-2 cursor-pointer logo-layout">
           <img class="max-h-11" src="/logo.png" alt="" />
         </div>
       </div>
 
       <!-- 右侧用户只有登录才展示 -->
       <div class="right" v-if="!isLoginPage">
-        <div class="user-layout flex items-center gap-6">
-          <div v-if="isStudent()" class="search h-8">
+        <div class="flex items-center gap-6 user-layout">
+          <div v-if="isStudent()" class="h-8 search">
             <ElInput class="border-radius-el-input-append" placeholder="请输入课堂号">
               <template #append>
                 <ElButton
@@ -58,6 +59,7 @@
 import { Search } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
+import { ref, onMounted, onUnmounted } from 'vue';
 import useRouteStore from '@/stores/route';
 import useUserStore from '@/stores/user';
 import { isTeacher, isStudent, exitLoginFunc } from '@/utils';
@@ -88,7 +90,20 @@ function handleCommandFunc(command: CommandEnum) {
   CommandFuncMap[command]();
 }
 
-onMounted(() => {});
+const isScrolled = ref(false);
+
+function handleScroll() {
+  isScrolled.value = window.scrollY > 0;
+}
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll);
+  handleScroll();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll);
+});
 </script>
 <style lang="scss" scoped>
 .header-layout {
@@ -137,5 +152,10 @@ onMounted(() => {});
 
 .header-layout.is-teacher-page {
   background: none;
+}
+
+.header-layout.is-scrolled {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
 }
 </style>
