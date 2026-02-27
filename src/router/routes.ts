@@ -138,6 +138,18 @@ export const routes: RouteRecordRaw[] = [
           roles: ['teacher'],
         },
       },
+
+      {
+        path: 'course-manage',
+        name: 'CourseManage',
+        component: () => import('@/views/course-detail/Index.vue'),
+        meta: {
+          title: '课程管理',
+          roles: ['teacher'],
+          // 是否内部路由组件
+          internal: true,
+        },
+      },
     ],
   },
 ];

@@ -72,7 +72,7 @@ const route = useRoute();
 
 const routeStore = useRouteStore();
 
-const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
+const { isLoginPage, isHomePage, isTeacherRoute, isInternalRoute } = storeToRefs(routeStore);
 
 // 存储来自 iframe 的面包屑数据
 const iframeBreadcrumbs = ref<BreadcrumbItem[]>([]);

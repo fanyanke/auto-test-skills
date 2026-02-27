@@ -19,7 +19,7 @@
     <!-- 课程大纲 -->
     <div class="mt-4 course-outline-layout">
       <div class="course-outline-list">
-        <el-collapse v-model="activeName">
+        <el-collapse v-model="activeName" accordion @change="handleCollapseChange">
           <div
             class="relative overflow-hidden rounded-lg course-outline-item"
             v-for="item in courseOutlineList"
@@ -30,13 +30,32 @@
             <el-collapse-item :title="item.title" :name="item.title">
               <div class="flex flex-1 course-info-layout">
                 <!-- 资源列表 -->
-                <div class="course-resource-layout w-[424px] bg-slate-400">
-                  <div class="course-resource-item" v-for="resource in item.resources">
-                    {{ resource.name }}
+                <div
+                  class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px]"
+                >
+                  <div
+                    class="flex items-center gap-2 border-b course-resource-item min-h-24"
+                    :style="{ backgroundColor: index === selectRourseIndex ? '#f5f5f5' : '#fff' }"
+                    v-for="(resource, index) in item.resources"
+                    :key="resource.id"
+                    @click="selectRourseIndex = index"
+                  >
+                    <div class="ml-5 cover size-10">
+                      <img class="border border-red-200 size-full" :src="resource.cover" alt="" />
+                    </div>
+                    <div class="resource-info max-w-[85%] overflow-hidden">
+                      <div class="mb-1 text-2xl truncate name">{{ resource.name }}</div>
+                      <!-- <div class="type">{{ resource.type }}</div> -->
+                      <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
+                        resource.type
+                      }}</ElTag>
+                    </div>
                   </div>
                 </div>
                 <!-- 资源内容 -->
-                <div class="flex-1 p-5 course-resource-info"></div>
+                <div class="flex-1 p-5 course-resource-info">
+                  <CourseViewIframe :url="selectRourseItem?.url || ''" />
+                </div>
               </div>
             </el-collapse-item>
           </div>
@@ -46,9 +65,12 @@
   </div>
 </template>
 <script setup lang="ts">
+import { type CollapseModelValue } from 'element-plus';
+
 import { Search } from '@element-plus/icons-vue';
 
 import Course from '@/components/common/course/Index.vue';
+import CourseViewIframe from '@/components/common/course-view-iframe/Index.vue';
 
 import CourseCover from '@/assets/images/home/课程封面.png';
 import CourseCountIcon from '@/assets/images/home/icon/课件数.svg';
@@ -68,6 +90,7 @@ type Resource = {
   type: string;
   size: number;
   url: string;
+  cover?: string;
 };
 
 type CourseOutlineItem = {
@@ -96,9 +119,22 @@ const props = withDefaults(
 
 const emit = defineEmits<{}>();
 
-const activeName = ref([1, 2]);
+const activeName = ref<string | number>(props.courseOutlineList[0]?.title || '');
+
+const selectRourseIndex = ref(0);
 
 const courseOutlineList = computed<CourseOutlineItem[]>(() => props.courseOutlineList);
+
+const selectRourseItem = computed(() => {
+  // 通过打开的课程项的索引获取对应的课程项
+  const activeIndex = courseOutlineList.value.findIndex(item => item.title === activeName.value);
+  return courseOutlineList.value[activeIndex]?.resources[selectRourseIndex.value];
+});
+
+function handleCollapseChange(activeName: CollapseModelValue) {
+  // 折叠面板变化时更新选中的资源索引
+  selectRourseIndex.value = 0;
+}
 
 onMounted(() => {});
 </script>
@@ -149,7 +185,7 @@ onMounted(() => {});
           margin-bottom: 24px;
 
           .el-button {
-            top: 17px;
+            top: 18px;
           }
 
           .el-collapse-item {
@@ -172,6 +208,9 @@ onMounted(() => {});
                 padding-bottom: 0;
                 min-height: 650px;
                 display: flex;
+
+                .resource-info {
+                }
               }
             }
           }

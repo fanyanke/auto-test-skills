@@ -12,10 +12,15 @@ const useRouteStore = defineStore(
       return (router.currentRoute.value.meta?.roles as string[])?.includes('teacher');
     });
 
+    const isInternalRoute = computed(() => {
+      return (router.currentRoute.value.meta?.internal as boolean) || false;
+    });
+
     return {
       isLoginPage,
       isHomePage,
       isTeacherRoute,
+      isInternalRoute,
     };
   },
   {},

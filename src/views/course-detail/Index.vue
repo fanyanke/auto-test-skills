@@ -1,16 +1,26 @@
 <template>
-  <div class="p-6 overflow-y-auto course-detail-layout hide-scrollbar">
+  <div
+    class="p-6 overflow-y-auto course-detail-layout hide-scrollbar"
+    :class="{
+      'p-6': route.name === 'CourseManage',
+      'bg-white': route.name === 'CourseManage',
+      'rounded-lg': route.name === 'CourseManage',
+    }"
+  >
     <CoursePage :courseInfoCardList="courseInfoCardList" :courseOutlineList="courseOutlineList">
     </CoursePage>
   </div>
 </template>
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
 import CoursePage from '@/components/common/course/CoursePage.vue';
 
 import CourseCountIcon from '@/assets/images/home/icon/课件数.svg';
 import CourseTimeIcon from '@/assets/images/home/icon/课时数.svg';
 import CourseParticipantIcon from '@/assets/images/home/icon/参与人数.svg';
 import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
+
+const route = useRoute();
 
 const props = defineProps<{}>();
 
@@ -62,6 +72,55 @@ const courseOutlineList = ref([
         name: '课程介绍.pdf',
         type: 'pdf',
         size: 3072,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 4,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 4096,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 5,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 5120,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 6,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 6144,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 7,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 7168,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 8,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 8192,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 9,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 9216,
+        url: 'https://example.com/课程介绍.pdf',
+      },
+      {
+        id: 10,
+        name: '课程介绍.pdf',
+        type: 'pdf',
+        size: 10240,
         url: 'https://example.com/课程介绍.pdf',
       },
     ],

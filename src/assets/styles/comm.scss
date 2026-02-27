@@ -78,3 +78,24 @@
   width: 1600px;
   margin: 0 auto;
 }
+
+// 主题色的滚动条
+.primary-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--el-color-primary-light-7);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--el-color-primary);
+  }
+
+  &:hover {
+    &::-webkit-scrollbar {
+      display: block;
+    }
+  }
+}
