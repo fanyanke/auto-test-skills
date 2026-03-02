@@ -1,6 +1,6 @@
 <template>
   <div
-    class="default-layout flex flex-col"
+    class="flex flex-col default-layout"
     :class="{
       'is-login-page': isLoginPage,
       'is-home-page': isHomePage,
@@ -72,7 +72,7 @@ const route = useRoute();
 
 const routeStore = useRouteStore();
 
-const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
+const { isLoginPage, isHomePage, isTeacherRoute, isInternalRoute } = storeToRefs(routeStore);
 
 // 存储来自 iframe 的面包屑数据
 const iframeBreadcrumbs = ref<BreadcrumbItem[]>([]);
@@ -84,6 +84,7 @@ const ThemeTopBgMap = {
   QuestionBankTraining: QuestionTrainingBgImg,
   User: UserCenterBgImg,
   Course: CourseBgImg,
+  CourseDetail: CourseBgImg,
 };
 
 const ThemeTopBg = computed(() => {

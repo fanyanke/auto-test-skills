@@ -31,15 +31,25 @@ export const routes: RouteRecordRaw[] = [
       title: '个人中心',
     },
   },
-  /* {
+  {
     path: '/course',
     name: 'Course',
     component: () => import('@/views/course/Index.vue'),
     meta: {
-      title: '课程',
+      title: '课程管理',
     },
+    children: [
+      {
+        path: ':id',
+        name: 'CourseDetail',
+        component: () => import('@/views/course-detail/Index.vue'),
+        meta: {
+          title: '课程详情',
+        },
+      },
+    ],
   },
-  {
+  /* {
     path: '/exam-center',
     name: 'ExamCenter',
     component: () => import('@/views/exam-center/Index.vue'),
@@ -126,6 +136,18 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '试题管理',
           roles: ['teacher'],
+        },
+      },
+
+      {
+        path: 'course-manage',
+        name: 'CourseManage',
+        component: () => import('@/views/course-detail/Index.vue'),
+        meta: {
+          title: '课程管理',
+          roles: ['teacher'],
+          // 是否内部路由组件
+          internal: true,
         },
       },
     ],

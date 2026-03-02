@@ -12,12 +12,12 @@ export const isEmail = (email: string): boolean => {
 
 /**
  * 验证账号
- * 规则：只能包含字母、数字和下划线，长度 1-16 位
+ * 规则：只能包含字母、数字、下划线、横线，长度 3-16 位
  * @param account 账号
  * @returns true 表示符合规则，false 表示不符合
  */
 export const isAccount = (account: string): boolean => {
-  const reg = /^\w{1,16}$/;
+  const reg = /^[a-zA-Z0-9_-]{3,16}$/;
   return reg.test(account);
 };
 
