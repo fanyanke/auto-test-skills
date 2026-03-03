@@ -21,4 +21,14 @@ function getUserInfoService(headers?: { [key: string]: string }) {
   return request.post('/xxkj/api/xxkj/user/userInfo', {}, { headers });
 }
 
-export { loginSevice, checkLoginVerifyService, exitLoginService, getUserInfoService };
+function changeBandSchoolService(data: { deptCode: string }) {
+  return request.post('/xxkj/api/sys/user/changeBandSchool', data);
+}
+
+export {
+  loginSevice,
+  checkLoginVerifyService,
+  exitLoginService,
+  getUserInfoService,
+  changeBandSchoolService,
+};

@@ -1,12 +1,21 @@
 import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
-import type { UserInfo } from '@/types/modules/user';
+import type { UserInfo, TeacherSchool } from '@/types/modules/user';
 
 const useUserStore = defineStore(StoreConst.PREFIX + 'user', () => {
   const userInfo = ref<UserInfo>();
 
   const token = ref<string>('');
   const unifyToken = ref<string>('');
+
+  /** 当前学校编码 */
+  const deptCode = computed(() => userInfo.value?.deptCode ?? '');
+
+  /** 当前学校名称 */
+  const school = computed(() => userInfo.value?.school ?? '');
+
+  /** 教师任职学校列表 */
+  const teacherSchools = computed<TeacherSchool[]>(() => userInfo.value?.teacherSchools ?? []);
 
   function setUserInfo(userInfoParam: UserInfo) {
     userInfo.value = userInfoParam;
@@ -21,6 +30,9 @@ const useUserStore = defineStore(StoreConst.PREFIX + 'user', () => {
     userInfo,
     token,
     unifyToken,
+    deptCode,
+    school,
+    teacherSchools,
     setUserInfo,
     setToken,
   };

@@ -1,4 +1,17 @@
 /**
+ * 教师任职学校
+ */
+interface TeacherSchool {
+  id: string;
+  deptName: string;
+  deptCode: string;
+  province: string;
+  city: string;
+  county: string;
+  isCurrent?: 0 | 1;
+}
+
+/**
  * 登录接口参数
  */
 interface LoginParams {
@@ -123,6 +136,12 @@ interface UserInfo {
 
   /** 性别 */
   sex: string;
+
+  /** 是否已加入学校（1=是，0=否） */
+  inSchool: number;
+
+  /** 教师任职学校列表 */
+  teacherSchools: TeacherSchool[];
 }
 
-export type { LoginParams, UserInfo, CheckLoginVerifyParams };
+export type { LoginParams, UserInfo, CheckLoginVerifyParams, TeacherSchool };

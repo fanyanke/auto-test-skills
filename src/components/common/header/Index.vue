@@ -30,24 +30,54 @@
               </template>
             </ElInput>
           </div>
+
+          <!-- 教师当前学校展示 -->
+          <div v-if="isTeacher() && localUserInfo?.school" class="current-school-tag flex items-center gap-1">
+            <ElIcon class="text-primary"><OfficeBuilding /></ElIcon>
+            <span class="current-school-name text-sm">{{ localUserInfo.school }}</span>
+          </div>
+
           <ElButton
             v-if="isTeacher()"
             type="primary"
             @click="router.push({ name: isTeacherRoute ? 'Home' : 'TeacherHome' })"
             >{{ isTeacherRoute ? '学习中心' : '教学管理' }}</ElButton
           >
-          <ElDropdown @command="handleCommandFunc">
-            <span class="el-dropdown-link">
-              <ElAvatar :src="userInfo?.avatar || DefaultAvatar" />
+          <ElDropdown trigger="click" @command="handleCommandFunc">
+            <span class="el-dropdown-link cursor-pointer">
+              <ElAvatar :src="localUserInfo?.avatar || DefaultAvatar" />
             </span>
             <template #dropdown>
-              <!-- 教学管理暂不显示个人中心 -->
-              <ElDropdownMenu v-if="!isTeacherRoute">
-                <ElDropdownItem :command="CommandEnum.USER">个人中心</ElDropdownItem>
-              </ElDropdownMenu>
-              <ElDropdownMenu>
-                <ElDropdownItem :command="CommandEnum.EXIT">退出登录</ElDropdownItem>
-              </ElDropdownMenu>
+              <div class="school-dropdown-wrap">
+                <!-- 教师切换学校区块（置顶） -->
+                <template v-if="isTeacher() && (localUserInfo?.teacherSchools?.length ?? 0) > 0">
+                  <div class="dropdown-school-block px-3 py-2">
+                    <div class="dropdown-school-title text-xs text-gray-400 mb-2">切换当前学校</div>
+                    <div
+                      v-for="schoolItem in localUserInfo.teacherSchools"
+                      :key="schoolItem.deptCode"
+                      class="dropdown-school-item flex items-center justify-between gap-2 px-2 py-2 rounded-md cursor-pointer"
+                      :class="{ 'is-current': schoolItem.deptCode === localUserInfo.deptCode }"
+                      @click="handleChangeSchool(schoolItem)"
+                    >
+                      <span class="text-sm">{{ schoolItem.deptName }}</span>
+                      <ElIcon v-if="schoolItem.deptCode === localUserInfo.deptCode" color="#22C384">
+                        <CircleCheckFilled />
+                      </ElIcon>
+                    </div>
+                  </div>
+                  <ElDivider class="!my-1" />
+                </template>
+
+                <!-- 教学管理暂不显示个人中心 -->
+                <ElDropdownMenu v-if="!isTeacherRoute">
+                  <ElDropdownItem :command="CommandEnum.USER">个人中心</ElDropdownItem>
+                </ElDropdownMenu>
+
+                <ElDropdownMenu>
+                  <ElDropdownItem :command="CommandEnum.EXIT">退出登录</ElDropdownItem>
+                </ElDropdownMenu>
+              </div>
             </template>
           </ElDropdown>
         </div>
@@ -56,23 +86,28 @@
   </div>
 </template>
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue';
+import { Search, OfficeBuilding, CircleCheckFilled } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { ref, onMounted, onUnmounted } from 'vue';
 import useRouteStore from '@/stores/route';
-import useUserStore from '@/stores/user';
-import { isTeacher, isStudent, exitLoginFunc } from '@/utils';
+import useSchoolSwitchStore from '@/stores/schoolSwitch';
+import { isTeacher, isStudent, exitLoginFunc, storageLoginSuccessInfo, getUserInfo, getUnifyToken } from '@/utils';
+import { changeBandSchoolService, getUserInfoService } from '@/api';
+import type { TeacherSchool } from '@/types/modules/user';
 
 import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
 
 const router = useRouter();
-
-const userStore = useUserStore();
 const routeStore = useRouteStore();
-
-const { userInfo } = storeToRefs(userStore);
 const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
+
+// 用户信息统一从 Local 读，用 ref 便于切换学校后更新展示
+const localUserInfo = ref<ReturnType<typeof getUserInfo>>(getUserInfo());
+
+function syncLocalUserInfo() {
+  localUserInfo.value = getUserInfo();
+}
 
 enum CommandEnum {
   USER = 'user',
@@ -104,14 +139,40 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
 });
+
+const schoolSwitchStore = useSchoolSwitchStore();
+
+async function handleChangeSchool(schoolItem: TeacherSchool) {
+  if (schoolItem.deptCode === localUserInfo.value?.deptCode) return;
+  try {
+    const res = await changeBandSchoolService({ deptCode: schoolItem.deptCode });
+    if ((res as any).code === 0 || (res as any).code === 200) {
+      const userInfoRes = await getUserInfoService();
+      const newUserInfo = (userInfoRes as any).data;
+      if (newUserInfo) {
+        storageLoginSuccessInfo(newUserInfo, getUnifyToken() ?? '');
+        localUserInfo.value = newUserInfo;
+        schoolSwitchStore.notifySchoolSwitched();
+      }
+      ElMessage.success(`已切换到 ${schoolItem.deptName}`);
+    }
+  } catch {
+    // 错误已由请求拦截器统一处理
+  }
+}
+
+onMounted(() => {
+  syncLocalUserInfo();
+});
+
+watch(() => schoolSwitchStore.switchTick, () => {
+  syncLocalUserInfo();
+});
 </script>
 <style lang="scss" scoped>
 .header-layout {
   height: 72px;
   background: var(--bg-headerBg);
-
-  .left {
-  }
 
   .right {
     .search {
@@ -139,6 +200,17 @@ onUnmounted(() => {
         }
       }
     }
+
+    .current-school-tag {
+      .current-school-name {
+        color: var(--el-color-primary);
+        font-weight: 500;
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
   }
 }
 
@@ -157,5 +229,25 @@ onUnmounted(() => {
 .header-layout.is-scrolled {
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(8px);
+}
+
+.school-dropdown-wrap {
+  .dropdown-school-block {
+    min-width: 180px;
+
+    .dropdown-school-item {
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: var(--el-fill-color-light);
+      }
+
+      &.is-current {
+        background-color: var(--el-color-primary-light-9);
+        color: var(--el-color-primary);
+        font-weight: 500;
+      }
+    }
+  }
 }
 </style>
