@@ -1,0 +1,32 @@
+const IFRAME_SRC = {
+  // # 题库训练
+  TKXL_BASE_URL: '/web/repo',
+  TKXL_BASE_URL_DEV: '/exam/web/repo',
+
+  // 题库管理
+  TKGL_BASE_URL: '/admin/admin/repo/repo',
+  // # 开发环境
+  TKGL_BASE_URL_DEV: '/admin/admin/repo/repo',
+
+  // # 试题管理
+  STGL_BASE_URL: '/admin/admin/repo/qu',
+  // # 开发环境
+  STGL_BASE_URL_DEV: '/admin/admin/repo/qu',
+
+  // # 试卷管理
+  SJGL_BASE_URL: '/admin/admin/tmpl/list',
+  // # 开发环境
+  SJGL_BASE_URL_DEV: '/admin/admin/tmpl/list',
+
+  // # 课件管理
+  KJGL_BASE_URL: '/admin/admin/course/file',
+  // # 开发环境
+  KJGL_BASE_URL_DEV: '/admin/admin/course/file',
+
+  // # 学科工具
+  XKGL_BASE_URL: '/admin/admin/course/subjet',
+  // # 开发环境
+  XKGL_BASE_URL_DEV: '/admin/admin/course/subjet',
+};
+
+export default IFRAME_SRC;

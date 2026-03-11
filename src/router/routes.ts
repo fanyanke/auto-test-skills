@@ -140,9 +140,29 @@ export const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: 'courseware-manage',
+        name: 'CoursewareManage',
+        component: () => import('@/views/teacher/courseware-manage/Index.vue'),
+        meta: {
+          title: '课件管理',
+          roles: ['teacher'],
+        },
+      },
+
+      {
+        path: 'subject-tool-manage',
+        name: 'SubjectToolManage',
+        component: () => import('@/views/teacher/subject-tool-manage/Index.vue'),
+        meta: {
+          title: '学科工具',
+          roles: ['teacher'],
+        },
+      },
+
+      {
         path: 'course-manage',
         name: 'CourseManage',
-        component: () => import('@/views/course-detail/Index.vue'),
+        component: () => import('@/views/teacher/course-manage/Index.vue'),
         meta: {
           title: '课程管理',
           roles: ['teacher'],

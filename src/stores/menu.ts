@@ -10,6 +10,26 @@ const useMenuStore = defineStore(
     const menuList = ref<MenuItem[]>([
       {
         id: uniqueId('menu-'),
+        index: 'resource-manage',
+        title: '资源管理',
+        icon: QuestionIcon,
+        children: [
+          {
+            id: uniqueId('menu-'),
+            title: '课件管理',
+            index: 'courseware-manage',
+            icon: '',
+          },
+          {
+            id: uniqueId('menu-'),
+            title: '学科工具',
+            index: 'subject-tool-manage',
+            icon: '',
+          },
+        ],
+      },
+      {
+        id: uniqueId('menu-'),
         index: 'question-bank',
         title: '题库组卷',
         icon: QuestionIcon,
@@ -40,12 +60,12 @@ const useMenuStore = defineStore(
         title: '授课管理',
         icon: '',
         children: [
-          /* {
+          {
             id: uniqueId('menu-'),
             index: 'course-manage',
             title: '课程管理',
             icon: '',
-          }, */
+          },
         ],
       },
     ]);
