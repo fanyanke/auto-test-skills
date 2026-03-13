@@ -104,7 +104,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/teacher',
     name: 'TeacherHome',
-    redirect: '/teacher/question-manage',
+    redirect: '/teacher/course-manage',
     component: () => import('@/views/teacher/home/Index.vue'),
     meta: {
       title: '教学管理首页',
@@ -169,6 +169,30 @@ export const routes: RouteRecordRaw[] = [
           // 是否内部路由组件
           internal: true,
         },
+        children: [
+          {
+            path: 'create-course',
+            name: 'CreateCourse',
+            component: () => import('@/views/teacher/create-course/Index.vue'),
+            meta: {
+              title: '创建课程',
+              roles: ['teacher'],
+              // 是否内部路由组件
+              internal: true,
+            },
+          },
+          {
+            path: 'courseware-setting',
+            name: 'CoursewareSetting',
+            component: () => import('@/views/teacher/create-course/CoursewareSetting.vue'),
+            meta: {
+              title: '课件设置',
+              roles: ['teacher'],
+              // 是否内部路由组件
+              internal: true,
+            },
+          },
+        ],
       },
     ],
   },

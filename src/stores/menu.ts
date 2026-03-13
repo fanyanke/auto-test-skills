@@ -54,7 +54,7 @@ const useMenuStore = defineStore(
           },
         ],
       },
-      /* {
+      {
         id: uniqueId('menu-'),
         index: 'lesson-manage',
         title: '授课管理',
@@ -67,7 +67,7 @@ const useMenuStore = defineStore(
             icon: '',
           },
         ],
-      }, */
+      },
     ]);
 
     const activeMenuIndex = ref<string>(menuList.value?.[0]?.children?.[0]?.index || '');
