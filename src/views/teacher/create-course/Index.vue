@@ -14,15 +14,18 @@
       </ElFormItem>
       <ElFormItem label="等级：">
         <ElSelect v-model="formState.courseLevel" placeholder="选择等级">
-          <ElOption value="1">一级</ElOption>
-          <ElOption value="2">二级</ElOption>
-          <ElOption value="3">三级</ElOption>
+          <ElOption
+            v-for="item in courseLevelList"
+            :key="item.id"
+            :value="item.value"
+            :label="item.title"
+          ></ElOption>
         </ElSelect>
       </ElFormItem>
       <ElFormItem label="授课形式：">
         <ElRadioGroup v-model="formState.courseType">
-          <ElRadio label="1">录播课程</ElRadio>
-          <ElRadio label="2">面授课程</ElRadio>
+          <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
+          <ElRadio label="2" value="2">面授课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="授课周期：">
@@ -50,7 +53,7 @@
                 v-if="!formState.courseCover"
               >
                 <img
-                  class="object-cover mx-auto h-9 w-9"
+                  class="object-cover mx-auto w-9 h-9"
                   src="https://picsum.photos/36/36"
                   alt=""
                 />
@@ -101,14 +104,18 @@
       </ElFormItem>
     </ElForm>
 
-    <SetupBtns :formRef="formRef!" />
+    <SetupBtns v-if="formRef" :formRef="formRef!" />
   </div>
 </template>
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import { Plus } from '@element-plus/icons-vue';
 import type { FormInstance } from 'element-plus';
 import DepartmentRoleSelector from '@/components/common/department-role-selector/Index.vue';
 import SetupBtns from './components/setup-btns/Index.vue';
+import { useCourseStore } from '@/stores/course';
+
+const { fileList, courseInfo: formState, courseLevelList } = storeToRefs(useCourseStore());
 
 const props = defineProps<{}>();
 
@@ -123,29 +130,6 @@ const formRules = {
 
 const formRef = ref<FormInstance | null>(null);
 
-const fileList = ref([]);
-const formState = reactive({
-  courseName: '',
-  // 课程等级
-  courseLevel: '',
-  // 授课形式
-  courseType: '',
-  // 授课周期
-  courseCycle: '',
-  // 课程封面
-  courseCover: '',
-  // 课程介绍
-  courseIntroduce: '',
-  // 讲师介绍
-  teacherIntroduce: '',
-  // 查看权限
-  viewPermission: {
-    radioVal: '1',
-    // 选中的角色
-    selectedRole: [],
-  },
-});
-
 function handleUploadChange(file: any) {
   console.log('Upload change', file);
 }
@@ -157,7 +141,7 @@ function handleUploadSuccess() {
 onMounted(() => {});
 </script>
 <style scoped lang="scss">
-.course-list-layout {
+.create-course-layout {
   :deep(.el-form) {
     .el-form-item {
       max-width: 600px;

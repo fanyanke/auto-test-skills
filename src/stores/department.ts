@@ -1,10 +1,40 @@
 import { defineStore } from 'pinia';
-import { GetDepartmentService } from '@/api';
-import type { DepartmentType, SelectedUserType } from '@/types/modules/department';
+import { GetDepartmentService, GetDicValueTreeService } from '@/api';
+import type { SelectedUserType } from '@/types/modules/department';
+import type {
+  UserRecord,
+  DepartmentType,
+  UserState,
+  CourseCatalogData,
+  ResourceList,
+  CourseCatalogResponse,
+} from '@/types/modules/api/department';
+import type {
+  BCResource,
+  SubjectToolResourceInfo,
+  PracticeResourceInfo,
+} from '@/types/modules/department';
 
 const useDepartmentStore = defineStore('department', () => {
   // 部门列表
   const department = ref<DepartmentType[]>([]);
+
+  // 用户列表
+  const userList = ref<UserRecord[]>([]);
+
+  // 用户总量
+  const userTotal = ref(0);
+
+  // 课程文件分类列表
+  const courseFileList = ref<CourseCatalogData>([]);
+
+  // 系统资源列表
+  const systemResourceList = ref<
+    Array<BCResource | SubjectToolResourceInfo | PracticeResourceInfo>
+  >([]);
+
+  // 资源总量
+  const resourceTotal = ref(0);
 
   // 展开的部门
   const expandedKeys = ref<string[]>([]);
@@ -15,6 +45,12 @@ const useDepartmentStore = defineStore('department', () => {
   // 选中的人员
   const selectedPerson = ref<SelectedUserType[]>([]);
 
+  // 选中的资源
+  const selectedResource = ref<ResourceList>([]);
+
+  // 用户状态列表
+  const userStateList = ref<UserState[] | null>([]);
+
   async function getDepartment() {
     const res = await GetDepartmentService();
     setDepartment(res.data);
@@ -24,13 +60,28 @@ const useDepartmentStore = defineStore('department', () => {
     department.value = departmentParam;
   }
 
+  async function getCourseFileList() {
+    const res = (await GetDicValueTreeService({
+      dicCode: 'course_file_catalog',
+    })) as CourseCatalogResponse;
+    courseFileList.value = res.data || [];
+  }
+
   return {
     department,
+    userList,
+    courseFileList,
+    systemResourceList,
+    userTotal,
+    resourceTotal,
     expandedKeys,
     setDepartment,
     getDepartment,
     selectedDepartment,
     selectedPerson,
+    selectedResource,
+    userStateList,
+    getCourseFileList,
   };
 });
 

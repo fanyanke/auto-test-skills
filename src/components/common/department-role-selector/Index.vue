@@ -26,19 +26,38 @@
       </div>
     </ElCard>
     <ElCard v-if="showPersonCard" header="参与人员范围">
-      <ElButton type="primary" plain>选择人员</ElButton>
-      <ElButton type="danger" plain>清楚所有</ElButton>
+      <div class="btn-layout">
+        <ElButton type="primary" plain @click="selectUserDialogRef?.changeDialogVisible(true)"
+          >选择人员</ElButton
+        >
+        <ElButton type="danger" plain @click="selectedPerson = []">清楚所有</ElButton>
+      </div>
+      <div class="flex flex-row gap-2 mt-2 select-person-layout">
+        <ElTag
+          v-for="person in selectedPerson"
+          :key="person.userId"
+          closable
+          @close="handlePersonClose(person)"
+          type="primary"
+          effect="plain"
+        >
+          {{ person.realName }}
+        </ElTag>
+      </div>
     </ElCard>
+
+    <SelectUserDialog ref="selectUserDialogRef" />
   </div>
 </template>
 <script setup lang="ts">
+import { debounce } from 'lodash-es';
 import { storeToRefs } from 'pinia';
 import type { TreeNodeData, ElTree } from 'element-plus';
 import { useDepartmentStore } from '@/stores/department';
 import { GetDepartmentChildrenService } from '@/api';
-import type { DepartmentType } from '@/types/modules/department';
-// 防抖
-import { debounce } from 'lodash-es';
+import SelectUserDialog from '@/components/common/select-user-dialog/Index.vue';
+import type { DepartmentType } from '@/types/modules/api/department';
+import type { SelectedUserType } from '@/types/modules/department';
 
 const props = withDefaults(
   defineProps<{
@@ -69,6 +88,7 @@ const emit = defineEmits<{}>();
 const departmentStore = useDepartmentStore();
 
 const treeRef = ref<InstanceType<typeof ElTree>>();
+const selectUserDialogRef = ref<InstanceType<typeof SelectUserDialog>>();
 
 const { department, expandedKeys, selectedDepartment, selectedPerson } =
   storeToRefs(departmentStore);
@@ -335,6 +355,10 @@ function handleTreeCheckChange() {
   const checkedKeys = treeRef.value?.getCheckedKeys() || [];
   // 将选中结果更新到响应式状态中，供其他组件使用
   selectedDepartment.value = checkedKeys as string[];
+}
+
+function handlePersonClose(person: SelectedUserType) {
+  selectedPerson.value = selectedPerson.value.filter(item => item.userId !== person.userId);
 }
 
 onMounted(() => {
