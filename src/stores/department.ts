@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { GetDepartmentService, GetDicValueTreeService } from '@/api';
+import { GetDepartmentService, GetDicValueTreeService, GetCourseTeacherListService } from '@/api';
 import type { SelectedUserType } from '@/types/modules/department';
 import type {
   UserRecord,
@@ -51,6 +51,9 @@ const useDepartmentStore = defineStore('department', () => {
   // 用户状态列表
   const userStateList = ref<UserState[] | null>([]);
 
+  // 关联教师列表
+  const courseTeacherList = ref<any[]>([]);
+
   async function getDepartment() {
     const res = await GetDepartmentService();
     setDepartment(res.data);
@@ -61,10 +64,17 @@ const useDepartmentStore = defineStore('department', () => {
   }
 
   async function getCourseFileList() {
-    const res = (await GetDicValueTreeService({
+    GetDicValueTreeService({
       dicCode: 'course_file_catalog',
-    })) as CourseCatalogResponse;
-    courseFileList.value = res.data || [];
+    }).then(res => {
+      courseFileList.value = res.data || [];
+    });
+  }
+
+  function getCourseTeacherList() {
+    GetCourseTeacherListService().then(res => {
+      courseTeacherList.value = res.data || [];
+    });
   }
 
   return {
@@ -82,6 +92,7 @@ const useDepartmentStore = defineStore('department', () => {
     selectedResource,
     userStateList,
     getCourseFileList,
+    getCourseTeacherList,
   };
 });
 

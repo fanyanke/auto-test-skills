@@ -1,8 +1,9 @@
 <template>
   <div
+    v-loading="uploadLoading"
     class="courseware-setting-layout relative flex-1 p-6 pb-[68px] overflow-hidden bg-white hide-scrollbar rounded-2xl"
   >
-    <div class="max-h-full overflow-y-auto courseware-setting-container">
+    <div class="max-h-full overflow-y-auto courseware-setting-container hide-scrollbar">
       <div class="pb-4 border-b border-gray-200 courseware-setting-header">
         <div class="text-2xl courseware-setting-title">课件设置</div>
         <div class="flex flex-col mt-3 courseware-setting-tips text-200">
@@ -60,7 +61,7 @@
               </ElFormItem>
 
               <div
-                class="mb-4 courseware-item"
+                class="courseware-item"
                 v-for="(courseware, index) in chapter.coursewareList"
                 :key="index"
               >
@@ -111,17 +112,21 @@
                     @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
                     >添加练习</ElButton
                   >
-                  <ElUpload multiple class="ml-3" :show-file-list="false">
+                  <ElUpload class="ml-3" :show-file-list="false" v-bind="uploadConfig">
                     <ElButton
+                      @click="
+                        () => {
+                          currentCourseware = courseware;
+                        }
+                      "
                       plain
                       class="select-system-resource-btn"
-                      @click="selectSystemResource(courseware, SysResourceType.CUSTOM_RESOURCE)"
                       >上传资源</ElButton
                     >
                   </ElUpload>
                 </ElFormItem>
 
-                <ElFormItem>
+                <ElFormItem class="!mb-0">
                   <div class="flex flex-col w-full gap-4 file-list-layout">
                     <div
                       v-for="(file, fileIndex) in courseware.coursewareFile"
@@ -192,14 +197,19 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus';
 import { storeToRefs } from 'pinia';
-import { cloneDeep } from 'lodash-es';
+import { cloneDeep, uniqueId } from 'lodash-es';
 import SetupBtns from './components/setup-btns/Index.vue';
 import { useCourseStore } from '@/stores/course';
 import SelectSysResourceDialog from '@/components/common/select-sys-resource-dialog/Index.vue';
 import { getSysResourceType } from '@/utils/comm';
 import { useDepartmentStore } from '@/stores';
 import type { Chapter, CoursewareItem } from '@/types/modules/course';
-import { SysResourceType, SYS_RESOURCE_TYPE } from '@/utils/statusMap';
+import { SysResourceType, SYS_RESOURCE_TYPE, CUSTOM_RESOURCE_TYPE } from '@/utils/statusMap';
+import { getUploadConfig, formatSize } from '@/utils/comm';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker';
+import { GetFileInfoService } from '@/api';
+
+const uploadConfig = getUploadConfig(onSuccess, onError, onExceed, beforeUpload, handleChange);
 
 const departmentStore = useDepartmentStore();
 const { selectedResource: storeSelectedResource } = storeToRefs(departmentStore);
@@ -222,6 +232,13 @@ const formRules = {
 
 const formRef = ref<FormInstance | null>(null);
 const selectSysResourceDialog = ref<InstanceType<typeof SelectSysResourceDialog> | null>(null);
+const uploadLoading = ref(false);
+// 总文件数
+const totalFileCount = ref(0);
+// 上传成功文件数
+const uploadSuccessCount = ref(0);
+// 上传失败文件数
+const uploadFailedCount = ref(0);
 
 const currentCourseware = ref<CoursewareItem | null>(null);
 // 当前选中的资源类型
@@ -366,6 +383,105 @@ function selectSysResource() {
 }
 
 /**
+ * 文件超出限制
+ */
+function onExceed() {
+  ElMessage.warning('文件数量超出限制，每次最多可上传5个文件！');
+}
+
+/**
+ * 上传自定义资源前
+ */
+function beforeUpload(file: File) {
+  uploadLoading.value = true;
+  // 是否通过
+  if (!CompleteFileChecker.isSupportedFileType(file.type)) {
+    ElMessage.warning('不支持的文件类型！');
+    return false;
+  }
+
+  // 检查文件大小，超出10M的文件不允许上传
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.warning('文件大小超出限制，单文件最大为10M！');
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * 选择文件变化
+ */
+function handleChange(file: File, fileList: File[]) {
+  totalFileCount.value = fileList.length;
+}
+
+/**
+ * 上传成功
+ */
+function onSuccess(response: any, file: File) {
+  uploadSuccessCount.value++;
+
+  // 获取文件后缀
+  const fileExtension = CompleteFileChecker.getFileType(file.name);
+
+  // 根据后缀获取文件大分类
+  const fileBigCategory = CompleteFileChecker.getFileBigCategory(fileExtension);
+
+  // 根据后缀获取文件fileType
+  const fileType = CUSTOM_RESOURCE_TYPE[fileBigCategory as keyof typeof CUSTOM_RESOURCE_TYPE] || '';
+
+  // 根据fileType获取fileType_dictText
+  const fileType_dictText = SYS_RESOURCE_TYPE[fileType as keyof typeof SYS_RESOURCE_TYPE] || '';
+
+  // 临时对象，用于接口传参
+  const temp = {
+    id: uniqueId(`${file.name}-${new Date().getTime()}-`),
+    title: file.name,
+    fileUrl: response.data,
+    fileSize: formatSize(file.size),
+    fileType,
+    fileType_dictText,
+  };
+
+  GetFileInfoService(temp).then(resp => {
+    console.log(resp, '---------');
+  });
+
+  // 保存自定义的文件
+  currentCourseware.value?.coursewareFile.unshift({
+    id: uniqueId(`${file.name}-${new Date().getTime()}-`),
+    title: file.name,
+    fileUrl: response.data,
+    fileSize: formatSize(file.size),
+    fileType,
+    fileType_dictText,
+  });
+
+  const uploadFinished =
+    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
+  // 如果全部上传成功 或 上传成功数量+失败数量=总数量 说明上传动作已结束
+  if (uploadFinished) {
+    ElMessage.success('上传成功！');
+    uploadLoading.value = false;
+  }
+}
+
+/**
+ * 上传失败
+ *
+ */
+function onError(error: any, file: File) {
+  uploadFailedCount.value++;
+  ElMessage.error(`${file.name} ${error || '上传失败'}`);
+  const uploadFinished =
+    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
+  if (uploadFinished) {
+    uploadLoading.value = false;
+  }
+}
+
+/**
  * 处理命令
  * @param command 命令
  * @param chapterIndex 章节索引
@@ -396,9 +512,7 @@ function handleCommand(
   }
 }
 
-onMounted(() => {
-  departmentStore.getCourseFileList();
-});
+onMounted(() => {});
 </script>
 <style scoped lang="scss">
 $input-select-form-height: 48px;

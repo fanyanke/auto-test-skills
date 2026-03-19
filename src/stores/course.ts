@@ -10,7 +10,7 @@ export const useCourseStore = defineStore('course', () => {
   const courseInfo = reactive({
     courseName: '',
     // 课程等级
-    courseLevel: '',
+    courseLevel: [],
     // 授课形式
     courseType: '2',
     // 授课周期

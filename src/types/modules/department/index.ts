@@ -151,4 +151,27 @@ interface PracticeResourceInfo {
   content: string;
 }
 
-export type { SelectedUserType, BCResource, SubjectToolResourceInfo, PracticeResourceInfo };
+/**
+ * 自定义上传文件接口
+ */
+interface CustomResource {
+  // 文件ID
+  id: string;
+  // 文件名
+  title: string;
+  // 文件类型
+  fileType: string;
+  // 文件大小
+  fileSize: string;
+  // 文件URL
+  fileUrl: string;
+  fileType_dictText: string;
+}
+
+export type {
+  SelectedUserType,
+  BCResource,
+  SubjectToolResourceInfo,
+  PracticeResourceInfo,
+  CustomResource,
+};

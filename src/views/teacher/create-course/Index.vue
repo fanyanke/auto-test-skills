@@ -12,15 +12,17 @@
       <ElFormItem label="名称：" prop="courseName">
         <ElInput v-model="formState.courseName" placeholder="课程名称" />
       </ElFormItem>
-      <ElFormItem label="等级：">
-        <ElSelect v-model="formState.courseLevel" placeholder="选择等级">
-          <ElOption
-            v-for="item in courseLevelList"
-            :key="item.id"
-            :value="item.value"
-            :label="item.title"
-          ></ElOption>
-        </ElSelect>
+      <ElFormItem label="等级：" prop="courseLevel">
+        <ElCascader
+          class="w-full"
+          v-model="formState.courseLevel"
+          placeholder="选择等级"
+          :options="courseFileList"
+          :props="{
+            value: 'value',
+            label: 'title',
+          }"
+        />
       </ElFormItem>
       <ElFormItem label="授课形式：">
         <ElRadioGroup v-model="formState.courseType">
@@ -114,8 +116,11 @@ import type { FormInstance } from 'element-plus';
 import DepartmentRoleSelector from '@/components/common/department-role-selector/Index.vue';
 import SetupBtns from './components/setup-btns/Index.vue';
 import { useCourseStore } from '@/stores/course';
+import { useDepartmentStore } from '@/stores/department';
 
-const { fileList, courseInfo: formState, courseLevelList } = storeToRefs(useCourseStore());
+const departmentStore = useDepartmentStore();
+const { courseFileList } = storeToRefs(departmentStore);
+const { fileList, courseInfo: formState } = storeToRefs(useCourseStore());
 
 const props = defineProps<{}>();
 
@@ -126,6 +131,7 @@ const formRules = {
     { required: true, message: '请输入课程名称', trigger: 'blur' },
     { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
   ],
+  courseLevel: [{ required: true, message: '请选择课程等级', trigger: 'blur' }],
 };
 
 const formRef = ref<FormInstance | null>(null);
@@ -138,7 +144,10 @@ function handleUploadSuccess() {
   console.log('Upload success');
 }
 
-onMounted(() => {});
+onMounted(() => {
+  departmentStore.getCourseFileList();
+  departmentStore.getCourseTeacherList();
+});
 </script>
 <style scoped lang="scss">
 .create-course-layout {
