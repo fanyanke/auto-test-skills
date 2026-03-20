@@ -1,22 +1,28 @@
 <template>
   <div :class="['menu-layout pt-6', className]">
     <ElMenu router :default-active="defaultActive">
-      <ElSubMenu v-for="menu in menuList" :key="menu.id" :index="menu.index">
-        <template #title>
-          <div class="title flex items-center -ml-3 gap-3">
-            <img :src="menu.icon" alt="" />
-            <span>{{ menu.title }}</span>
-          </div>
-        </template>
-        <ElMenuItem
-          @click="menu => onMenuItemClick(menu, item)"
-          v-for="item in menu.children"
-          :key="item.id"
-          :index="item.index"
-        >
-          {{ item.title }}
+      <template v-for="menu in menuList" :key="menu.id">
+        <ElSubMenu v-if="menu.children && menu.children.length > 0" :index="menu.index">
+          <template #title>
+            <div class="flex items-center gap-3 -ml-3 title">
+              <img class="size-6" :src="menu.icon" alt="" />
+              <span>{{ menu.title }}</span>
+            </div>
+          </template>
+          <ElMenuItem
+            v-if="menu.children && menu.children.length > 0"
+            @click="menu => onMenuItemClick(menu, item)"
+            v-for="item in menu.children"
+            :key="item.id"
+            :index="item.index"
+          >
+            {{ item.title }}
+          </ElMenuItem>
+        </ElSubMenu>
+        <ElMenuItem v-else :index="menu.index">
+          {{ menu.title }}
         </ElMenuItem>
-      </ElSubMenu>
+      </template>
     </ElMenu>
   </div>
 </template>

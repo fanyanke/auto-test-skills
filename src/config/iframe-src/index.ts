@@ -27,6 +27,11 @@ const IFRAME_SRC = {
   XKGL_BASE_URL: '/admin/admin/course/subjet',
   // # 开发环境
   XKGL_BASE_URL_DEV: '/admin/admin/course/subjet',
+
+  // # 角色管理
+  RGGL_BASE_URL: '/admin/admin/sys/role',
+  // # 开发环境
+  RGGL_BASE_URL_DEV: '/admin/admin/sys/role',
 };
 
 export default IFRAME_SRC;
