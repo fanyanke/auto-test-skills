@@ -114,7 +114,7 @@ export interface RecordsType<T> {
 /**
  * 用户列表分页数据类型
  */
-export interface UserPageData extends RecordsType<UserRecord> {}
+export interface UserPageData extends RecordsType<UserRecord[]> {}
 
 /**
  * 用户状态

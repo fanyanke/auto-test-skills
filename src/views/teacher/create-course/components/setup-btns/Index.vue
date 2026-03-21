@@ -24,14 +24,24 @@
   </div>
 </template>
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import { useRouter, useRoute } from 'vue-router';
 import type { FormInstance } from 'element-plus';
+import { useCourseStore } from '@/stores/course';
+import { useDepartmentStore } from '@/stores';
+import { saveCourseService } from '@/api';
+
+const courseStore = useCourseStore();
+const departmentStore = useDepartmentStore();
+const {} = storeToRefs(departmentStore);
 
 const props = defineProps<{
   formRef: FormInstance;
 }>();
 
-const emit = defineEmits<{}>();
+const emit = defineEmits<{
+  changeLoading: [val: boolean];
+}>();
 
 const router = useRouter();
 const route = useRoute();
@@ -48,7 +58,23 @@ function nextStep() {
 function handleSave() {
   props.formRef.validate(valid => {
     if (valid) {
-      console.log('验证通过，保存');
+      emit('changeLoading', true);
+      const params = courseStore.convertCourseInfoToInterface();
+      saveCourseService(params)
+        .then(res => {
+          if (res.code === 0) {
+            ElMessage.success('保存成功');
+            // 保存成功后跳转到课程管理列表页
+            nextTick(() => {
+              router.push({ name: 'CourseManage' });
+            });
+          } else {
+            ElMessage.error(res.msg || '保存失败，请稍后重试');
+          }
+        })
+        .finally(() => {
+          emit('changeLoading', false);
+        });
     }
   });
 }

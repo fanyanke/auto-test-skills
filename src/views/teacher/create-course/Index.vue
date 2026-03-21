@@ -24,13 +24,13 @@
           }"
         />
       </ElFormItem>
-      <ElFormItem label="授课形式：">
+      <ElFormItem label="授课形式：" prop="courseType">
         <ElRadioGroup v-model="formState.courseType">
           <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
           <ElRadio label="2" value="2">面授课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
-      <ElFormItem label="授课周期：">
+      <ElFormItem label="授课周期：" prop="courseCycle">
         <ElDatePicker
           v-model="formState.courseCycle"
           type="daterange"
@@ -39,34 +39,23 @@
           end-placeholder="结束时间"
         />
       </ElFormItem>
-      <ElFormItem label="课程展示图片：">
+      <ElFormItem label="课程展示图片：" class="!max-w-full">
         <div class="upload-image-layout">
           <span>建议单张图片不超过1M，课程封面图将按照16:9显示，最佳分辨率：640*360</span>
           <ElUpload
-            @change="handleUploadChange"
-            @success="handleUploadSuccess"
             :file-list="fileList"
+            v-bind="uploadConfig"
             class="upload-image"
-            action="https://jsonplaceholder.typicode.com/posts/"
+            :accept="CompleteFileChecker.getFileExts('image', 'accept') as string"
+            list-type="picture-card"
           >
             <div class="upload-image w-[200px] h-[112px] bg-[#fafafa] rounded-xl">
               <div
-                class="flex flex-col items-center justify-center upload-tip size-full"
-                v-if="!formState.courseCover"
+                class="flex flex-col items-center justify-center gap-1 pt-2 upload-tip size-full"
               >
-                <img
-                  class="object-cover mx-auto w-9 h-9"
-                  src="https://picsum.photos/36/36"
-                  alt=""
-                />
+                <ElIcon size="24px"><Plus /></ElIcon>
                 <span class="text-100">上传封面</span>
               </div>
-              <img
-                v-else
-                class="object-cover mx-auto size-full"
-                :src="formState.courseCover"
-                alt=""
-              />
             </div>
           </ElUpload>
         </div>
@@ -87,7 +76,12 @@
       <ElFormItem label="讲师介绍：">
         <div class="flex flex-col teacher-introduce-layout">
           <span>介绍本课老师，建议丰富老师介绍内容，提升课程吸引力</span>
-          <ElButton type="primary" plain class="w-[130px] h-12">
+          <ElButton
+            type="primary"
+            plain
+            class="w-[130px] h-12"
+            @click="selectUserDialogRef?.changeDialogVisible(true)"
+          >
             <span class="flex items-center justify-center">
               <ElIcon><Plus /></ElIcon> <span class="">关联讲师</span>
             </span>
@@ -97,30 +91,48 @@
       <ElFormItem class="w-full" label="查看权限：">
         <div class="flex flex-col w-full gap-4 view-permission-layout">
           <ElRadioGroup v-model="formState.viewPermission.radioVal">
-            <ElRadio label="1">完全公开</ElRadio>
-            <ElRadio label="2">部分学员</ElRadio>
+            <ElRadio :label="1">完全公开</ElRadio>
+            <ElRadio :label="3">部分学员</ElRadio>
           </ElRadioGroup>
 
-          <DepartmentRoleSelector v-show="formState.viewPermission.radioVal === '2'" />
+          <DepartmentRoleSelector v-show="formState.viewPermission.radioVal === 3" />
         </div>
       </ElFormItem>
     </ElForm>
 
     <SetupBtns v-if="formRef" :formRef="formRef!" />
+
+    <SelectUserDialog ref="selectUserDialogRef" />
   </div>
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { Plus } from '@element-plus/icons-vue';
-import type { FormInstance } from 'element-plus';
+import type { FormInstance, UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
 import DepartmentRoleSelector from '@/components/common/department-role-selector/Index.vue';
 import SetupBtns from './components/setup-btns/Index.vue';
 import { useCourseStore } from '@/stores/course';
 import { useDepartmentStore } from '@/stores/department';
+import { getUploadConfig } from '@/utils/comm';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker';
+import type { BaseResponse } from '@/types/modules/api';
+import SelectUserDialog from '@/components/common/select-user-dialog/Index.vue';
 
 const departmentStore = useDepartmentStore();
 const { courseFileList } = storeToRefs(departmentStore);
-const { fileList, courseInfo: formState } = storeToRefs(useCourseStore());
+const { courseInfo: formState } = storeToRefs(useCourseStore());
+
+const uploadConfig = getUploadConfig(
+  handleUploadSuccess,
+  handleUploadError,
+  handleUploadExceed,
+  handleUploadBefore,
+  handleUploadChange,
+  '',
+  {},
+  false,
+  2,
+);
 
 const props = defineProps<{}>();
 
@@ -132,16 +144,51 @@ const formRules = {
     { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
   ],
   courseLevel: [{ required: true, message: '请选择课程等级', trigger: 'blur' }],
+  courseType: [{ required: true, message: '请选择授课形式', trigger: 'blur' }],
+  courseCycle: [{ required: true, message: '请选择授课周期', trigger: 'blur' }],
+  courseCover: [{ required: true, message: '请上传课程封面', trigger: 'blur' }],
 };
 
 const formRef = ref<FormInstance | null>(null);
+const selectUserDialogRef = ref<InstanceType<typeof SelectUserDialog>>();
 
-function handleUploadChange(file: any) {
-  console.log('Upload change', file);
+const fileList = ref<UploadFiles>([]);
+
+function handleUploadBefore(file: UploadRawFile) {
+  // 检测是否为图片类型
+  if (!CompleteFileChecker.isFileType(file.name, 'image')) {
+    ElMessage.error('请上传图片文件');
+    return false;
+  }
+
+  // 检测文件大小，不可超过1M
+  if (file.size > 1024 * 1024) {
+    ElMessage.error('请上传小于1M的图片文件');
+    return false;
+  }
+
+  return true;
 }
 
-function handleUploadSuccess() {
-  console.log('Upload success');
+function handleUploadChange(_file: UploadFile, newFileList: UploadFiles) {
+  if (newFileList.length > 1) {
+    // 如果超过1个，取最新的一个，实现覆盖效果
+    fileList.value = [newFileList[newFileList.length - 1]!];
+  } else {
+    fileList.value = newFileList;
+  }
+}
+
+function handleUploadSuccess(resp: BaseResponse<string | null>) {
+  if (resp.code === 0 && resp.data) {
+    formState.value.courseCover = resp.data;
+  }
+}
+
+function handleUploadError() {}
+
+function handleUploadExceed() {
+  ElMessage.warning('每次只能上传一张封面图');
 }
 
 onMounted(() => {
@@ -161,6 +208,12 @@ onMounted(() => {
     }
 
     .teacher-introduce-layout {
+    }
+  }
+
+  .upload-image-layout {
+    :deep(.el-upload-list__item-actions) {
+      display: none !important;
     }
   }
 }

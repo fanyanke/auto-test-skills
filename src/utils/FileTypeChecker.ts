@@ -1,4 +1,4 @@
-import { SysResourceType, SYS_RESOURCE_TYPE, CUSTOM_RESOURCE_TYPE } from '@/utils/statusMap';
+import { CUSTOM_RESOURCE_TYPE } from '@/utils/statusMap';
 
 export type FileExtType =
   | 'ppt'
@@ -36,24 +36,24 @@ interface FileTypeConfig {
 }
 
 export class CompleteFileChecker {
+  // 核心分类映射（按需调整）
+  private static readonly categoryMap = {
+    office: ['ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx'],
+    pdf: ['pdf'],
+    image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'],
+    audio: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg'],
+    video: ['mp4', 'avi', 'mov', 'mkv', 'flv', 'webm'],
+  };
+
   /**
    * 根据文件后缀获取大分类
    * @param ext 文件后缀（小写，如：pdf/ppt/pptx/png/mp3）
    * @returns 大分类：office/pdf/image/audio/video/unknown
    */
   public static getFileBigCategory(ext: string): keyof typeof CUSTOM_RESOURCE_TYPE | '' {
-    // 核心分类映射（按需调整）
-    const categoryMap = {
-      office: ['ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx'],
-      pdf: ['pdf'],
-      image: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'],
-      audio: ['mp3', 'wav', 'flac', 'aac', 'm4a', 'ogg'],
-      video: ['mp4', 'avi', 'mov', 'mkv', 'flv', 'webm'],
-    };
-
     // 匹配分类（忽略大小写）
     const lowerExt = ext.toLowerCase().trim();
-    for (const [category, exts] of Object.entries(categoryMap)) {
+    for (const [category, exts] of Object.entries(this.categoryMap)) {
       if (exts.includes(lowerExt)) {
         return category as keyof typeof CUSTOM_RESOURCE_TYPE;
       }
@@ -115,6 +115,7 @@ export class CompleteFileChecker {
 
   /**
    * 标准化处理
+   * @param str 待处理的字符串
    */
   private static normalize(str: string): string {
     return str.trim().toLowerCase().replace(/\s+/g, '');
@@ -122,6 +123,7 @@ export class CompleteFileChecker {
 
   /**
    * 提取文件扩展名（带类型校验）
+   * @param fileName 文件名
    */
   private static getFileExt(fileName: string): FileExtType | '' {
     if (!fileName) return '';
@@ -141,6 +143,7 @@ export class CompleteFileChecker {
 
   /**
    * 解析文件信息
+   * @param file 文件对象或文件名
    */
   private static parseFileInfo(file: File | string) {
     let mimeType = '';
@@ -239,5 +242,35 @@ export class CompleteFileChecker {
     }
 
     return '';
+  }
+
+  /**
+   * 根据传入的文件类型返回支持上传的文件后缀
+   * @param type 文件类型，如果为空代表所有支持的类型、否则返回指定类型
+   * @param format 返回格式，array为数组，accept为accept字符串
+   */
+  public static getFileExts(
+    type: keyof typeof this.categoryMap | '',
+    format: 'array' | 'accept' = 'accept',
+  ): string[] | string {
+    let result;
+    if (!type) {
+      if (format === 'array') {
+        result = Object.values(this.categoryMap).flat();
+      } else {
+        // 如果是字符串，需要转换为.ext,.ext...的格式
+        result = Object.values(this.categoryMap)
+          .flat()
+          .map(ext => `.${ext}`)
+          .join(',');
+      }
+    } else {
+      if (format === 'array') {
+        result = this.categoryMap[type];
+      } else {
+        result = this.categoryMap[type].map(ext => `.${ext}`).join(',');
+      }
+    }
+    return result;
   }
 }

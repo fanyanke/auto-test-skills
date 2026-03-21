@@ -1,7 +1,7 @@
 import { SYS_RESOURCE_TYPE } from './statusMap';
 import { HeaderParamConst } from './Const';
 import { getUnifyToken } from './storage';
-import { CompleteFileChecker } from './FileTypeChecker';
+import type { UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
 
 /**
  * 获取系统资源映射关系
@@ -25,37 +25,37 @@ function getSysResourceType(fileType: keyof typeof SYS_RESOURCE_TYPE | null): st
  * @param limit 上传数量限制
  */
 function getUploadConfig(
-  onSuccess: (response: any, file: File) => void,
-  onError: (error: any, file: File) => void,
-  onExceed: () => void,
-  beforeUpload: (file: File) => boolean = () => true,
-  onChange: (file: File, fileList: File[]) => void = () => {},
+  onSuccess: (response: any, file: UploadFile) => void,
+  onError: (error: any, file: UploadFile) => void,
+  onExceed: (files: File[]) => void,
+  beforeUpload: (file: UploadRawFile) => boolean = () => true,
+  onChange: (file: UploadFile, fileList: UploadFiles) => void = () => {},
   action: string = `${location.origin}/xxkj/api/common/oss/uploadFile`,
   headers: Record<string, string> = {},
   multiple: boolean = true,
   limit: number = 5,
 ) {
   return {
-    action: action,
+    action: action || `${location.origin}/xxkj/api/common/oss/uploadFile`,
     headers: {
       ...headers,
       [HeaderParamConst.UNIFY_TOKEN_KEY]: getUnifyToken(),
     },
     multiple: multiple,
     limit: limit,
-    beforeUpload: (file: File) => {
+    beforeUpload: (file: UploadRawFile) => {
       return beforeUpload(file);
     },
-    onSuccess: (response: any, file: File) => {
+    onSuccess: (response: any, file: UploadFile) => {
       onSuccess(response, file);
     },
-    onError: (error: any, file: File) => {
+    onError: (error: any, file: UploadFile) => {
       onError(error, file);
     },
-    onExceed: () => {
-      onExceed();
+    onExceed: (files: File[]) => {
+      onExceed(files);
     },
-    onChange: (file: File, fileList: File[]) => {
+    onChange: (file: UploadFile, fileList: UploadFiles) => {
       onChange(file, fileList);
     },
   };
@@ -77,4 +77,37 @@ function formatSize(size: number): string {
   }
 }
 
-export { getSysResourceType, getUploadConfig, formatSize };
+/**
+ * 递归移除树形结构中的指定字段
+ * @param data 原始数组数据
+ * @param keysToExclude 需要移除的字段 key 数组
+ * @returns 移除指定字段后的新数组
+ */
+function removeFieldsRecursive<T extends { children?: T[] } & Record<string, any>>(
+  data: T[],
+  keysToExclude: string[],
+): T[] {
+  // 如果数据不是数组或为空，直接返回
+  if (!Array.isArray(data)) return [];
+
+  return data.map(item => {
+    // 1. 浅拷贝当前对象，避免直接修改原数据（保持纯函数特性）
+    const newItem = { ...item };
+
+    // 2. 遍历并删除指定的 key
+    keysToExclude.forEach(key => {
+      if (key in newItem) {
+        delete newItem[key];
+      }
+    });
+
+    // 3. 如果存在 children 且是数组，递归处理
+    if (newItem.children && Array.isArray(newItem.children)) {
+      newItem.children = removeFieldsRecursive(newItem.children, keysToExclude);
+    }
+
+    return newItem;
+  });
+}
+
+export { getSysResourceType, getUploadConfig, formatSize, removeFieldsRecursive };

@@ -2,7 +2,7 @@
   <div class="select-sys-resource-dialog-layout">
     <ElDialog
       destroy-on-close
-      class="!w-[80%]"
+      class="!w-[80%] max-h-[840px]"
       v-model="dialogVisible"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
@@ -19,13 +19,13 @@
         </div>
       </template>
       <div
-        class="flex flex-row justify-between gap-6 border border-solid dialog-content border-[#f3f3f3] rounded-lg"
+        class="flex flex-row justify-between gap-6 border max-h-[744px] min-h-[744px] border-solid dialog-content border-[#f3f3f3] rounded-lg"
       >
         <div class="flex items-center gap-3 tree-layout">
           <CourseFileCategoryTree @reset="handleTreeReset" @node-click="handleTreeNodeClick" />
         </div>
 
-        <div class="flex-1 right-main">
+        <div class="flex flex-col justify-between flex-1 right-main">
           <div class="flex flex-col gap-4 mt-6 list-layout">
             <div class="flex gap-4 search-layout">
               <ElInput
@@ -46,10 +46,10 @@
                 }}</ElButton
               >
             </div>
-            <div class="table-layout min-h-[540px] max-h-[540px]">
+            <div class="table-layout min-h-[570px] max-h-[570px] max-w-[1224px]">
               <ElTable
                 v-loading="loading"
-                max-height="33.75rem"
+                max-height="35.625rem"
                 @select="handleSelect"
                 @select-all="handleSelectAll"
                 border
@@ -79,7 +79,7 @@
             </div>
           </div>
 
-          <div class="pagination-layout">
+          <div class="mb-6 pagination-layout">
             <CommonPagination
               v-if="showPagination"
               :current-page="systemResourceListParams.current"
@@ -130,7 +130,7 @@ const props = withDefaults(
   {
     // 是否显示分页
     showPagination: true,
-    top: '12vh',
+    top: '6vh',
     showNameSelect: true,
   },
 );
@@ -266,4 +266,10 @@ onMounted(() => {});
 
 defineExpose({ changeDialogVisible });
 </script>
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.select-sys-resource-dialog-layout {
+  :deep(.el-overlay-dialog) {
+    overflow: hidden;
+  }
+}
+</style>

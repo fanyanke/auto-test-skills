@@ -155,18 +155,30 @@ interface PracticeResourceInfo {
  * 自定义上传文件接口
  */
 interface CustomResource {
-  // 文件ID
-  id: string;
+  id?: string;
+  appId?: string;
+  catId: string;
+  catelogId?: string;
+  catalogList?: string[];
+  courseId: string;
+  gradeArr?: string[];
+  gradeId: string;
+  isFree?: number;
   // 文件名
   title: string;
   // 文件类型
   fileType: string;
   // 文件大小
-  fileSize: string;
+  fileSize?: string;
   // 文件URL
   fileUrl: string;
-  fileType_dictText: string;
+  fileType_dictText?: string;
 }
+
+/**
+ * 资源类型
+ */
+type ResourceType = BCResource | SubjectToolResourceInfo | PracticeResourceInfo | CustomResource;
 
 export type {
   SelectedUserType,
@@ -174,4 +186,5 @@ export type {
   SubjectToolResourceInfo,
   PracticeResourceInfo,
   CustomResource,
+  ResourceType,
 };

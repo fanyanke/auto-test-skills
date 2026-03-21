@@ -14,7 +14,7 @@
     </div>
 
     <ElTree
-      class="flex-1 !bg-transparent w-full"
+      class="flex-1 !bg-transparent w-full overflow-y-auto"
       :data="departmentStore.courseFileList"
       :props="treeProps"
       node-key="value"

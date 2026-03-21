@@ -13,4 +13,5 @@ export * from './app';
 export * from './level';
 export * from './menu';
 export * from './department';
+export * from './course';
 export { default as useSchoolSwitchStore } from './schoolSwitch';

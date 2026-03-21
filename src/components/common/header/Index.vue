@@ -32,7 +32,10 @@
           </div>
 
           <!-- 教师当前学校展示 -->
-          <div v-if="isTeacher() && localUserInfo?.school" class="current-school-tag flex items-center gap-1">
+          <div
+            v-if="isTeacher() && localUserInfo?.school"
+            class="current-school-tag flex items-center gap-1"
+          >
             <ElIcon class="text-primary"><OfficeBuilding /></ElIcon>
             <span class="current-school-name text-sm">{{ localUserInfo.school }}</span>
           </div>
@@ -92,7 +95,14 @@ import { storeToRefs } from 'pinia';
 import { ref, onMounted, onUnmounted } from 'vue';
 import useRouteStore from '@/stores/route';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
-import { isTeacher, isStudent, exitLoginFunc, storageLoginSuccessInfo, getUserInfo, getUnifyToken } from '@/utils';
+import {
+  isTeacher,
+  isStudent,
+  exitLoginFunc,
+  storageLoginSuccessInfo,
+  getUserInfo,
+  getUnifyToken,
+} from '@/utils';
 import { changeBandSchoolService, getUserInfoService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
 
@@ -144,7 +154,7 @@ onUnmounted(() => {
 // 从登录页跳转后（首次登录）从 Local 同步一次，保证顶栏学校等展示
 watch(
   () => router.currentRoute.value.name,
-  (name) => {
+  name => {
     if (name !== 'Login') syncLocalUserInfo();
   },
 );
@@ -174,9 +184,12 @@ onMounted(() => {
   syncLocalUserInfo();
 });
 
-watch(() => schoolSwitchStore.switchTick, () => {
-  syncLocalUserInfo();
-});
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    syncLocalUserInfo();
+  },
+);
 </script>
 <style lang="scss" scoped>
 .header-layout {

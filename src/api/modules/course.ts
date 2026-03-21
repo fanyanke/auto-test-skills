@@ -1,8 +1,54 @@
 import { request } from '@/api/request';
-import type { CourseLevelResponse } from '@/types/modules/api/course';
+import type { BaseResponse } from '@/types/modules/api';
+import type {
+  CourseLevelResponse,
+  CourseListParams,
+  CourseListResponse,
+  CourseDetail,
+} from '@/types/modules/api/course';
 
 function getCourseLevelService(): Promise<CourseLevelResponse> {
   return request.post('/xxkj/api/xxkj/depart/gradeList');
 }
 
-export { getCourseLevelService };
+/**
+ * 保存课程
+ */
+function saveCourseService(params: any): Promise<BaseResponse<any>> {
+  return request.post('/xxkj/api/course/course/save', params);
+}
+
+/**
+ * 获取课程列表
+ */
+function getCourseListService(params: CourseListParams): Promise<CourseListResponse> {
+  return request.post('xxkj/api/course/course/paging', params);
+}
+
+/**
+ * 根据id查询课程详情
+ * @param id 课程id
+ */
+function getCourseDetailService({
+  id,
+}: {
+  id: string;
+}): Promise<BaseResponse<CourseDetail | null>> {
+  return request.post('/xxkj/api/course/course/admin/detail', { id });
+}
+
+/**
+ * 删除课程
+ * @param ids 课程id列表
+ */
+function deleteCourseService(ids: string[]): Promise<BaseResponse<null>> {
+  return request.post('/xxkj/api/course/course/delete', { ids });
+}
+
+export {
+  getCourseLevelService,
+  saveCourseService,
+  getCourseListService,
+  getCourseDetailService,
+  deleteCourseService,
+};

@@ -23,14 +23,18 @@
             class="flex flex-col gap-4"
             ref="formRef"
             :rules="formRules"
-            :model="formChapters"
+            :model="{ chapters: formChapters }"
           >
             <div
               class="chapter-item"
               v-for="(chapter, chapterIndex) in formChapters"
               :key="chapterIndex"
             >
-              <ElFormItem class="relative input-form-item" :prop="`chapter.chapterName`">
+              <ElFormItem
+                class="relative input-form-item"
+                :prop="`chapters.${chapterIndex}.chapterName`"
+                :rules="formRules.chapterName"
+              >
                 <ElInput
                   v-model="chapter.chapterName"
                   placeholder="请输入章名称，50个字以内"
@@ -65,7 +69,12 @@
                 v-for="(courseware, index) in chapter.coursewareList"
                 :key="index"
               >
-                <ElFormItem label="添加节：" class="input-form-item courseware-name-input">
+                <ElFormItem
+                  label="添加节："
+                  class="input-form-item courseware-name-input"
+                  :prop="`chapters.${chapterIndex}.coursewareList.${index}.coursewareName`"
+                  :rules="formRules.coursewareName"
+                >
                   <div class="flex items-center w-full courseware-name">
                     <ElInput
                       v-model="courseware.coursewareName"
@@ -112,7 +121,12 @@
                     @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
                     >添加练习</ElButton
                   >
-                  <ElUpload class="ml-3" :show-file-list="false" v-bind="uploadConfig">
+                  <ElUpload
+                    class="ml-3"
+                    :show-file-list="false"
+                    v-bind="uploadConfig"
+                    :accept="CompleteFileChecker.getFileExts('', 'accept') as string"
+                  >
                     <ElButton
                       @click="
                         () => {
@@ -183,7 +197,15 @@
       </div>
     </div>
 
-    <SetupBtns v-if="formRef" :formRef="formRef!" />
+    <SetupBtns
+      @changeLoading="
+        (val: boolean) => {
+          uploadLoading = val;
+        }
+      "
+      v-if="formRef"
+      :formRef="formRef!"
+    />
 
     <SelectSysResourceDialog
       ref="selectSysResourceDialog"
@@ -195,7 +217,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { FormInstance } from 'element-plus';
+import type { FormInstance, UploadFile, UploadFiles, UploadRawFile } from 'element-plus';
 import { storeToRefs } from 'pinia';
 import { cloneDeep, uniqueId } from 'lodash-es';
 import SetupBtns from './components/setup-btns/Index.vue';
@@ -208,12 +230,13 @@ import { SysResourceType, SYS_RESOURCE_TYPE, CUSTOM_RESOURCE_TYPE } from '@/util
 import { getUploadConfig, formatSize } from '@/utils/comm';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import { GetFileInfoService } from '@/api';
+import type { CustomResource } from '@/types/modules/department';
 
 const uploadConfig = getUploadConfig(onSuccess, onError, onExceed, beforeUpload, handleChange);
 
 const departmentStore = useDepartmentStore();
 const { selectedResource: storeSelectedResource } = storeToRefs(departmentStore);
-const { coursewareInfo: formChapters } = storeToRefs(useCourseStore());
+const { coursewareInfo: formChapters, courseInfo } = storeToRefs(useCourseStore());
 
 const props = defineProps<{}>();
 
@@ -288,7 +311,7 @@ function deleteChapter(index: number) {
 
 /**
  * 添加课件
- * @param chapterIndex 章节索引
+ * @param chapter 章节对象
  */
 function addCourseware(chapter: Chapter) {
   chapter.coursewareList.unshift({
@@ -359,8 +382,8 @@ function deleteCoursewareFile(courseware: CoursewareItem, index: number) {
 
 /**
  * 选择系统资源
- * @param chapterIndex 章节索引
- * @param index 课件索引
+ * @param courseware 课件对象
+ * @param type 资源类型
  */
 function selectSystemResource(courseware: CoursewareItem, type: keyof typeof SYS_RESOURCE_TYPE) {
   currentCourseware.value = courseware;
@@ -392,7 +415,7 @@ function onExceed() {
 /**
  * 上传自定义资源前
  */
-function beforeUpload(file: File) {
+function beforeUpload(file: UploadRawFile) {
   uploadLoading.value = true;
   // 是否通过
   if (!CompleteFileChecker.isSupportedFileType(file.type)) {
@@ -412,14 +435,14 @@ function beforeUpload(file: File) {
 /**
  * 选择文件变化
  */
-function handleChange(file: File, fileList: File[]) {
+function handleChange(_file: UploadFile, fileList: UploadFiles) {
   totalFileCount.value = fileList.length;
 }
 
 /**
  * 上传成功
  */
-function onSuccess(response: any, file: File) {
+async function onSuccess(response: any, file: UploadFile) {
   uploadSuccessCount.value++;
 
   // 获取文件后缀
@@ -431,32 +454,24 @@ function onSuccess(response: any, file: File) {
   // 根据后缀获取文件fileType
   const fileType = CUSTOM_RESOURCE_TYPE[fileBigCategory as keyof typeof CUSTOM_RESOURCE_TYPE] || '';
 
-  // 根据fileType获取fileType_dictText
-  const fileType_dictText = SYS_RESOURCE_TYPE[fileType as keyof typeof SYS_RESOURCE_TYPE] || '';
+  const [courseId = '', gradeId = '', catId = ''] = courseInfo.value.courseLevel;
 
   // 临时对象，用于接口传参
-  const temp = {
-    id: uniqueId(`${file.name}-${new Date().getTime()}-`),
+  const temp: CustomResource = {
     title: file.name,
     fileUrl: response.data,
-    fileSize: formatSize(file.size),
     fileType,
-    fileType_dictText,
+    catId,
+    courseId,
+    gradeId,
+    isFree: 1,
+    gradeArr: courseInfo.value.courseLevel,
   };
 
-  GetFileInfoService(temp).then(resp => {
-    console.log(resp, '---------');
-  });
-
-  // 保存自定义的文件
-  currentCourseware.value?.coursewareFile.unshift({
-    id: uniqueId(`${file.name}-${new Date().getTime()}-`),
-    title: file.name,
-    fileUrl: response.data,
-    fileSize: formatSize(file.size),
-    fileType,
-    fileType_dictText,
-  });
+  const saveFileResp = await GetFileInfoService(temp);
+  if (saveFileResp.code === 0 && saveFileResp.data) {
+    currentCourseware.value?.coursewareFile.unshift(saveFileResp.data);
+  }
 
   const uploadFinished =
     uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
@@ -464,6 +479,10 @@ function onSuccess(response: any, file: File) {
   if (uploadFinished) {
     ElMessage.success('上传成功！');
     uploadLoading.value = false;
+    // 重置上传数量
+    uploadSuccessCount.value = 0;
+    uploadFailedCount.value = 0;
+    totalFileCount.value = 0;
   }
 }
 
@@ -471,13 +490,17 @@ function onSuccess(response: any, file: File) {
  * 上传失败
  *
  */
-function onError(error: any, file: File) {
+function onError(error: any, file: UploadFile) {
   uploadFailedCount.value++;
   ElMessage.error(`${file.name} ${error || '上传失败'}`);
   const uploadFinished =
     uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
   if (uploadFinished) {
     uploadLoading.value = false;
+    // 重置上传数量
+    uploadSuccessCount.value = 0;
+    uploadFailedCount.value = 0;
+    totalFileCount.value = 0;
   }
 }
 

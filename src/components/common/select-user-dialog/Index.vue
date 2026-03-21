@@ -140,6 +140,7 @@ const defaultTreeProps = {
   isLeaf: 'isLeaf',
 };
 
+
 const props = withDefaults(
   defineProps<{
     userStateSelect?: boolean;
@@ -167,8 +168,6 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{}>();
-
-const selectTreeRef = ref<InstanceType<typeof ElTreeSelect>>();
 
 const dialogVisible = ref<boolean>(false);
 // 页面级的选中内容，这个只用于页面展示，只有点击确定才会将这个状态更新到store中，如果点击取消需要重置这个状态
@@ -258,7 +257,6 @@ async function loadChildrenNode(node: TreeNodeData, resolve: (data: TreeNodeData
 
 function handleTreeNodeClick(node: TreeNodeData) {
   const { value } = node;
-  selectTreeRef.value?.blur();
 
   // 修改请求参数
   userListParams.value.params.deptCode = value;
