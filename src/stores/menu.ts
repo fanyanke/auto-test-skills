@@ -3,6 +3,7 @@ import { uniqueId } from 'lodash-es';
 import { StoreConst } from '@/utils/Const';
 import QuestionIcon from '@/assets/images/teacher/icon/题库组卷.svg';
 import type { MenuItem } from '@/types/modules/menu';
+import { TEACHER_ROOT_PATH } from '@/router/routes';
 
 const useMenuStore = defineStore(
   StoreConst.PREFIX + 'menu',
@@ -62,7 +63,7 @@ const useMenuStore = defineStore(
         children: [
           {
             id: uniqueId('menu-'),
-            index: 'course-manage',
+            index: `course-manage`,
             title: '课程管理',
             icon: '',
           },

@@ -1,5 +1,7 @@
 import { type RouteRecordRaw } from 'vue-router';
 
+export const TEACHER_ROOT_PATH = '/teacher';
+
 // 路由配置
 export const routes: RouteRecordRaw[] = [
   /**    教师学生身份共有路由    */
@@ -102,9 +104,9 @@ export const routes: RouteRecordRaw[] = [
 
   /**    教师专属路由    */
   {
-    path: '/teacher',
+    path: TEACHER_ROOT_PATH,
     name: 'TeacherHome',
-    redirect: '/teacher/course-manage',
+    redirect: `${TEACHER_ROOT_PATH}/course-manage`,
     component: () => import('@/views/teacher/home/Index.vue'),
     meta: {
       title: '教学管理首页',
@@ -118,6 +120,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '题库管理',
           roles: ['teacher'],
+          menuActiveIndex: 'question-manage',
         },
       },
       {
@@ -127,6 +130,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '试题组管理',
           roles: ['teacher'],
+          menuActiveIndex: 'question-group',
         },
       },
       {
@@ -136,6 +140,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '试题管理',
           roles: ['teacher'],
+          menuActiveIndex: 'question-paper',
         },
       },
 
@@ -146,6 +151,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '课件管理',
           roles: ['teacher'],
+          menuActiveIndex: 'courseware-manage',
         },
       },
 
@@ -156,6 +162,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '学科工具',
           roles: ['teacher'],
+          menuActiveIndex: 'subject-tool-manage',
         },
       },
 
@@ -168,6 +175,8 @@ export const routes: RouteRecordRaw[] = [
           roles: ['teacher'],
           // 是否内部路由组件
           internal: true,
+          // 用于菜单激活状态匹配
+          menuActiveIndex: 'course-manage',
         },
         children: [
           {
@@ -179,6 +188,7 @@ export const routes: RouteRecordRaw[] = [
               roles: ['teacher'],
               // 是否内部路由组件
               internal: true,
+              menuActiveIndex: 'course-manage',
             },
           },
           {
@@ -190,6 +200,7 @@ export const routes: RouteRecordRaw[] = [
               roles: ['teacher'],
               // 是否内部路由组件
               internal: true,
+              menuActiveIndex: 'course-manage',
             },
           },
         ],

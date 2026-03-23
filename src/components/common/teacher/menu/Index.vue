@@ -21,13 +21,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
 import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
+const route = useRoute();
+
 const menuStore = useMenuStore();
-const { menuList: storeMenuList, activeMenuIndex, reloadSignal } = storeToRefs(menuStore);
+const { menuList: storeMenuList, reloadSignal } = storeToRefs(menuStore);
 
 const props = defineProps<{
   menuList?: MenuItem[];
@@ -40,7 +43,19 @@ const emit = defineEmits<{}>();
 
 const menuList = computed(() => props.menuList ?? storeMenuList.value);
 
-const defaultActive = computed(() => props.defaultActive ?? activeMenuIndex.value);
+const defaultActive = computed(() => {
+  let active: string = '';
+  if (props.defaultActive) {
+    active = props.defaultActive;
+  } else {
+    // 获取第一个菜单项的索引
+    active = (route.meta?.menuActiveIndex ?? menuList.value?.[0]?.children?.[0]?.index) as string;
+  }
+
+  console.log(active);
+
+  return active;
+});
 
 function onMenuItemClick(menu: MenuItemRegistered, item: MenuItem) {
   // 检查当前点击的是否为已经激活的菜单项

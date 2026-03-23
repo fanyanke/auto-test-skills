@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { routes } from './routes';
 import { getUnifyToken, isTeacher } from '@/utils';
-import { useMenuStore } from '@/stores';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,8 +41,6 @@ router.beforeEach((to, _from, next) => {
       next({ name: 'Home' });
       return;
     }
-    const menuStore = useMenuStore();
-    menuStore.activeMenuIndex = to.path.split('/teacher/')?.[1] || '';
 
     // 检测要前往的页面是否为课件设置页
     const { name } = to;
