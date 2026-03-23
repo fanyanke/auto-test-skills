@@ -69,6 +69,12 @@ const useMenuStore = defineStore(
           },
         ],
       },
+      {
+        id: uniqueId('menu-'),
+        index: 'role-manage',
+        title: '角色管理',
+        icon: QuestionIcon,
+      },
     ]);
 
     const activeMenuIndex = ref<string>(menuList.value?.[0]?.children?.[0]?.index || '');

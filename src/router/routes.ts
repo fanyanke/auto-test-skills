@@ -128,7 +128,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'QuestionGroup',
         component: () => import('@/views/teacher/question-group/Index.vue'),
         meta: {
-          title: '试题组管理',
+          title: '试题管理',
           roles: ['teacher'],
           menuActiveIndex: 'question-group',
         },
@@ -204,6 +204,16 @@ export const routes: RouteRecordRaw[] = [
             },
           },
         ],
+      },
+
+      {
+        path: 'role-manage',
+        name: 'RoleManage',
+        component: () => import('@/views/teacher/role-manage/Index.vue'),
+        meta: {
+          title: '角色管理',
+          roles: ['teacher'],
+        },
       },
     ],
   },

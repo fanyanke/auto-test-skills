@@ -28,6 +28,7 @@ const ManageNameUrlMap = {
   QuestionPaper: isDev ? IFRAME_SRC.SJGL_BASE_URL_DEV : IFRAME_SRC.SJGL_BASE_URL,
   CoursewareManage: isDev ? IFRAME_SRC.KJGL_BASE_URL_DEV : IFRAME_SRC.KJGL_BASE_URL,
   SubjectToolManage: isDev ? IFRAME_SRC.XKGL_BASE_URL_DEV : IFRAME_SRC.XKGL_BASE_URL,
+  RoleManage: isDev ? IFRAME_SRC.RGGL_BASE_URL_DEV : IFRAME_SRC.RGGL_BASE_URL,
 };
 
 const route = useRoute();
