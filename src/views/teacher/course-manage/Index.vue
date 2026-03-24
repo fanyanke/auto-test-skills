@@ -5,7 +5,7 @@
     <div class="flex flex-1 wrapper" v-loading="loading">
       <div
         v-show="route.name === 'CourseManage'"
-        class="flex-1 p-6 overflow-auto cursor-pointer bg-white hide-scrollbar course-list-layout rounded-2xl size-full"
+        class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full"
       >
         <div class="flex items-center justify-between course-list-header">
           <ElButton type="primary" @click="router.push({ name: 'CreateCourse' })">
@@ -29,14 +29,14 @@
             :key="course.id"
           >
             <div
-              class="relative overflow-hidden cover-layout rounded-xl"
+              class="relative overflow-hidden cover-layout rounded-xl cursor-pointer"
               @click="getCourseDetail(course.id!, 'view')"
             >
               <img class="w-[340px] h-[192px]" :src="course.cover" alt="" />
               <!-- 课程数量 -->
               <span
                 class="absolute top-0 right-0 h-[24px] w-[52px] bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center"
-                >{{ 10 }}节课</span
+                >{{ course.counts || 0 }}节课</span
               >
             </div>
             <div class="relative flex flex-col gap-2 info-layout">
@@ -55,12 +55,15 @@
               <div
                 class="absolute bottom-0 flex items-center justify-between w-full h-6 bg-white opacity-0 control"
               >
-                <div class="cursor-pointer left hover:opacity-80">
+                <div
+                  class="cursor-pointer left hover:opacity-80"
+                  @click="updateCourseState(course)"
+                >
                   {{ course.state ? '取消发布' : '发布' }}
                 </div>
                 <div class="flex items-center gap-2 text-xl right">
                   <ElTooltip content="复制">
-                    <span class="cursor-pointer" @click="getCourseDetail(course.id!, 'copy')"
+                    <span class="cursor-pointer" @click="copyCourse(course.id!)"
                       ><ElIcon> <CopyDocument /> </ElIcon
                     ></span>
                   </ElTooltip>
@@ -92,15 +95,13 @@ import TeacherRouteBreadcrumb from '@/components/common/teacher-route-breadcrumb
 import {
   getCourseListService,
   getCourseDetailService,
-  saveCourseService,
+  copyCourseService,
   deleteCourseService,
+  updateCourseStateService,
 } from '@/api';
 import { useCourseStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
-import { removeFieldsRecursive } from '@/utils/comm';
-
-// 临时课程详情，用于复制课程、修改课程发布状态
-let TempDetail: CourseDetail | null = null;
+import { ElMessage } from 'element-plus';
 
 const courseStore = useCourseStore();
 
@@ -149,17 +150,11 @@ function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy') {
     if (res.code === 0) {
       if (res.data) {
         courseStore.convertInterfaceToCourseInfo(res.data);
-        if (type === 'copy') {
-          TempDetail = res.data;
-          copyCourse();
-          return;
+        if (type === 'edit') {
+          router.push({ name: 'CreateCourse', params: { id } });
+        } else if (type === 'view') {
+          router.push({ name: 'TeacherCourseDetail', params: { id } });
         }
-      }
-
-      if (type === 'edit') {
-        router.push({ name: 'CreateCourse' });
-      } else if (type === 'view') {
-        router.push({ name: 'CourseDetail' });
       }
     }
   });
@@ -168,20 +163,44 @@ function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy') {
 /**
  * 复制课程
  */
-function copyCourse() {
-  if (TempDetail && TempDetail.id) {
-    // 删除id字段
-    delete TempDetail.id;
-
-    // 递归移除dirList中的id字段
-    TempDetail.dirList = removeFieldsRecursive(TempDetail.dirList || [], ['id', 'parentId']);
+function copyCourse(id: string) {
+  if (id) {
+    loading.value = true;
 
     // 发起请求
-    saveCourseService(TempDetail).then(res => {
-      if (res.code === 0) {
-        getList();
-      }
-    });
+    copyCourseService(id)
+      .then(res => {
+        if (res.code === 0) {
+          getList();
+          nextTick(() => {
+            ElMessage.success(res.msg || '复制成功');
+          });
+        }
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  }
+}
+
+/**
+ * 更新课程状态
+ * @param course 课程信息
+ */
+function updateCourseState(course: CourseDetail) {
+  if (course.id) {
+    const { state } = course;
+    loading.value = true;
+    updateCourseStateService(course.id)
+      .then(res => {
+        if (res.code === 0) {
+          ElMessage.success(res.msg || state ? '取消发布成功' : '发布成功');
+          course.state = Number(!state);
+        }
+      })
+      .finally(() => {
+        loading.value = false;
+      });
   }
 }
 
@@ -195,9 +214,10 @@ function deleteCourse(id: string) {
     type: 'warning',
   })
     .then(() => {
+      loading.value = true;
+
       deleteCourseService([id])
         .then(res => {
-          loading.value = true;
           if (res.code === 0) {
             ElMessage.success('删除成功');
             getList();

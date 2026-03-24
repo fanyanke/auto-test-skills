@@ -180,7 +180,7 @@ export const routes: RouteRecordRaw[] = [
         },
         children: [
           {
-            path: 'create-course',
+            path: 'create-course/:id?',
             name: 'CreateCourse',
             component: () => import('@/views/teacher/create-course/Index.vue'),
             meta: {
@@ -197,6 +197,18 @@ export const routes: RouteRecordRaw[] = [
             component: () => import('@/views/teacher/create-course/CoursewareSetting.vue'),
             meta: {
               title: '课件设置',
+              roles: ['teacher'],
+              // 是否内部路由组件
+              internal: true,
+              menuActiveIndex: 'course-manage',
+            },
+          },
+          {
+            path: 'course-detail/:id?',
+            name: 'TeacherCourseDetail',
+            component: () => import('@/views/teacher/course-detail/Index.vue'),
+            meta: {
+              title: '课程详情',
               roles: ['teacher'],
               // 是否内部路由组件
               internal: true,

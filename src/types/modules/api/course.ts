@@ -33,6 +33,9 @@ export interface CourseDetail {
   content: string; // 内容（通常含HTML）
   contentText: string; // 内容纯文本
   cover: string; // 封面图URL
+  counts?: number; // 课节数
+
+  isOnlineCourse?: boolean; // 是否为线上授课（false：线下，false：线上）
 
   // 选中的用户列表
   userList?: string[];

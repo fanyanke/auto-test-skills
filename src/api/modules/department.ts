@@ -1,6 +1,6 @@
 import { request } from '../request';
 import type { BaseResponse } from '@/types/modules/api';
-import type { DepartmentType, UserStateResponse } from '../../types/modules/api/department';
+import type { DepartmentType, UserStateResponse, PageParamsType, RecordsType } from '../../types/modules/api/department';
 import type {
   UserListParamsType,
   UserListResponse,
@@ -9,11 +9,19 @@ import type {
 import type { CustomResource } from '@/types/modules/department';
 
 /**
- * 获取部门列表
+ * 获取部门列表（默认获取顶级）
  */
 function GetDepartmentService() {
   return request.post('/xxkj/api/sys/depart/departList');
 }
+
+/**
+ * 获取部门列表（一次性获取所有 -- 包含子集）
+ */
+function GetDepartmentListService(): Promise<BaseResponse<DepartmentType[]>> {
+  return request.post('xxkj/api/sys/depart/tree');
+}
+
 
 /**
  * 获取部门子节点
@@ -43,8 +51,10 @@ function GetUserListService(data: UserListParamsType): Promise<UserListResponse>
 /**
  * 获取关联讲师列表
  */
-function GetCourseTeacherListService() {
-  return request.post(`/xxkj/api/course/course/findRelevantTeacher`);
+function GetCourseTeacherListService(
+  params: PageParamsType<{ username?: string }>,
+): Promise<BaseResponse<RecordsType<any>>> {
+  return request.post(`/xxkj/api/course/course/findRelevantTeacher`, params);
 }
 
 /**
@@ -56,9 +66,11 @@ function GetFileInfoService(data: CustomResource): Promise<BaseResponse<CustomRe
 
 export {
   GetDepartmentService,
+  GetDepartmentListService,
   GetDepartmentChildrenService,
   GetDicValueTreeService,
   GetUserListService,
   GetCourseTeacherListService,
   GetFileInfoService,
+
 };

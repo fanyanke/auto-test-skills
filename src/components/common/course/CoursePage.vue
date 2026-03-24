@@ -1,70 +1,90 @@
 <template>
-  <div class="course-page-layout">
-    <Course :CourseCover="CourseCover" :courseInfoCardList="courseInfoCardList" />
+  <div class="course-page-layout size-full overflow-y-auto hide-scrollbar">
+    <Course :courseInfoCardList="courseInfoCardList" />
 
-    <div class="flex items-center justify-between mt-6 search-layout">
-      <span class="text-2xl text-50">课程大纲</span>
-      <ElInput class="border-radius-el-input-append !w-52" placeholder="请输入课程">
-        <template #append>
-          <ElButton
-            class="!bg-primary items-center justify-center flex"
-            type="primary"
-            :icon="Search"
-          >
-          </ElButton>
-        </template>
-      </ElInput>
-    </div>
-
-    <!-- 课程大纲 -->
-    <div class="mt-4 course-outline-layout">
-      <div class="course-outline-list">
-        <el-collapse v-model="activeName" accordion @change="handleCollapseChange">
-          <div
-            class="relative overflow-hidden rounded-lg course-outline-item"
-            v-for="item in courseOutlineList"
-          >
-            <slot name="course-right-content">
-              <ElButton type="primary" class="absolute h-9 w-28 right-5">查看作业</ElButton>
-            </slot>
-            <el-collapse-item :title="item.title" :name="item.title">
-              <div class="flex flex-1 course-info-layout">
-                <!-- 资源列表 -->
-                <div
-                  class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px]"
-                >
-                  <div
-                    class="flex items-center gap-2 border-b course-resource-item min-h-24"
-                    :style="{ backgroundColor: index === selectRourseIndex ? '#f5f5f5' : '#fff' }"
-                    v-for="(resource, index) in item.resources"
-                    :key="resource.id"
-                    @click="selectRourseIndex = index"
-                  >
-                    <div class="ml-5 cover size-10">
-                      <img class="border border-red-200 size-full" :src="resource.cover" alt="" />
-                    </div>
-                    <div class="resource-info max-w-[85%] overflow-hidden">
-                      <div class="mb-1 text-2xl truncate name">{{ resource.name }}</div>
-                      <!-- <div class="type">{{ resource.type }}</div> -->
-                      <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
-                        resource.type
-                      }}</ElTag>
-                    </div>
-                  </div>
-                </div>
-                <!-- 资源内容 -->
-                <div class="flex-1 p-5 course-resource-info">
-                  <CourseViewIframe :url="selectRourseItem?.url || ''" />
-                </div>
-              </div>
-            </el-collapse-item>
-          </div>
-        </el-collapse>
+    <template v-if="coursewareInfo[0]?.coursewareList?.[0]?.coursewareFile?.length">
+      <div class="flex items-center justify-between mt-6 search-layout">
+        <span class="text-2xl text-50">课程大纲</span>
+        <ElInput class="border-radius-el-input-append !w-52" placeholder="请输入课程">
+          <template #append>
+            <ElButton
+              class="!bg-primary items-center justify-center flex"
+              type="primary"
+              :icon="Search"
+            >
+            </ElButton>
+          </template>
+        </ElInput>
       </div>
-    </div>
+
+      <!-- 课程大纲 -->
+      <div class="mt-4 course-outline-layout">
+        <div class="course-outline-list">
+          <el-collapse v-model="activeName" accordion @change="handleCollapseChange">
+            <div
+              class="relative overflow-hidden rounded-lg course-outline-item flex flex-col gap-4"
+              v-for="(chapter, chapterIndex) in coursewareInfo"
+              :key="chapter.id || chapterIndex"
+            >
+              <template
+                v-for="(courseware, coursewareIndex) in chapter.coursewareList"
+                :key="courseware.id || coursewareIndex"
+              >
+                <slot name="course-right-content">
+                  <ElButton type="primary" class="absolute h-9 w-28 right-5">查看作业</ElButton>
+                </slot>
+                <el-collapse-item
+                  :title="courseware.coursewareName"
+                  :name="courseware.coursewareName"
+                >
+                  <div class="flex flex-1 course-info-layout">
+                    <!-- 资源列表 -->
+                    <div
+                      class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px]"
+                    >
+                      <div
+                        class="flex items-center gap-4 border-b course-resource-item min-h-24"
+                        :style="{
+                          backgroundColor:
+                            resourceIndex === selectResourceIndex ? '#f5f5f5' : '#fff',
+                        }"
+                        v-for="(resource, resourceIndex) in courseware.coursewareFile"
+                        :key="resource.id || resourceIndex"
+                        @click="selectResourceIndex = resourceIndex"
+                      >
+                        <div class="ml-5 resourceCover size-10 min-w-10 min-h-10">
+                          <img
+                            class="size-full"
+                            :src="getFileCover(resource.fileType as keyof typeof SYS_RESOURCE_TYPE)"
+                            alt=""
+                          />
+                        </div>
+                        <div class="resource-info max-w-[85%] overflow-hidden">
+                          <div class="mb-1 text-2xl truncate name">{{ resource.title }}</div>
+                          <!-- <div class="type">{{ resource.type }}</div> -->
+                          <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
+                            resource.fileType_dictText
+                          }}</ElTag>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- 资源内容 -->
+                    <div class="flex-1 p-5 course-resource-info relative">
+                      <CourseViewIframe
+                        :url="selectResourceItem?.viewUrl || selectResourceItem?.fileUrl || ''"
+                      />
+                    </div>
+                  </div> </el-collapse-item
+              ></template>
+            </div>
+          </el-collapse>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import { type CollapseModelValue } from 'element-plus';
 
 import { Search } from '@element-plus/icons-vue';
@@ -72,11 +92,17 @@ import { Search } from '@element-plus/icons-vue';
 import Course from '@/components/common/course/Index.vue';
 import CourseViewIframe from '@/components/common/course-view-iframe/Index.vue';
 
-import CourseCover from '@/assets/images/home/课程封面.png';
 import CourseCountIcon from '@/assets/images/home/icon/课件数.svg';
 import CourseTimeIcon from '@/assets/images/home/icon/课时数.svg';
 import CourseParticipantIcon from '@/assets/images/home/icon/参与人数.svg';
 import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
+import { useCourseStore } from '@/stores';
+import { getFileCover } from '@/utils/comm';
+import { SYS_RESOURCE_TYPE, NON_IFRAME_RESOURCE_TYPE } from '@/utils/statusMap';
+import type { ResourceType } from '@/types/modules/department';
+
+const courseStore = useCourseStore();
+const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
 
 type CourseInfoCard = {
   icon: string;
@@ -84,56 +110,64 @@ type CourseInfoCard = {
   content: string;
 };
 
-type Resource = {
-  id: number;
-  name: string;
-  type: string;
-  size: number;
-  url: string;
-  cover?: string;
-};
-
-type CourseOutlineItem = {
-  title: string;
-  // 资源列表
-  resources: Resource[];
-};
-
 const props = withDefaults(
   defineProps<{
     CourseCover?: string;
-    courseInfoCardList: CourseInfoCard[];
-    courseOutlineList: CourseOutlineItem[];
+    courseInfoCardList?: CourseInfoCard[];
   }>(),
   {
-    CourseCover: CourseCover,
+    CourseCover: '',
     courseInfoCardList: () => [
       { icon: CourseTimeIcon, title: '课时数', content: '10' },
       { icon: CourseCountIcon, title: '课件数', content: '10' },
       { icon: CourseParticipantIcon, title: '参与人数', content: '10' },
       { icon: CourseCompletionIcon, title: '完成度', content: '10' },
     ],
-    courseOutlineList: () => [],
   },
 );
 
 const emit = defineEmits<{}>();
 
-const activeName = ref<string | number>(props.courseOutlineList[0]?.title || '');
+const activeName = ref<string | number>('');
 
-const selectRourseIndex = ref(0);
+const selectResourceIndex = ref(0);
 
-const courseOutlineList = computed<CourseOutlineItem[]>(() => props.courseOutlineList);
+// 直接从 coursewareInfo 获取当前选中的资源
+const selectResourceItem = computed<ResourceType | undefined>(() => {
+  if (!activeName.value) return undefined;
 
-const selectRourseItem = computed(() => {
-  // 通过打开的课程项的索引获取对应的课程项
-  const activeIndex = courseOutlineList.value.findIndex(item => item.title === activeName.value);
-  return courseOutlineList.value[activeIndex]?.resources[selectRourseIndex.value];
+  // 找到当前激活的章节和课件
+  for (const chapter of coursewareInfo.value) {
+    const courseware = chapter.coursewareList.find(cw => cw.coursewareName === activeName.value);
+    if (courseware) {
+      // 确保索引在有效范围内
+      if (
+        selectResourceIndex.value >= 0 &&
+        selectResourceIndex.value < courseware.coursewareFile.length
+      ) {
+        return courseware.coursewareFile[selectResourceIndex.value];
+      }
+      return undefined;
+    }
+  }
+
+  return undefined;
 });
+
+watch(
+  () => coursewareInfo.value,
+  newCoursewareInfo => {
+    let coursewareList = newCoursewareInfo[0]?.coursewareList;
+    if (coursewareList && coursewareList[0]) {
+      activeName.value = coursewareList[0].coursewareName;
+    }
+  },
+  { immediate: true },
+);
 
 function handleCollapseChange(activeName: CollapseModelValue) {
   // 折叠面板变化时更新选中的资源索引
-  selectRourseIndex.value = 0;
+  selectResourceIndex.value = 0;
 }
 
 onMounted(() => {});

@@ -1,6 +1,6 @@
 <template>
   <div :class="['menu-layout pt-6', className]">
-    <ElMenu router :default-active="defaultActive">
+    <ElMenu :default-active="defaultActive">
       <template v-for="menu in menuList" :key="menu.id">
         <ElSubMenu v-if="menu.children && menu.children.length > 0" :index="menu.index">
           <template #title>
@@ -19,21 +19,23 @@
             {{ item.title }}
           </ElMenuItem>
         </ElSubMenu>
-        <ElMenuItem v-else :index="menu.index">
-          {{ menu.title }}
+        <ElMenuItem @click="item => onMenuItemClick(item, menu)" v-else :index="menu.index">
+          <img class="size-6 -ml-3 mr-2.5" :src="menu.icon" alt="" />
+          <span>{{ menu.title }}</span>
         </ElMenuItem>
       </template>
     </ElMenu>
   </div>
 </template>
 <script setup lang="ts">
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
 import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
 const route = useRoute();
+const router = useRouter();
 
 const menuStore = useMenuStore();
 const { menuList: storeMenuList, reloadSignal } = storeToRefs(menuStore);
@@ -57,16 +59,19 @@ const defaultActive = computed(() => {
     // 获取第一个菜单项的索引
     active = (route.meta?.menuActiveIndex ?? menuList.value?.[0]?.children?.[0]?.index) as string;
   }
-
-  console.log(active);
-
   return active;
 });
 
-function onMenuItemClick(menu: MenuItemRegistered, item: MenuItem) {
+function onMenuItemClick(
+  _menu: MenuItemRegistered | MenuItem,
+  item: MenuItemRegistered | MenuItem,
+) {
   // 检查当前点击的是否为已经激活的菜单项
-  if (item.index === activeMenuIndex.value) {
+  if (item.index === defaultActive.value) {
     reloadSignal.value++;
+  }
+  if (item.name) {
+    router.push({ name: item.name });
   }
 }
 
@@ -96,7 +101,7 @@ $active-bg-color: #d8e4f9;
     .el-sub-menu.is-active {
       .el-sub-menu__title {
         color: var(--el-color-primary);
-        margin-bottom: 6px;
+        //margin-bottom: 6px;
 
         img {
         }

@@ -137,6 +137,7 @@ interface PracticeResourceInfo {
   createTime: string;
   // 创建人ID
   createBy: string;
+  cover?: string;
   // 创建人名称
   createBy_dictText: string;
   // 资源类型
@@ -164,6 +165,7 @@ interface CustomResource {
   gradeArr?: string[];
   gradeId: string;
   isFree?: number;
+  cover?: string;
   // 文件名
   title: string;
   // 文件类型

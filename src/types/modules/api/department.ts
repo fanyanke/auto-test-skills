@@ -20,17 +20,19 @@ export interface PageParamsType<T> {
  */
 export interface UserListParams {
   /** 部门代码 */
-  deptCode: string;
+  deptCode?: string;
   /** 排除的部门 */
-  excludeDeparts: string[];
+  excludeDeparts?: string[];
   /** 排除的分组 */
-  excludeGroups: string[];
+  excludeGroups?: string[];
   /** 排除的用户 */
-  excludes: string[];
+  excludes?: string[];
   /** 用户状态 0:正常 1:已禁用 2:待审核 3:已过期 */
-  state: '0' | '1' | '2' | '3';
+  state?: '0' | '1' | '2' | '3';
   /** 用户名称 */
-  userName: string;
+  userName?: string;
+  /** 教师用户名 */
+  username?: string;
 }
 
 /**
@@ -200,6 +202,7 @@ export interface DepartmentType {
   text: string;
   /** 值（与deptCode一致） */
   value: string;
+  children?: DepartmentType[];
 }
 
 /**

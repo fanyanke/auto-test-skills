@@ -2,25 +2,34 @@
   <div class="flex flex-col gap-4 department-role-selector-layout">
     <ElCard v-if="showDepartmentCard" header="参与机构范围">
       <div class="flex flex-col gap-2 p-3 bg-white search-layout">
-        <ElCheckbox v-model:checked="checked" label="级联选择下级"> </ElCheckbox>
+        <ElCheckbox
+          v-model:checked="checked"
+          @change="
+            val => {
+              checked = val as boolean;
+            }
+          "
+          label="级联选择下级"
+        >
+        </ElCheckbox>
         <ElInput
           placeholder="请输入关键词进行过滤"
           v-model="searchKeyword"
           @input="debouncedHandleSearchKeywordChange"
         />
       </div>
-      <div class="mt-4 tree-layout">
+      <div class="mt-4 tree-layout" v-loading="departmentLoading">
         <ElTree
           :data="departmentStore.department"
           :props="treeProps"
           node-key="deptCode"
-          lazy
           :load="loadChildrenNode"
           :default-checked-keys="selectedDepartment"
           :default-expanded-keys="expandedKeys"
           show-checkbox
           @check-change="handleTreeCheckChange"
           :filter-node-method="filterNode"
+          :check-strictly="!checked"
           ref="treeRef"
         />
       </div>
@@ -46,7 +55,7 @@
       </div>
     </ElCard>
 
-    <SelectUserDialog ref="selectUserDialogRef" />
+    <SelectUserDialog ref="selectUserDialogRef"> </SelectUserDialog>
   </div>
 </template>
 <script setup lang="ts">
@@ -90,8 +99,9 @@ const departmentStore = useDepartmentStore();
 const treeRef = ref<InstanceType<typeof ElTree>>();
 const selectUserDialogRef = ref<InstanceType<typeof SelectUserDialog>>();
 
-const { department, expandedKeys, selectedDepartment, selectedPerson } =
+const { department, expandedKeys, selectedDepartment, selectedPerson, departmentLoading } =
   storeToRefs(departmentStore);
+// 是否级联选择下级
 const checked = ref(false);
 const searchKeyword = ref('');
 

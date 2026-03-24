@@ -9,7 +9,7 @@ type CourseInfo = {
   // 课程等级
   courseLevel: string[];
   // 授课形式
-  courseType: string;
+  courseType: number;
   // 授课周期
   courseCycle: string;
   // 课程封面
@@ -38,7 +38,7 @@ export const useCourseStore = defineStore('course', () => {
     // 课程等级
     courseLevel: [],
     // 授课形式
-    courseType: '2',
+    courseType: 0,
     // 授课周期
     courseCycle: '',
     // 课程封面
@@ -90,7 +90,7 @@ export const useCourseStore = defineStore('course', () => {
     const {
       courseName: title,
       courseLevel,
-      courseType,
+      courseType: isOnlineCourse,
       courseCycle,
       courseCover: cover,
       courseIntroduce: content,
@@ -98,6 +98,10 @@ export const useCourseStore = defineStore('course', () => {
       viewPermission,
     } = courseInfo;
     const [courseId = '', gradeId = '', catId = ''] = courseLevel;
+
+    // 授课周期，将日期格式转为字符串（el-picker的数据格式为["2026-03-05T16:00:00.000Z", "2026-03-06T16:00:00.000Z"]）
+    const [startTime, endTime] = courseCycle;
+
     const {
       radioVal: openType,
       selectedRole: userList,
@@ -128,6 +132,9 @@ export const useCourseStore = defineStore('course', () => {
       title,
       catId,
       content,
+      isOnlineCourse,
+      startTime,
+      endTime,
       cover,
       gradeId,
       openType,
@@ -153,10 +160,12 @@ export const useCourseStore = defineStore('course', () => {
     if (!data) return;
 
     // 1. 恢复课程基础信息
+    courseInfo.id = data.id || '';
     courseInfo.courseName = data.title || '';
     courseInfo.courseLevel = data.gradeArr || [];
     courseInfo.courseCover = data.cover || '';
-    courseInfo.courseIntroduce = data.content || '';
+    courseInfo.courseType = Number(data.isOnlineCourse);
+    courseInfo.courseIntroduce = data.contentText || '';
     courseInfo.viewPermission.radioVal = data.openType || 1;
     courseInfo.viewPermission.selectedRole = data.userList || [];
     courseInfo.viewPermission.selectedDepartment = data.deptCodes || [];

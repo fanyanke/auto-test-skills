@@ -27,7 +27,7 @@
       <ElFormItem label="授课形式：" prop="courseType">
         <ElRadioGroup v-model="formState.courseType">
           <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
-          <ElRadio label="2" value="2">面授课程</ElRadio>
+          <ElRadio label="2" :value="0">面授课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="授课周期：" prop="courseCycle">
@@ -102,7 +102,23 @@
 
     <SetupBtns v-if="formRef" :formRef="formRef!" />
 
-    <SelectUserDialog ref="selectUserDialogRef" />
+    <SelectUserDialog
+      role="teacher"
+      :user-state-select="false"
+      :user-dept-select="false"
+      ref="selectUserDialogRef"
+    >
+      <template #table-data>
+        <ElTableColumn reserve-selection align="center" type="selection" width="55"></ElTableColumn>
+        <ElTableColumn
+          show-overflow-tooltip
+          align="center"
+          label="账号"
+          prop="userName"
+        ></ElTableColumn>
+        <ElTableColumn align="center" label="姓名" prop="realName"></ElTableColumn>
+      </template>
+    </SelectUserDialog>
   </div>
 </template>
 <script setup lang="ts">
@@ -193,7 +209,6 @@ function handleUploadExceed() {
 
 onMounted(() => {
   departmentStore.getCourseFileList();
-  departmentStore.getCourseTeacherList();
 });
 </script>
 <style scoped lang="scss">

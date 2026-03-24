@@ -72,36 +72,38 @@
             @select="handleSelect"
             @select-all="handleSelectAll"
             border
-            :data="userList"
+            :data="role === 'student' ? userList : courseTeacherList"
             :header-cell-style="{ backgroundColor: '#f2f3f5' }"
             :row-key="row => row.id"
           >
-            <ElTableColumn
-              reserve-selection
-              align="center"
-              type="selection"
-              width="55"
-            ></ElTableColumn>
-            <ElTableColumn
-              show-overflow-tooltip
-              align="center"
-              label="账号"
-              prop="userName"
-            ></ElTableColumn>
-            <ElTableColumn align="center" label="姓名" prop="realName"></ElTableColumn>
-            <ElTableColumn align="center" label="手机号" prop="mobile"></ElTableColumn>
-            <ElTableColumn
-              show-overflow-tooltip
-              align="center"
-              label="邮箱"
-              prop="email"
-            ></ElTableColumn>
-            <ElTableColumn
-              show-overflow-tooltip
-              align="center"
-              label="状态"
-              prop="state_dictText"
-            ></ElTableColumn>
+            <slot name="table-data">
+              <ElTableColumn
+                reserve-selection
+                align="center"
+                type="selection"
+                width="55"
+              ></ElTableColumn>
+              <ElTableColumn
+                show-overflow-tooltip
+                align="center"
+                label="账号"
+                prop="userName"
+              ></ElTableColumn>
+              <ElTableColumn align="center" label="姓名" prop="realName"></ElTableColumn>
+              <ElTableColumn align="center" label="手机号" prop="mobile"></ElTableColumn>
+              <ElTableColumn
+                show-overflow-tooltip
+                align="center"
+                label="邮箱"
+                prop="email"
+              ></ElTableColumn>
+              <ElTableColumn
+                show-overflow-tooltip
+                align="center"
+                label="状态"
+                prop="state_dictText"
+              ></ElTableColumn>
+            </slot>
           </ElTable>
         </div>
 
@@ -110,7 +112,7 @@
             v-if="showPagination"
             :current-page="userListParams.current"
             :page-size="userListParams.size"
-            :total="userTotal"
+            :total="props.role === 'teacher' ? courseTeacherTotal : userTotal"
             @current-change="handleCurrentChange"
             @size-change="handleSizeChange"
           />
@@ -125,21 +127,32 @@ import { storeToRefs } from 'pinia';
 import { Close } from '@element-plus/icons-vue';
 import type { TreeNodeData, ElTreeSelect } from 'element-plus';
 import { useDepartmentStore } from '@/stores';
-import { GetUserListService, GetDicValueTreeService, GetDepartmentChildrenService } from '@/api';
+import {
+  GetUserListService,
+  GetDicValueTreeService,
+  GetDepartmentChildrenService,
+  GetCourseTeacherListService,
+} from '@/api';
 import CommonPagination from '../pagination/Index.vue';
 import type { UserListParamsType, UserRecord } from '@/types/modules/api/department';
 import type { SelectedUserType } from '@/types/modules/department';
 import type { DepartmentType } from '@/types/modules/api/department';
 
 const departmentStore = useDepartmentStore();
-const { selectedPerson, userList, userStateList, userTotal } = storeToRefs(departmentStore);
+const {
+  selectedPerson,
+  userList,
+  userStateList,
+  userTotal,
+  courseTeacherList,
+  courseTeacherTotal,
+} = storeToRefs(departmentStore);
 
 const defaultTreeProps = {
   label: 'deptName',
   children: 'children',
   isLeaf: 'isLeaf',
 };
-
 
 const props = withDefaults(
   defineProps<{
@@ -153,6 +166,7 @@ const props = withDefaults(
       children: string;
       isLeaf: string;
     };
+    role?: 'teacher' | 'student';
   }>(),
   {
     // 是否显示用户状态筛选
@@ -164,6 +178,7 @@ const props = withDefaults(
     // 是否显示分页
     showPagination: true,
     top: '12vh',
+    role: 'student',
   },
 );
 
@@ -208,6 +223,7 @@ function handleResetParams() {
   userListParams.value.params.excludes = [];
   userListParams.value.params.state = '0';
   userListParams.value.params.userName = '';
+  userListParams.value.params.username = '';
 }
 
 function handleUserStateChange(val: '0' | '1' | '2') {
@@ -335,10 +351,21 @@ function handleSizeChange(size: number) {
 
 function getUserList() {
   loading.value = true;
-  GetUserListService(userListParams.value)
+  const GetListService =
+    props.role === 'teacher' ? GetCourseTeacherListService : GetUserListService;
+
+  const params = userListParams.value;
+  props.role === 'teacher' && (params.params = { username: params.params.userName });
+
+  GetListService(userListParams.value)
     .then(res => {
-      userList.value = res.data?.records || [];
-      userTotal.value = res.data?.total || 0;
+      if (props.role === 'teacher') {
+        courseTeacherList.value = res.data?.records || [];
+        courseTeacherTotal.value = res.data?.total || 0;
+      } else if (props.role === 'student') {
+        userList.value = res.data?.records || [];
+        userTotal.value = res.data?.total || 0;
+      }
     })
     .finally(() => {
       nextTick(() => {
@@ -348,10 +375,11 @@ function getUserList() {
 }
 
 onMounted(() => {
-  GetDicValueTreeService().then(res => {
-    userStateList.value = res.data || [];
-    userState.value = res.data?.[0]?.value || '';
-  });
+  props.userDeptSelect &&
+    GetDicValueTreeService().then(res => {
+      userStateList.value = res.data || [];
+      userState.value = res.data?.[0]?.value || '';
+    });
   getUserList();
 });
 

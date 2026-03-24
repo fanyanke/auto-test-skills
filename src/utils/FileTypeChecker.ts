@@ -273,4 +273,36 @@ export class CompleteFileChecker {
     }
     return result;
   }
+
+  /**
+   * 根据传入的文件路径，检测是否为音频、视频、图片
+   * @param filePath 文件路径
+   * @returns { yes: boolean, type: 具体文件类型 } - yes表示是否为支持的媒体类型，type返回具体的分类（audio/video/image）或空字符串
+   */
+  public static getFileCategory(filePath: string): { yes: boolean; type: string } {
+    if (!filePath) {
+      return { yes: false, type: '' };
+    }
+
+    // 提取文件扩展名，先移除查询参数和哈希
+    let cleanPath = filePath.split('?')?.[0]?.split('#')?.[0];
+    const ext = cleanPath?.split('.').pop()?.toLowerCase() || '';
+
+    // 检查是否为音频类型
+    if (this.categoryMap.audio.includes(ext)) {
+      return { yes: true, type: 'audio' };
+    }
+
+    // 检查是否为视频类型
+    if (this.categoryMap.video.includes(ext)) {
+      return { yes: true, type: 'video' };
+    }
+
+    // 检查是否为图片类型
+    if (this.categoryMap.image.includes(ext)) {
+      return { yes: true, type: 'image' };
+    }
+
+    return { yes: false, type: '' };
+  }
 }

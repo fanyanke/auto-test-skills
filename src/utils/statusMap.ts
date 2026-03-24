@@ -1,15 +1,44 @@
+import Cover55 from '@/assets/images/course/课程封面.svg';
+import Cover66 from '@/assets/images/course/学科工具.svg';
+import Cover00 from '@/assets/images/course/练习题.svg';
+import Cover11 from '@/assets/images/course/PPT.svg';
+
 /**
  * 系统资源类型映射
  */
 const SYS_RESOURCE_TYPE = {
-  '55': '编创课件',
-  '00': '练习',
-  '66': '学科工具',
-  '11': 'office',
-  '22': 'PDF',
-  '44': '图片',
-  '100': '音频',
-  '33': '视频',
+  '55': {
+    name: '编创课件',
+    cover: Cover55,
+  },
+  '00': {
+    name: '练习',
+    cover: Cover00,
+  },
+  '66': {
+    name: '学科工具',
+    cover: Cover66,
+  },
+  '11': {
+    name: 'office',
+    cover: Cover11,
+  },
+  '22': {
+    name: 'PDF',
+    cover: '',
+  },
+  '44': {
+    name: '图片',
+    cover: '',
+  },
+  '100': {
+    name: '音频',
+    cover: '',
+  },
+  '33': {
+    name: '视频',
+    cover: '',
+  },
 };
 
 /**
@@ -37,4 +66,9 @@ const CUSTOM_RESOURCE_TYPE = {
   video: '33',
 };
 
-export { SYS_RESOURCE_TYPE, SysResourceType, CUSTOM_RESOURCE_TYPE };
+/**
+ * 非iframe资源类型
+ */
+const NON_IFRAME_RESOURCE_TYPE = ['44', '100', '33'];
+
+export { SYS_RESOURCE_TYPE, SysResourceType, CUSTOM_RESOURCE_TYPE, NON_IFRAME_RESOURCE_TYPE };

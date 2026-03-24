@@ -1,5 +1,10 @@
 import { defineStore } from 'pinia';
-import { GetDepartmentService, GetDicValueTreeService, GetCourseTeacherListService } from '@/api';
+import {
+  GetDepartmentService,
+  GetDicValueTreeService,
+  GetCourseTeacherListService,
+  GetDepartmentListService,
+} from '@/api';
 import type { SelectedUserType } from '@/types/modules/department';
 import type {
   UserRecord,
@@ -8,6 +13,7 @@ import type {
   CourseCatalogData,
   ResourceList,
   CourseCatalogResponse,
+  PageParamsType
 } from '@/types/modules/api/department';
 import type {
   BCResource,
@@ -18,6 +24,9 @@ import type {
 const useDepartmentStore = defineStore('department', () => {
   // 部门列表
   const department = ref<DepartmentType[]>([]);
+
+  // 部门列表loading
+  const departmentLoading = ref(false);
 
   // 用户列表
   const userList = ref<UserRecord[]>([]);
@@ -54,12 +63,18 @@ const useDepartmentStore = defineStore('department', () => {
   // 关联教师列表
   const courseTeacherList = ref<any[]>([]);
 
+  const courseTeacherTotal = ref(0);
+
   async function getDepartment() {
-    const res = await GetDepartmentService();
-    setDepartment(res.data);
+    departmentLoading.value = true;
+    const res = await GetDepartmentListService();
+    if (res.code === 0) {
+      departmentLoading.value = false;
+      setDepartment(res.data!);
+    }
   }
 
-  function setDepartment(departmentParam: any[]) {
+  function setDepartment(departmentParam: DepartmentType[]) {
     department.value = departmentParam;
   }
 
@@ -71,14 +86,9 @@ const useDepartmentStore = defineStore('department', () => {
     });
   }
 
-  function getCourseTeacherList() {
-    GetCourseTeacherListService().then(res => {
-      courseTeacherList.value = res.data || [];
-    });
-  }
-
   return {
     department,
+    departmentLoading,
     userList,
     courseFileList,
     systemResourceList,
@@ -91,8 +101,9 @@ const useDepartmentStore = defineStore('department', () => {
     selectedPerson,
     selectedResource,
     userStateList,
+    courseTeacherList,
+    courseTeacherTotal,
     getCourseFileList,
-    getCourseTeacherList,
   };
 });
 

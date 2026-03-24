@@ -9,7 +9,7 @@ import type { UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
  */
 function getSysResourceType(fileType: keyof typeof SYS_RESOURCE_TYPE | null): string {
   if (!fileType) return '未知类型';
-  return SYS_RESOURCE_TYPE[fileType];
+  return SYS_RESOURCE_TYPE[fileType].name;
 }
 
 /**
@@ -110,4 +110,13 @@ function removeFieldsRecursive<T extends { children?: T[] } & Record<string, any
   });
 }
 
-export { getSysResourceType, getUploadConfig, formatSize, removeFieldsRecursive };
+/**
+ * 根据文件类型获取文件封面
+ * @param fileType 文件类型
+ */
+function getFileCover(fileType: keyof typeof SYS_RESOURCE_TYPE): string {
+  const cover = SYS_RESOURCE_TYPE[fileType] ? SYS_RESOURCE_TYPE[fileType].cover : '';
+  return cover;
+}
+
+export { getSysResourceType, getUploadConfig, formatSize, removeFieldsRecursive, getFileCover };
