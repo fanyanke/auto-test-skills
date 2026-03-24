@@ -150,6 +150,8 @@ interface PracticeResourceInfo {
   isActive: number;
   // 资源内容
   content: string;
+  viewUrl?: string;
+  fileUrl?: string;
 }
 
 /**
@@ -175,6 +177,7 @@ interface CustomResource {
   // 文件URL
   fileUrl: string;
   fileType_dictText?: string;
+  viewUrl?: string;
 }
 
 /**

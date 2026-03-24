@@ -47,7 +47,7 @@ router.beforeEach((to, _from, next) => {
     if (name === 'CoursewareSetting') {
       // 该路由只能从创建课程以及课程详情页面跳转，其他页面跳转到课程管理页面
       const { name: fromName } = _from;
-      if (fromName !== 'CreateCourse' && fromName !== 'CourseDetail') {
+      if (fromName !== 'CreateCourse' && fromName !== 'TeacherCourseDetail') {
         next({ name: 'CourseManage' });
         return;
       }

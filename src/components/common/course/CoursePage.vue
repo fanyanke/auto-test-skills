@@ -30,13 +30,34 @@
                 v-for="(courseware, coursewareIndex) in chapter.coursewareList"
                 :key="courseware.id || coursewareIndex"
               >
-                <slot name="course-right-content">
-                  <ElButton type="primary" class="absolute h-9 w-28 right-5">查看作业</ElButton>
-                </slot>
                 <el-collapse-item
                   :title="courseware.coursewareName"
                   :name="courseware.coursewareName"
                 >
+                  <template #title>
+                    <div class="collapse-header-content flex justify-between items-center">
+                      <span>{{ courseware.coursewareName }}</span>
+                      <div class="btns">
+                        <template v-if="routeNameComputed === 'TeacherCourseDetail'">
+                          <ElButton
+                            @click="handleGotoPrepare($event, courseware)"
+                            class="!bg-white none-bg hover:opacity-80"
+                            type="primary"
+                            >去备课
+                          </ElButton>
+                          <ElButton @click="handleGotoGive($event, courseware)" type="primary"
+                            >开始授课</ElButton
+                          >
+                        </template>
+
+                        <template v-else-if="routeNameComputed === 'CourseDetail'">
+                          <ElButton @click="handleGotoHomework($event, courseware)" type="primary"
+                            >查看作业</ElButton
+                          >
+                        </template>
+                      </div>
+                    </div>
+                  </template>
                   <div class="flex flex-1 course-info-layout">
                     <!-- 资源列表 -->
                     <div
@@ -84,11 +105,10 @@
   </div>
 </template>
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { type CollapseModelValue } from 'element-plus';
-
 import { Search } from '@element-plus/icons-vue';
-
 import Course from '@/components/common/course/Index.vue';
 import CourseViewIframe from '@/components/common/course-view-iframe/Index.vue';
 
@@ -100,6 +120,8 @@ import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
 import { SYS_RESOURCE_TYPE, NON_IFRAME_RESOURCE_TYPE } from '@/utils/statusMap';
 import type { ResourceType } from '@/types/modules/department';
+
+const route = useRoute();
 
 const courseStore = useCourseStore();
 const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
@@ -165,9 +187,41 @@ watch(
   { immediate: true },
 );
 
+const routeNameComputed = computed(() => route.name);
+
 function handleCollapseChange(activeName: CollapseModelValue) {
   // 折叠面板变化时更新选中的资源索引
   selectResourceIndex.value = 0;
+}
+
+/**
+ * 处理去备课
+ * @param evt 事件对象
+ * @param courseware 课件对象
+ */
+function handleGotoPrepare(evt: Event, courseware) {
+  // 停止向上传播
+  evt.stopPropagation();
+}
+
+/**
+ * 处理开始授课
+ * @param evt 事件对象
+ * @param courseware 课件对象
+ */
+function handleGotoGive(evt: Event, courseware) {
+  // 停止向上传播
+  evt.stopPropagation();
+}
+
+/**
+ * 处理查看作业
+ * @param evt 事件对象
+ * @param courseware 课件对象
+ */
+function handleGotoHomework(evt: Event, courseware) {
+  // 停止向上传播
+  evt.stopPropagation();
 }
 
 onMounted(() => {});
@@ -234,6 +288,12 @@ onMounted(() => {});
               .el-collapse-item__title {
                 order: 2;
                 margin-left: 12px;
+
+                .collapse-header-content {
+                  .none-bg {
+                    color: var(--el-color-primary);
+                  }
+                }
               }
             }
 

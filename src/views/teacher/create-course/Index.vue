@@ -86,6 +86,18 @@
               <ElIcon><Plus /></ElIcon> <span class="">关联讲师</span>
             </span>
           </ElButton>
+          <div class="flex flex-row gap-2 mt-2 select-person-layout">
+            <ElTag
+              v-for="person in formState.selectedTeacher"
+              :key="person.userId"
+              closable
+              @close="handlePersonClose(person)"
+              type="primary"
+              effect="plain"
+            >
+              {{ person.realName }}
+            </ElTag>
+          </div>
         </div>
       </ElFormItem>
       <ElFormItem class="w-full" label="查看权限：">
@@ -207,8 +219,25 @@ function handleUploadExceed() {
   ElMessage.warning('每次只能上传一张封面图');
 }
 
+function handlePersonClose(person: { userId: string; realName: string }) {
+  formState.value.selectedTeacher = formState.value.selectedTeacher.filter(
+    (item: { userId: string; realName: string }) => item.userId !== person.userId,
+  );
+}
+
 onMounted(() => {
   departmentStore.getCourseFileList();
+
+  if (formState.value.courseCover) {
+    fileList.value = [
+      {
+        name: '',
+        url: formState.value.courseCover,
+        status: 'success',
+        uid: 1,
+      },
+    ];
+  }
 });
 </script>
 <style scoped lang="scss">

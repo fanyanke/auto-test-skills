@@ -61,7 +61,9 @@
             @clear="userListParams.params.userName = ''"
           ></ElInput>
           <ElButton type="primary" @click="handleConfirm">{{
-            selectedPerson.length ? `确认${selectedPerson.length}项` : '请勾选用户'
+            courseInfo.viewPermission.selectedRole.length
+              ? `确认${courseInfo.viewPermission.selectedRole.length}项`
+              : '请勾选用户'
           }}</ElButton>
         </div>
 
@@ -126,7 +128,7 @@ import { debounce } from 'lodash-es';
 import { storeToRefs } from 'pinia';
 import { Close } from '@element-plus/icons-vue';
 import type { TreeNodeData, ElTreeSelect } from 'element-plus';
-import { useDepartmentStore } from '@/stores';
+import { useDepartmentStore, useCourseStore } from '@/stores';
 import {
   GetUserListService,
   GetDicValueTreeService,
@@ -139,6 +141,7 @@ import type { SelectedUserType } from '@/types/modules/department';
 import type { DepartmentType } from '@/types/modules/api/department';
 
 const departmentStore = useDepartmentStore();
+const courseStore = useCourseStore();
 const {
   selectedPerson,
   userList,
@@ -147,6 +150,7 @@ const {
   courseTeacherList,
   courseTeacherTotal,
 } = storeToRefs(departmentStore);
+const { courseInfo } = storeToRefs(courseStore);
 
 const defaultTreeProps = {
   label: 'deptName',
@@ -186,7 +190,7 @@ const emit = defineEmits<{}>();
 
 const dialogVisible = ref<boolean>(false);
 // 页面级的选中内容，这个只用于页面展示，只有点击确定才会将这个状态更新到store中，如果点击取消需要重置这个状态
-const selectedPersonPage = ref<SelectedUserType[]>(selectedPerson.value);
+const selectedPersonPage = ref<SelectedUserType[]>(courseInfo.value.viewPermission.selectedRole);
 const loading = ref<boolean>(false);
 const searchKeyword = ref<string>('');
 const userState = ref<string>('');
@@ -292,20 +296,20 @@ function handleSearchKeywordChange(value: string) {
 const debounceSearch = debounce(handleSearchKeywordChange, 300);
 
 function updateSelectedPerson(selection: UserRecord[]) {
-  // 临时的选中内容
   const selected = selection.map((item: UserRecord) => {
     return { userId: item.id, realName: item.realName };
   });
-
-  selectedPersonPage.value = selected;
-  selectedPerson.value = selected;
-
-  console.log(selected, 'selected');
+  if (props.role === 'student') {
+    selectedPersonPage.value = selected;
+    courseInfo.value.viewPermission.selectedRole = selected;
+  } else if (props.role === 'teacher') {
+    courseInfo.value.selectedTeacher = selected;
+  }
 }
 
 function resetSelectedPerson() {
-  selectedPersonPage.value = [...selectedPerson.value];
-  selectedPerson.value = [];
+  selectedPersonPage.value = [...courseInfo.value.viewPermission.selectedRole];
+  courseInfo.value.viewPermission.selectedRole = [];
 }
 
 function handleSelectAll(selection: UserRecord[]) {
@@ -317,7 +321,7 @@ function handleSelect(selection: UserRecord[]) {
 }
 
 function handleConfirm() {
-  if (!selectedPerson.value.length) {
+  if (!courseInfo.value.viewPermission.selectedRole.length) {
     ElMessage.warning('请勾选用户');
     return;
   }

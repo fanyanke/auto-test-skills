@@ -8,7 +8,7 @@
         class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full"
       >
         <div class="flex items-center justify-between course-list-header">
-          <ElButton type="primary" @click="router.push({ name: 'CreateCourse' })">
+          <ElButton type="primary" @click="handleCreateCourse">
             <span>创建课程</span>
           </ElButton>
           <ElSelect
@@ -22,7 +22,10 @@
             </ElOption>
           </ElSelect>
         </div>
-        <div class="grid grid-cols-4 gap-6 course-list-body mt-[18px]">
+        <!-- grid布局并一行四个，且始终两端对齐 -->
+        <div
+          class="grid grid-cols-4 grid-flow-row justify-between gap-6 course-list-body mt-[18px]"
+        >
           <div
             class="flex flex-col p-4 bg-white border gap-3 border-gray-300 border-solid course-list-item rounded-2xl w-[372px] h-[294px] hover:border-[var(--el-color-primary)]"
             v-for="course in courseList"
@@ -124,6 +127,26 @@ const params = reactive<CourseListParams>({
 const loading = ref(false);
 
 const { courseList, courseLevelList } = storeToRefs(courseStore);
+
+// 监听路由变化
+watch(
+  () => route.name,
+  newName => {
+    // 当路由回到课程管理主页时，重新获取列表
+    if (newName === 'CourseManage') {
+      getList();
+    }
+  },
+  {
+    immediate: true,
+  },
+);
+
+function handleCreateCourse() {
+  // 先清空课程信息
+  courseStore.resetCourseInfo();
+  router.push({ name: 'CreateCourse' });
+}
 
 function getList() {
   loading.value = true;
@@ -230,9 +253,7 @@ function deleteCourse(id: string) {
     .catch(() => {});
 }
 
-onMounted(() => {
-  getList();
-});
+onMounted(() => {});
 </script>
 <style scoped lang="scss">
 .teacher-course-manage-layout {

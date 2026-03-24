@@ -225,6 +225,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '角色管理',
           roles: ['teacher'],
+          menuActiveIndex: 'role-manage',
         },
       },
     ],

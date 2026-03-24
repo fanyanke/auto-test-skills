@@ -119,4 +119,57 @@ function getFileCover(fileType: keyof typeof SYS_RESOURCE_TYPE): string {
   return cover;
 }
 
-export { getSysResourceType, getUploadConfig, formatSize, removeFieldsRecursive, getFileCover };
+/**
+ * 复制文本到剪贴板
+ * @param text 需要复制的文本
+ */
+/**
+ * 现代浏览器复制文本到剪贴板
+ * @param text 需要复制的文本
+ */
+async function copyTextToClipboard(text: string, successMsg: string = '复制成功'): Promise<void> {
+  // 1. 尝试使用 navigator.clipboard (现代浏览器 API)
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      ElMessage.success(successMsg);
+      return;
+    } catch (err) {
+      console.error('Clipboard API failed, trying fallback: ', err);
+    }
+  }
+
+  // 2. 备选方案 (兼容非安全上下文或旧版浏览器)
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+
+  // 确保不可见但可被选中
+  textArea.style.position = 'fixed';
+  textArea.style.left = '-9999px';
+  textArea.style.top = '0';
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+
+  try {
+    const successful = document.execCommand('copy');
+    if (!successful) {
+      throw new Error('execCommand copy failed');
+    }
+    ElMessage.success(successMsg);
+  } catch (err) {
+    console.error('Fallback copy failed: ', err);
+    throw err;
+  } finally {
+    document.body.removeChild(textArea);
+  }
+}
+
+export {
+  getSysResourceType,
+  getUploadConfig,
+  formatSize,
+  removeFieldsRecursive,
+  getFileCover,
+  copyTextToClipboard,
+};

@@ -38,7 +38,7 @@ export interface CourseDetail {
   isOnlineCourse?: boolean; // 是否为线上授课（false：线下，false：线上）
 
   // 选中的用户列表
-  userList?: string[];
+  userList?: any[];
   // 选中的部门编码
   deptCodes?: string[];
   // 课件目录
@@ -96,8 +96,58 @@ export interface CourseDetail {
   // 时间与用户信息
   createTime: string; // 创建时间 (YYYY-MM-DD HH:mm:ss)
   updateTime: string; // 更新时间
+  startTime?: string; // 开始时间
+  endTime?: string; // 结束时间
+  teacherId?: any[]; // 关联教师列表
   createBy: string; // 创建人ID
   updateBy: string; // 修改人ID
+
+  // 参与人数
+  participantCount: number;
+  // 完成度
+  completionRate: number;
+}
+
+/**
+ * 授课班级Item
+ */
+export interface ChildrenType {
+  id: string;
+  parentId: string;
+  deptName: string;
+  deptCode: string;
+  groupCount: number;
+  userCount: number;
+  gradeValueId: string;
+  isDefGroup: number;
+  isDefClazz: number;
+  isShow: number;
+  createBy: string;
+  isSelfCreate: boolean;
+  value: string;
+  text: string;
+}
+
+/**
+ * 授课班级列表数据
+ */
+export interface GiveLessonDataType {
+  id: string;
+  parentId: string;
+  deptName: string;
+  deptCode: string;
+  children: ChildrenType[];
+  gradeValue: string;
+  gradeValueId: string;
+  value: string;
+  text: string;
+}
+
+/**
+ * 授课班级列表响应
+ */
+export interface TeachingClassListResponse extends BaseResponse {
+  data: GiveLessonDataType[];
 }
 
 /**

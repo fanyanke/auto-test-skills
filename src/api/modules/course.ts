@@ -5,6 +5,7 @@ import type {
   CourseListParams,
   CourseListResponse,
   CourseDetail,
+  TeachingClassListResponse,
 } from '@/types/modules/api/course';
 
 function getCourseLevelService(): Promise<CourseLevelResponse> {
@@ -61,6 +62,20 @@ function updateCourseStateService(id: string): Promise<BaseResponse<null>> {
   return request.post(`/xxkj/api/course/course/updateCourseState?courseId=${id}`);
 }
 
+/**
+ * 获取授课班级列表
+ */
+function getTeachingClassListService(): Promise<TeachingClassListResponse> {
+  return request.post('/xxkj/api/xxkj/depart/gradeClassList');
+}
+
+/**
+ * 获取随机课堂号
+ */
+function getRandomClassNumberService(): Promise<BaseResponse<string>> {
+  return request.post('/xxkj/api/xxkj/clazz/getClazzNumber');
+}
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -69,4 +84,6 @@ export {
   deleteCourseService,
   copyCourseService,
   updateCourseStateService,
+  getTeachingClassListService,
+  getRandomClassNumberService,
 };

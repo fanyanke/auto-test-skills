@@ -24,7 +24,7 @@
           :props="treeProps"
           node-key="deptCode"
           :load="loadChildrenNode"
-          :default-checked-keys="selectedDepartment"
+          :default-checked-keys="courseInfo.viewPermission.selectedDepartment"
           :default-expanded-keys="expandedKeys"
           show-checkbox
           @check-change="handleTreeCheckChange"
@@ -39,11 +39,13 @@
         <ElButton type="primary" plain @click="selectUserDialogRef?.changeDialogVisible(true)"
           >选择人员</ElButton
         >
-        <ElButton type="danger" plain @click="selectedPerson = []">清楚所有</ElButton>
+        <ElButton type="danger" plain @click="courseInfo.viewPermission.selectedRole = []"
+          >清楚所有</ElButton
+        >
       </div>
       <div class="flex flex-row gap-2 mt-2 select-person-layout">
         <ElTag
-          v-for="person in selectedPerson"
+          v-for="person in courseInfo.viewPermission.selectedRole"
           :key="person.userId"
           closable
           @close="handlePersonClose(person)"
@@ -63,6 +65,8 @@ import { debounce } from 'lodash-es';
 import { storeToRefs } from 'pinia';
 import type { TreeNodeData, ElTree } from 'element-plus';
 import { useDepartmentStore } from '@/stores/department';
+import { useCourseStore } from '@/stores';
+
 import { GetDepartmentChildrenService } from '@/api';
 import SelectUserDialog from '@/components/common/select-user-dialog/Index.vue';
 import type { DepartmentType } from '@/types/modules/api/department';
@@ -95,12 +99,14 @@ const treeProps = computed(() => props.treeProps || defaultTreeProps);
 const emit = defineEmits<{}>();
 
 const departmentStore = useDepartmentStore();
+const courseStore = useCourseStore();
 
 const treeRef = ref<InstanceType<typeof ElTree>>();
 const selectUserDialogRef = ref<InstanceType<typeof SelectUserDialog>>();
 
 const { department, expandedKeys, selectedDepartment, selectedPerson, departmentLoading } =
   storeToRefs(departmentStore);
+const { courseInfo } = storeToRefs(courseStore);
 // 是否级联选择下级
 const checked = ref(false);
 const searchKeyword = ref('');
@@ -133,7 +139,7 @@ async function loadChildrenNode(node: TreeNodeData, resolve: (data: TreeNodeData
       resolve([]);
     } else {
       // 检测是否有已选中的部门，若有则触发路径回显逻辑
-      if (selectedDepartment.value.length) {
+      if (courseInfo.value.viewPermission.selectedDepartment.length) {
         loadSelectedDepartmentsPath();
       }
     }
@@ -177,13 +183,17 @@ async function loadChildrenNode(node: TreeNodeData, resolve: (data: TreeNodeData
  */
 async function loadSelectedDepartmentsPath() {
   // 如果没有选中的部门，则直接返回
-  if (!selectedDepartment.value || selectedDepartment.value.length === 0) return;
+  if (
+    !courseInfo.value.viewPermission.selectedDepartment ||
+    courseInfo.value.viewPermission.selectedDepartment.length === 0
+  )
+    return;
 
   try {
     // 等待 DOM 更新完成，确保树组件已就绪
     await nextTick();
     // 设置树组件的选中键值，恢复用户之前的选择状态
-    treeRef.value?.setCheckedKeys(selectedDepartment.value);
+    treeRef.value?.setCheckedKeys(courseInfo.value.viewPermission.selectedDepartment);
 
     // 调用展开逻辑，逐级展开到选中的节点路径
     await expandToSelectedNodes();
@@ -201,7 +211,7 @@ async function loadSelectedDepartmentsPath() {
  */
 async function expandToSelectedNodes() {
   // 遍历所有选中的部门编码
-  for (const deptCode of selectedDepartment.value) {
+  for (const deptCode of courseInfo.value.viewPermission.selectedDepartment) {
     // 对每个部门执行路径加载和展开操作
     await loadAndExpandPath(deptCode);
   }
@@ -209,7 +219,7 @@ async function expandToSelectedNodes() {
   // 等待 DOM 更新，确保所有节点展开后再设置选中状态，避免渲染冲突
   await nextTick();
   // 再次确认选中状态，保证视觉与数据一致
-  treeRef.value?.setCheckedKeys(selectedDepartment.value);
+  treeRef.value?.setCheckedKeys(courseInfo.value.viewPermission.selectedDepartment);
 }
 
 /**
@@ -364,11 +374,12 @@ function handleTreeCheckChange() {
   // 获取树组件中所有被选中的节点键值（部门编码）
   const checkedKeys = treeRef.value?.getCheckedKeys() || [];
   // 将选中结果更新到响应式状态中，供其他组件使用
-  selectedDepartment.value = checkedKeys as string[];
+  courseInfo.value.viewPermission.selectedDepartment = checkedKeys as string[];
 }
 
 function handlePersonClose(person: SelectedUserType) {
-  selectedPerson.value = selectedPerson.value.filter(item => item.userId !== person.userId);
+  courseInfo.value.viewPermission.selectedRole =
+    courseInfo.value.viewPermission.selectedRole.filter(item => item.userId !== person.userId);
 }
 
 onMounted(() => {

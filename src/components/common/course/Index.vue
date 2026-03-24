@@ -11,7 +11,7 @@
       <div class="grid grid-cols-4 gap-4 course-info-card">
         <div
           class="flex flex-col gap-1 p-3 bg-white shadow-md rounded-lg info-item mouse-hover-float-shadow"
-          v-for="item in courseInfoCardList"
+          v-for="item in cardList"
           :key="item.content"
         >
           <div class="flex items-center gap-2 icon-layout text-100">
@@ -37,6 +37,31 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{}>();
+
+const cardList = computed(() => {
+  let list = props.courseInfoCardList || [];
+  const periods = list.find(item => item.title === '课时数');
+  if (periods) {
+    periods.content = `${courseInfo.value.periods}`;
+  }
+
+  const courseCount = list.find(item => item.title === '课件数');
+  if (courseCount) {
+    courseCount.content = `${coursewareInfo.value.length}`;
+  }
+
+  const participantCount = list.find(item => item.title === '参与人数');
+  if (participantCount) {
+    participantCount.content = `${courseInfo.value.participantCount}`;
+  }
+
+  const completionRate = list.find(item => item.title === '完成度');
+  if (completionRate) {
+    completionRate.content = `${courseInfo.value.completionRate}%`;
+  }
+
+  return list;
+});
 
 onMounted(() => {});
 </script>

@@ -1,28 +1,38 @@
-import { debounce, clamp } from 'lodash-es';
+import { debounce } from 'lodash-es';
 
 /**
  * 设置根元素字体大小
  */
 function setRootFontSize() {
-  const designWidth = 1920; // 设计稿宽度
-  const designHeight = 1080; // 设计稿高度
+  const designWidth = 1920;
+  const htmlWidth = document.documentElement.clientWidth || document.body.clientWidth;
+  const htmlDom = document.getElementsByTagName('html')[0];
+  if (!htmlDom) return;
+
+  // 回归宽度适配
+  const widthRatio = htmlWidth / designWidth;
+  const fontSize = widthRatio * 16;
+
+  // 建议加上最小字号限制，防止窗口极窄时文字没法看
+  htmlDom.style.fontSize = Math.max(fontSize, 2) + 'px';
+}
+
+/* function setRootFontSize() {
+  const designWidth = 1920;
+  const designHeight = 1080;
   const htmlWidth = document.documentElement.clientWidth || document.body.clientWidth;
   const htmlHeight = document.documentElement.clientHeight || document.body.clientHeight;
   const htmlDom = document.getElementsByTagName('html')[0];
-
   if (!htmlDom) return;
 
-  let widthRatio = htmlWidth / designWidth;
+  // 取宽高中较小的缩放比，确保在矮屏幕下也能整体缩写，不溢出高度
+  const widthRatio = htmlWidth / designWidth;
+  const heightRatio = htmlHeight / designHeight;
+  const targetRatio = Math.min(widthRatio, heightRatio);
 
-  if (htmlWidth < 768) {
-    widthRatio = htmlWidth / 375;
-    htmlDom.style.fontSize = widthRatio * 16 + 'px';
-    return;
-  }
-
-  const fontSize = widthRatio * 16;
+  const fontSize = targetRatio * 16;
   htmlDom.style.fontSize = fontSize + 'px';
-}
+} */
 
 /**
  * 初始化 REM 适配

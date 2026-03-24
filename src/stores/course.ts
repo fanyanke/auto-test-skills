@@ -1,31 +1,39 @@
 import { defineStore } from 'pinia';
 import { getCourseLevelService } from '@/api/modules/course';
-import type { CourseLevel, CourseDetail } from '@/types/modules/api/course';
+import type { CourseLevel, CourseDetail, GiveLessonDataType } from '@/types/modules/api/course';
 import type { Chapter } from '@/types/modules/course';
 import type { ResourceType } from '@/types/modules/department';
+import dayjs from 'dayjs';
 
 type CourseInfo = {
+  id?: string;
   courseName: string;
   // 课程等级
   courseLevel: string[];
   // 授课形式
   courseType: number;
   // 授课周期
-  courseCycle: string;
+  courseCycle: string[];
   // 课程封面
   courseCover: string;
   // 课程介绍
   courseIntroduce: string;
   // 选中教师
-  selectedTeacher: any[];
+  selectedTeacher: { userId: string; realName: string }[];
   // 查看权限
   viewPermission: {
     radioVal: number;
     // 选中的部门
     selectedDepartment: any[];
     // 选中的角色
-    selectedRole: any[];
+    selectedRole: { userId: string; realName: string }[];
   };
+  // 课时数
+  periods: number;
+  // 参与人数
+  participantCount: number;
+  // 完成度
+  completionRate: number;
 };
 
 export const useCourseStore = defineStore('course', () => {
@@ -40,7 +48,13 @@ export const useCourseStore = defineStore('course', () => {
     // 授课形式
     courseType: 0,
     // 授课周期
-    courseCycle: '',
+    courseCycle: [],
+    // 课时数
+    periods: 0,
+    // 参与人数
+    participantCount: 0,
+    // 完成度
+    completionRate: 0,
     // 课程封面
     courseCover: '',
     // 课程介绍
@@ -70,7 +84,11 @@ export const useCourseStore = defineStore('course', () => {
     },
   ]);
 
+  // 课程等级列表
   const courseLevelList = ref<CourseLevel[]>();
+
+  // 授课班级列表
+  const teachingClassList = ref<GiveLessonDataType[]>();
 
   async function getCourseLevel() {
     getCourseLevelService().then(res => {
@@ -86,7 +104,7 @@ export const useCourseStore = defineStore('course', () => {
    * 将前端数据结构转为接口所需结构
    */
   function convertCourseInfoToInterface() {
-    let params;
+    let params: any;
     const {
       courseName: title,
       courseLevel,
@@ -94,13 +112,16 @@ export const useCourseStore = defineStore('course', () => {
       courseCycle,
       courseCover: cover,
       courseIntroduce: content,
-      selectedTeacher,
+      selectedTeacher: teacherId,
       viewPermission,
+      id,
     } = courseInfo;
     const [courseId = '', gradeId = '', catId = ''] = courseLevel;
 
-    // 授课周期，将日期格式转为字符串（el-picker的数据格式为["2026-03-05T16:00:00.000Z", "2026-03-06T16:00:00.000Z"]）
-    const [startTime, endTime] = courseCycle;
+    // 授课周期，将日期格式转为字符串（el-picker的数据格式为["2026-03-05T16:00:00.000Z", "2026-03-06T16:00:00.000Z"]），需要转为"2026-03-05"和"2026-03-06"
+    const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
+      item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
+    );
 
     const {
       radioVal: openType,
@@ -136,6 +157,7 @@ export const useCourseStore = defineStore('course', () => {
       startTime,
       endTime,
       cover,
+      teacherId,
       gradeId,
       openType,
       userList,
@@ -150,6 +172,10 @@ export const useCourseStore = defineStore('course', () => {
       deptCodes,
     };
 
+    if (id) {
+      params.id = id;
+    }
+
     return params;
   }
 
@@ -162,15 +188,34 @@ export const useCourseStore = defineStore('course', () => {
     // 1. 恢复课程基础信息
     courseInfo.id = data.id || '';
     courseInfo.courseName = data.title || '';
-    courseInfo.courseLevel = data.gradeArr || [];
+    courseInfo.courseLevel = data.gradeArr || [data.courseId, data.gradeId, data.catId];
     courseInfo.courseCover = data.cover || '';
     courseInfo.courseType = Number(data.isOnlineCourse);
     courseInfo.courseIntroduce = data.contentText || '';
-    courseInfo.viewPermission.radioVal = data.openType || 1;
-    courseInfo.viewPermission.selectedRole = data.userList || [];
-    courseInfo.viewPermission.selectedDepartment = data.deptCodes || [];
+    courseInfo.selectedTeacher = data.teacherId || [];
 
-    // 2. 恢复课件/目录信息
+    // 恢复授课周期，适配 el-picker
+    if (data.startTime && data.endTime) {
+      courseInfo.courseCycle = [data.startTime, data.endTime];
+    } else {
+      courseInfo.courseCycle = [];
+    }
+
+    // 2. 恢复权限设置
+    courseInfo.viewPermission.radioVal = data.openType || 1;
+    courseInfo.viewPermission.selectedRole =
+      data.userList?.map(item => {
+        return {
+          userId: item.userId,
+          realName: item.userId_dictText,
+        };
+      }) || [];
+    courseInfo.viewPermission.selectedDepartment = data.deptCodes || [];
+    courseInfo.periods = data.periods || 0;
+    courseInfo.participantCount = data.participantCount || 0;
+    courseInfo.completionRate = data.completionRate || 0;
+
+    // 3. 恢复课件/目录信息
     if (data.dirList && Array.isArray(data.dirList)) {
       coursewareInfo.value = data.dirList.map((chapter: any) => {
         return {
@@ -186,12 +231,45 @@ export const useCourseStore = defineStore('course', () => {
     }
   }
 
+  /**
+   * 重置课程信息
+   */
+  function resetCourseInfo() {
+    courseInfo.id = '';
+    courseInfo.courseName = '';
+    courseInfo.courseLevel = [];
+    courseInfo.courseCover = '';
+    courseInfo.courseType = 0;
+    courseInfo.courseIntroduce = '';
+    courseInfo.selectedTeacher = [];
+    courseInfo.courseCycle = [];
+    courseInfo.viewPermission.radioVal = 1;
+    courseInfo.viewPermission.selectedRole = [];
+    courseInfo.viewPermission.selectedDepartment = [];
+    courseInfo.periods = 0;
+    courseInfo.participantCount = 0;
+    courseInfo.completionRate = 0;
+    coursewareInfo.value = [
+      {
+        chapterName: '',
+        coursewareList: [
+          {
+            coursewareName: '',
+            coursewareFile: [],
+          },
+        ],
+      },
+    ];
+  }
+
   return {
     courseList,
     courseInfo,
     coursewareInfo,
     courseLevelList,
+    teachingClassList,
     convertCourseInfoToInterface,
     convertInterfaceToCourseInfo,
+    resetCourseInfo,
   };
 });
