@@ -1,5 +1,5 @@
 <template>
-  <div class="course-page-layout size-full overflow-y-auto hide-scrollbar">
+  <div class="course-page-layout size-full overflow-y-auto hide-scrollbar flex flex-col">
     <Course :courseInfoCardList="courseInfoCardList" />
 
     <template v-if="coursewareInfo[0]?.coursewareList?.[0]?.coursewareFile?.length">
@@ -37,7 +37,7 @@
                   <template #title>
                     <div class="collapse-header-content flex justify-between items-center">
                       <span>{{ courseware.coursewareName }}</span>
-                      <div class="btns">
+                      <div class="btns" v-if="!isPreview">
                         <template v-if="routeNameComputed === 'TeacherCourseDetail'">
                           <ElButton
                             @click="handleGotoPrepare($event, courseware)"
@@ -102,6 +102,9 @@
         </div>
       </div>
     </template>
+    <template v-else>
+      <ElEmpty class="flex-1" description="暂无内容" />
+    </template>
   </div>
 </template>
 <script setup lang="ts">
@@ -140,15 +143,17 @@ const props = withDefaults(
   {
     CourseCover: '',
     courseInfoCardList: () => [
-      { icon: CourseTimeIcon, title: '课时数', content: '10' },
-      { icon: CourseCountIcon, title: '课件数', content: '10' },
-      { icon: CourseParticipantIcon, title: '参与人数', content: '10' },
-      { icon: CourseCompletionIcon, title: '完成度', content: '10' },
+      { icon: CourseTimeIcon, title: '课时数', content: '0' },
+      { icon: CourseCountIcon, title: '课件数', content: '0' },
+      { icon: CourseParticipantIcon, title: '参与人数', content: '0' },
+      { icon: CourseCompletionIcon, title: '完成度', content: '0' },
     ],
   },
 );
 
-const emit = defineEmits<{}>();
+const emit = defineEmits<{
+  gotoGive: [courseware: any];
+}>();
 
 const activeName = ref<string | number>('');
 
@@ -189,6 +194,8 @@ watch(
 
 const routeNameComputed = computed(() => route.name);
 
+const isPreview = computed(() => route.query.preview === '1');
+
 function handleCollapseChange(activeName: CollapseModelValue) {
   // 折叠面板变化时更新选中的资源索引
   selectResourceIndex.value = 0;
@@ -212,6 +219,8 @@ function handleGotoPrepare(evt: Event, courseware) {
 function handleGotoGive(evt: Event, courseware) {
   // 停止向上传播
   evt.stopPropagation();
+
+  emit('gotoGive', courseware);
 }
 
 /**

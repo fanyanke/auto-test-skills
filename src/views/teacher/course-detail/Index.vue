@@ -1,11 +1,12 @@
 <template>
   <div class="w-full p-6 bg-white teacher-course-detail-layout rounded-2xl">
-    <CoursePage> </CoursePage>
+    <CoursePage @goto-give="handleGotoGive"> </CoursePage>
 
     <ElDialog
       top="4vh"
-      class="!w-[1000px] h-[966px] max-h-[966px] overflow-y-auto !rounded-2xl hide-scrollbar"
+      class="!w-[1000px] h-[966px] max-h-[966px] overflow-y-auto !rounded-2xl hide-scrollbar give-lesson-dialog"
       :show-close="false"
+      modal-class="give-lesson-dialog-modal"
       v-model="giveLessonDialogVisible"
     >
       <template #header>
@@ -128,7 +129,7 @@ const { personalClassNumber } = storeToRefs(userStore);
 
 const loading = ref(false);
 // 授课弹窗
-const giveLessonDialogVisible = ref(true);
+const giveLessonDialogVisible = ref(false);
 // 课堂号
 const classNumber = ref(personalClassNumber.value);
 // 是否使用个人课堂号
@@ -153,6 +154,11 @@ function getClassNumber() {
 }
 
 function startLesson() {
+  giveLessonDialogVisible.value = true;
+}
+
+function handleGotoGive(courseware: any) {
+  console.log(courseware, 'courseware');
   giveLessonDialogVisible.value = true;
 }
 
@@ -202,6 +208,12 @@ onMounted(() => {
   .copy-icon {
     &:hover {
       color: var(--el-color-primary);
+    }
+  }
+
+  :deep(.give-lesson-dialog-modal) {
+    .el-overlay-dialog {
+      overflow: hidden;
     }
   }
 }

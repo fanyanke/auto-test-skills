@@ -90,6 +90,20 @@ export const useCourseStore = defineStore('course', () => {
   // 授课班级列表
   const teachingClassList = ref<GiveLessonDataType[]>();
 
+  /**
+   * 课程资源数量计算属性
+   */
+  const courseResourceCountComputed = computed(() => {
+    return coursewareInfo.value.reduce((acc, chapter) => {
+      return (
+        acc +
+        chapter.coursewareList.reduce((acc, courseware) => {
+          return acc + courseware.coursewareFile.length;
+        }, 0)
+      );
+    }, 0);
+  });
+
   async function getCourseLevel() {
     getCourseLevelService().then(res => {
       if (res.code === 0) {
@@ -141,6 +155,11 @@ export const useCourseStore = defineStore('course', () => {
       data.title = title;
       coursewareList.forEach(courseware => {
         const { coursewareName: title, coursewareFile: fileList } = courseware;
+        // 移除id属性，替换为fileId
+        fileList.forEach(file => {
+          file.fileId = file.id;
+          delete file.id;
+        });
         data.children.push({
           title,
           fileList,
@@ -271,5 +290,7 @@ export const useCourseStore = defineStore('course', () => {
     convertCourseInfoToInterface,
     convertInterfaceToCourseInfo,
     resetCourseInfo,
+
+    courseResourceCountComputed,
   };
 });

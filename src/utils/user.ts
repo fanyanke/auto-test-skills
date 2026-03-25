@@ -2,6 +2,7 @@ import { ElMessageBox } from 'element-plus';
 import { exitLoginService } from '@/api';
 import { clearLoginSuccessInfo } from '@/utils';
 import type { Router } from 'vue-router';
+import { useImStore } from '@/stores/imStore';
 
 /**
  * 退出登录
@@ -33,6 +34,10 @@ function exitLoginFunc(router: Router) {
           if (resp.code === 0) {
             clearLoginSuccessInfo();
             done();
+
+            const imStore = useImStore();
+            imStore.logoutIM();
+
             setTimeout(() => {
               instance.confirmButtonLoading = false;
               router.push('/login');

@@ -13,6 +13,8 @@ interface SelectedUserType {
  */
 interface BCResource {
   id: string; // 资源唯一标识
+  fileId?: string;
+
   catId: string; // 分类ID
   catId_dictText: string; // 分类显示文本（如：全一册）
   title: string; // 资源标题
@@ -53,6 +55,8 @@ interface BCResource {
 interface SubjectToolResourceInfo {
   // 资源ID
   id: string;
+  fileId?: string;
+
   // 分类ID
   catId: string;
   // 分类名称（字典文本）
@@ -127,6 +131,8 @@ interface SubjectToolResourceInfo {
 interface PracticeResourceInfo {
   // 资源唯一标识ID
   id: string;
+  fileId?: string;
+
   // 资源标题
   title: string;
   // 文件类型编码（00表示练习）
@@ -159,6 +165,7 @@ interface PracticeResourceInfo {
  */
 interface CustomResource {
   id?: string;
+  fileId?: string;
   appId?: string;
   catId: string;
   catelogId?: string;
