@@ -101,7 +101,7 @@ export const themes: Record<string, Theme> = {
         950: '#09090b',
         headerBg: 'rgba(255, 255, 255, 0.4)',
         loginForm: 'rgba(255, 255, 255, 0.6)',
-        tagBg: 'rgba(2,43,154,0.10)',
+        tagBg: '#e6eaf5',
         pageBg: '#ECF2FF',
       },
       bs: {

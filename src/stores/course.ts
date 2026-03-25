@@ -126,7 +126,7 @@ export const useCourseStore = defineStore('course', () => {
       courseCycle,
       courseCover: cover,
       courseIntroduce: content,
-      selectedTeacher: teacherId,
+      selectedTeacher,
       viewPermission,
       id,
     } = courseInfo;
@@ -136,6 +136,8 @@ export const useCourseStore = defineStore('course', () => {
     const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
       item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
     );
+
+    const teacherIds = selectedTeacher.map(item => item.userId);
 
     const {
       radioVal: openType,
@@ -176,7 +178,7 @@ export const useCourseStore = defineStore('course', () => {
       startTime,
       endTime,
       cover,
-      teacherId,
+      teacherIds,
       gradeId,
       openType,
       userList,
@@ -211,7 +213,13 @@ export const useCourseStore = defineStore('course', () => {
     courseInfo.courseCover = data.cover || '';
     courseInfo.courseType = Number(data.isOnlineCourse);
     courseInfo.courseIntroduce = data.contentText || '';
-    courseInfo.selectedTeacher = data.teacherId || [];
+    courseInfo.selectedTeacher =
+      data.teacherList?.map(item => {
+        return {
+          userId: item.teacherId,
+          realName: item.teacherName,
+        };
+      }) || [];
 
     // 恢复授课周期，适配 el-picker
     if (data.startTime && data.endTime) {

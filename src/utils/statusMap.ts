@@ -1,7 +1,11 @@
-import Cover55 from '@/assets/images/course/课程封面.svg';
+import Cover55 from '@/assets/images/course/资源.svg';
 import Cover66 from '@/assets/images/course/学科工具.svg';
-import Cover00 from '@/assets/images/course/练习题.svg';
+import Cover00 from '@/assets/images/course/练习.svg';
 import Cover11 from '@/assets/images/course/PPT.svg';
+import Cover55Small from '@/assets/images/course/small-资源.svg';
+import Cover66Small from '@/assets/images/course/small-学科工具.svg';
+import Cover00Small from '@/assets/images/course/small-练习.svg';
+import CoverResourceSmall from '@/assets/images/course/small-资源.svg';
 
 /**
  * 系统资源类型映射
@@ -71,4 +75,24 @@ const CUSTOM_RESOURCE_TYPE = {
  */
 const NON_IFRAME_RESOURCE_TYPE = ['44', '100', '33'];
 
-export { SYS_RESOURCE_TYPE, SysResourceType, CUSTOM_RESOURCE_TYPE, NON_IFRAME_RESOURCE_TYPE };
+/**
+ * 资源类型小图标
+ */
+const RESOURCE_TYPE_SMALL_ICON = {
+  '55': Cover55Small,
+  '00': Cover00Small,
+  '66': Cover66Small,
+  '11': CoverResourceSmall,
+  '22': CoverResourceSmall,
+  '44': CoverResourceSmall,
+  '100': CoverResourceSmall,
+  '33': CoverResourceSmall,
+};
+
+export {
+  SYS_RESOURCE_TYPE,
+  SysResourceType,
+  CUSTOM_RESOURCE_TYPE,
+  NON_IFRAME_RESOURCE_TYPE,
+  RESOURCE_TYPE_SMALL_ICON,
+};

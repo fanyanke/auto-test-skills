@@ -17,86 +17,80 @@
         </ElInput>
       </div>
 
-      <!-- 课程大纲 -->
       <div class="mt-4 course-outline-layout">
         <div class="course-outline-list">
           <el-collapse v-model="activeName" accordion @change="handleCollapseChange">
             <div
               class="relative overflow-hidden rounded-lg course-outline-item flex flex-col gap-4"
-              v-for="(chapter, chapterIndex) in coursewareInfo"
-              :key="chapter.id || chapterIndex"
+              v-for="(courseware, index) in flatCoursewareList"
+              :key="courseware.id || index"
             >
-              <template
-                v-for="(courseware, coursewareIndex) in chapter.coursewareList"
-                :key="courseware.id || coursewareIndex"
+              <el-collapse-item
+                :title="courseware.coursewareName"
+                :name="courseware.coursewareName"
               >
-                <el-collapse-item
-                  :title="courseware.coursewareName"
-                  :name="courseware.coursewareName"
-                >
-                  <template #title>
-                    <div class="collapse-header-content flex justify-between items-center">
-                      <span>{{ courseware.coursewareName }}</span>
-                      <div class="btns" v-if="!isPreview">
-                        <template v-if="routeNameComputed === 'TeacherCourseDetail'">
-                          <ElButton
-                            @click="handleGotoPrepare($event, courseware)"
-                            class="!bg-white none-bg hover:opacity-80"
-                            type="primary"
-                            >去备课
-                          </ElButton>
-                          <ElButton @click="handleGotoGive($event, courseware)" type="primary"
-                            >开始授课</ElButton
-                          >
-                        </template>
+                <template #title>
+                  <div class="collapse-header-content flex justify-between items-center">
+                    <span>{{ courseware.coursewareName }}</span>
+                    <div class="btns" v-if="!isPreview">
+                      <template v-if="routeNameComputed === 'TeacherCourseDetail'">
+                        <ElButton
+                          @click="handleGotoPrepare($event, courseware)"
+                          class="!bg-white none-bg hover:opacity-80"
+                          type="primary"
+                          >去备课
+                        </ElButton>
+                        <ElButton @click="handleGotoGive($event, courseware)" type="primary"
+                          >开始授课</ElButton
+                        >
+                      </template>
 
-                        <template v-else-if="routeNameComputed === 'CourseDetail'">
-                          <ElButton @click="handleGotoHomework($event, courseware)" type="primary"
-                            >查看作业</ElButton
-                          >
-                        </template>
-                      </div>
+                      <template v-else-if="routeNameComputed === 'CourseDetail'">
+                        <ElButton @click="handleGotoHomework($event, courseware)" type="primary"
+                          >查看作业</ElButton
+                        >
+                      </template>
                     </div>
-                  </template>
-                  <div class="flex flex-1 course-info-layout">
-                    <!-- 资源列表 -->
+                  </div>
+                </template>
+                <div class="flex flex-1 course-info-layout">
+                  <!-- 资源列表 -->
+                  <div
+                    class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px]"
+                  >
                     <div
-                      class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px]"
+                      class="flex items-center gap-4 border-b course-resource-item min-h-24"
+                      :style="{
+                        backgroundColor: resourceIndex === selectResourceIndex ? '#f5f5f5' : '#fff',
+                      }"
+                      v-for="(resource, resourceIndex) in courseware.coursewareFile"
+                      :key="resource.id || resourceIndex"
+                      @click="selectResourceIndex = resourceIndex"
                     >
-                      <div
-                        class="flex items-center gap-4 border-b course-resource-item min-h-24"
-                        :style="{
-                          backgroundColor:
-                            resourceIndex === selectResourceIndex ? '#f5f5f5' : '#fff',
-                        }"
-                        v-for="(resource, resourceIndex) in courseware.coursewareFile"
-                        :key="resource.id || resourceIndex"
-                        @click="selectResourceIndex = resourceIndex"
-                      >
-                        <div class="ml-5 resourceCover size-10 min-w-10 min-h-10">
-                          <img
-                            class="size-full"
-                            :src="getFileCover(resource.fileType as keyof typeof SYS_RESOURCE_TYPE)"
-                            alt=""
-                          />
-                        </div>
-                        <div class="resource-info max-w-[85%] overflow-hidden">
-                          <div class="mb-1 text-2xl truncate name">{{ resource.title }}</div>
-                          <!-- <div class="type">{{ resource.type }}</div> -->
-                          <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
-                            resource.fileType_dictText
-                          }}</ElTag>
-                        </div>
+                      <div class="ml-5 resourceCover size-10 min-w-10 min-h-10">
+                        <img
+                          class="size-full"
+                          :src="getFileCover(resource.fileType as keyof typeof SYS_RESOURCE_TYPE)"
+                          alt=""
+                        />
+                      </div>
+                      <div class="resource-info max-w-[85%] overflow-hidden">
+                        <div class="mb-1 text-2xl truncate name">{{ resource.title }}</div>
+                        <!-- <div class="type">{{ resource.type }}</div> -->
+                        <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
+                          resource.fileType_dictText
+                        }}</ElTag>
                       </div>
                     </div>
-                    <!-- 资源内容 -->
-                    <div class="flex-1 p-5 course-resource-info relative">
-                      <CourseViewIframe
-                        :url="selectResourceItem?.viewUrl || selectResourceItem?.fileUrl || ''"
-                      />
-                    </div>
-                  </div> </el-collapse-item
-              ></template>
+                  </div>
+                  <!-- 资源内容 -->
+                  <div class="flex-1 p-5 course-resource-info relative">
+                    <CourseViewIframe
+                      :url="selectResourceItem?.viewUrl || selectResourceItem?.fileUrl || ''"
+                    />
+                  </div>
+                </div>
+              </el-collapse-item>
             </div>
           </el-collapse>
         </div>
@@ -121,7 +115,7 @@ import CourseParticipantIcon from '@/assets/images/home/icon/参与人数.svg';
 import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
 import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
-import { SYS_RESOURCE_TYPE, NON_IFRAME_RESOURCE_TYPE } from '@/utils/statusMap';
+import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 import type { ResourceType } from '@/types/modules/department';
 
 const route = useRoute();
@@ -159,22 +153,26 @@ const activeName = ref<string | number>('');
 
 const selectResourceIndex = ref(0);
 
-// 直接从 coursewareInfo 获取当前选中的资源
+/**
+ * 展平后的课件列表 (所有的节)
+ */
+const flatCoursewareList = computed(() => {
+  return coursewareInfo.value.flatMap(chapter => chapter.coursewareList);
+});
+
+// 直接从 flatCoursewareList 获取当前选中的资源
 const selectResourceItem = computed<ResourceType | undefined>(() => {
   if (!activeName.value) return undefined;
 
-  // 找到当前激活的章节和课件
-  for (const chapter of coursewareInfo.value) {
-    const courseware = chapter.coursewareList.find(cw => cw.coursewareName === activeName.value);
-    if (courseware) {
-      // 确保索引在有效范围内
-      if (
-        selectResourceIndex.value >= 0 &&
-        selectResourceIndex.value < courseware.coursewareFile.length
-      ) {
-        return courseware.coursewareFile[selectResourceIndex.value];
-      }
-      return undefined;
+  // 找到当前选中的课件
+  const courseware = flatCoursewareList.value.find(cw => cw.coursewareName === activeName.value);
+  if (courseware) {
+    // 确保索引在有效范围内
+    if (
+      selectResourceIndex.value >= 0 &&
+      selectResourceIndex.value < courseware.coursewareFile.length
+    ) {
+      return courseware.coursewareFile[selectResourceIndex.value];
     }
   }
 
@@ -202,6 +200,16 @@ function handleCollapseChange(activeName: CollapseModelValue) {
 }
 
 /**
+ * 查找当前课件中的第一个编创课件
+ * @param courseware 课件对象
+ */
+function findFirstBCCourseware(courseware: any) {
+  return courseware.coursewareFile?.find(
+    (item: ResourceType) => item.fileType === SysResourceType.BC,
+  );
+}
+
+/**
  * 处理去备课
  * @param evt 事件对象
  * @param courseware 课件对象
@@ -209,6 +217,13 @@ function handleCollapseChange(activeName: CollapseModelValue) {
 function handleGotoPrepare(evt: Event, courseware) {
   // 停止向上传播
   evt.stopPropagation();
+
+  // 去备课时需要找到当前课件中的第一个编创课件
+  const bcCourseware = findFirstBCCourseware(courseware);
+  if (!bcCourseware) {
+    ElMessage.warning('当前章节中缺少必要的编创课件，无法进行备课');
+    return;
+  }
 }
 
 /**

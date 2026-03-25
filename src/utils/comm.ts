@@ -1,4 +1,4 @@
-import { SYS_RESOURCE_TYPE } from './statusMap';
+import { SYS_RESOURCE_TYPE, SysResourceType } from './statusMap';
 import { HeaderParamConst } from './Const';
 import { getUnifyToken } from './storage';
 import type { UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
@@ -186,6 +186,25 @@ function asyncPriority(
     ...task,
     new Promise(resolve => setTimeout(() => resolve(defaultResult), timeout)),
   ]);
+}
+
+/**
+ * 根据传递的fileType处理文件链接
+ * @param fileType 文件类型
+ * @returns url 文件链接
+ */
+function getFileViewUrl(fileType: keyof typeof SYS_RESOURCE_TYPE): string {
+  if (!fileType || !SYS_RESOURCE_TYPE[fileType]) {
+    console.error('不支持的文件类型');
+    return '';
+  }
+
+  let viewUrl = '';
+
+  switch (fileType) {
+    default:
+      break;
+  }
 }
 
 export {

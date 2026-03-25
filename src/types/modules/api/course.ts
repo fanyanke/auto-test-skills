@@ -98,7 +98,8 @@ export interface CourseDetail {
   updateTime: string; // 更新时间
   startTime?: string; // 开始时间
   endTime?: string; // 结束时间
-  teacherId?: any[]; // 关联教师列表
+  teacherId?: any[]; // 关联教师ID列表
+  teacherList?: any[]; // 关联教师信息列表
   createBy: string; // 创建人ID
   updateBy: string; // 修改人ID
 

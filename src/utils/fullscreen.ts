@@ -8,7 +8,14 @@ interface StyleConfig {
 class FullScreen {
   private isFullScreen: boolean = false;
   private element: HTMLElement | null = null;
-  private fullscreenClass: string[] = ['z-[99]', 'w-screen', 'h-screen', 'fixed', 'inset-0'];
+  private fullscreenClass: string[] = [
+    'z-[99]',
+    'w-screen',
+    'h-screen',
+    'fixed',
+    'inset-0',
+    'max-h-full',
+  ];
   private elements: HTMLElement[] = [];
   private elementsOriginStyle: Map<number, Map<string, string>> = new Map();
 

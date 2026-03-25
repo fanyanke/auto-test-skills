@@ -3,8 +3,8 @@
     <CoursePage @goto-give="handleGotoGive"> </CoursePage>
 
     <ElDialog
-      top="4vh"
-      class="!w-[1000px] h-[966px] max-h-[966px] overflow-y-auto !rounded-2xl hide-scrollbar give-lesson-dialog"
+      align-center
+      class="!w-[1000px] max-h-[92vh] overflow-y-auto !rounded-2xl hide-scrollbar give-lesson-dialog"
       :show-close="false"
       modal-class="give-lesson-dialog-modal"
       v-model="giveLessonDialogVisible"
@@ -65,7 +65,7 @@
                 </div>
                 <div class="class-list">
                   <ElRadioGroup class="!grid grid-cols-6 gap-y-2" v-model="selectedClass">
-                    <ElRadio v-for="item in 20" :key="item" :label="item" :value="item">
+                    <ElRadio v-for="item in 2" :key="item" :label="item" :value="item">
                       {{ item }}
                     </ElRadio>
                   </ElRadioGroup>

@@ -1,3 +1,5 @@
+import { SYS_RESOURCE_TYPE } from '@/utils/statusMap';
+
 /**
  * 课程中选中的用户类型
  */
@@ -19,7 +21,7 @@ interface BCResource {
   catId_dictText: string; // 分类显示文本（如：全一册）
   title: string; // 资源标题
   fileUrl: string; // 文件下载/资源原始链接
-  fileType: string; // 文件类型编码
+  fileType: keyof typeof SYS_RESOURCE_TYPE; // 文件类型编码
   fileType_dictText: string; // 文件类型显示文本（如：编创课件）
   viewUrl: string; // 预览链接
   fileSize: string; // 文件大小（带单位，如：230.42K）
@@ -66,7 +68,7 @@ interface SubjectToolResourceInfo {
   // 文件URL
   fileUrl: string;
   // 文件类型编码
-  fileType: string;
+  fileType: keyof typeof SYS_RESOURCE_TYPE;
   // 文件类型名称（字典文本）
   fileType_dictText: string;
   // 预览URL
@@ -136,7 +138,7 @@ interface PracticeResourceInfo {
   // 资源标题
   title: string;
   // 文件类型编码（00表示练习）
-  fileType: string;
+  fileType: keyof typeof SYS_RESOURCE_TYPE;
   // 文件类型名称
   fileType_dictText: string;
   // 资源创建时间
@@ -178,7 +180,7 @@ interface CustomResource {
   // 文件名
   title: string;
   // 文件类型
-  fileType: string;
+  fileType: keyof typeof SYS_RESOURCE_TYPE;
   // 文件大小
   fileSize?: string;
   // 文件URL
