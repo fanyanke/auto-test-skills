@@ -165,6 +165,29 @@ async function copyTextToClipboard(text: string, successMsg: string = '复制成
   }
 }
 
+/**
+ * 异步任务优先级处理，总会返回最先执行结束的结果
+ * @param task 异步任务队列
+ * @param timeout 超时时间，默认10秒
+ * @param defaultResult 不理想的任务结束时返回的默认结果
+ * @returns 最先执行结束的任务结果
+ */
+function asyncPriority(
+  task: Promise<Function>[],
+  timeout: number = 10000,
+  defaultResult: any = null,
+): Promise<any> {
+  // 检测任务队列是否为有效的异步任务队列
+  if (!Array.isArray(task) || task.length === 0) {
+    throw new Error('任务队列不能为空');
+  }
+
+  return Promise.race([
+    ...task,
+    new Promise(resolve => setTimeout(() => resolve(defaultResult), timeout)),
+  ]);
+}
+
 export {
   getSysResourceType,
   getUploadConfig,
@@ -172,4 +195,5 @@ export {
   removeFieldsRecursive,
   getFileCover,
   copyTextToClipboard,
+  asyncPriority,
 };

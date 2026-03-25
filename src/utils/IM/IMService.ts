@@ -39,7 +39,7 @@ interface IMStore {
  * IMService - 腾讯云 IM 封装服务类
  */
 class IMService {
-  private chat: any; // 腾讯云 SDK 实例
+  public chat: any; // 腾讯云 SDK 实例
   private TIM: any; // 腾讯云 SDK 命名空间
   private isInitialized: boolean;
   public userID: string;

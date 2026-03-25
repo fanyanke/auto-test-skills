@@ -65,7 +65,7 @@
                 </div>
                 <div class="class-list">
                   <ElRadioGroup class="!grid grid-cols-6 gap-y-2" v-model="selectedClass">
-                    <ElRadio v-for="item in 20" :key="item" :label="item">
+                    <ElRadio v-for="item in 20" :key="item" :label="item" :value="item">
                       {{ item }}
                     </ElRadio>
                   </ElRadioGroup>
@@ -115,16 +115,19 @@ import {
   getCourseDetailService,
   getTeachingClassListService,
   getRandomClassNumberService,
+  findStartingClazzService,
+  endClazzService,
 } from '@/api';
 import useUserStore from '@/stores/user';
-import { copyTextToClipboard } from '@/utils/comm';
+import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
+import { imService } from '@/utils/IM/IMService';
 
 const route = useRoute();
 const router = useRouter();
 
 const courseStore = useCourseStore();
-const { courseInfo, coursewareInfo, teachingClassList } = storeToRefs(courseStore);
 const userStore = useUserStore();
+const { courseInfo, coursewareInfo, teachingClassList } = storeToRefs(courseStore);
 const { personalClassNumber } = storeToRefs(userStore);
 
 const loading = ref(false);
@@ -157,7 +160,66 @@ function startLesson() {
   giveLessonDialogVisible.value = true;
 }
 
-function handleGotoGive(courseware: any) {
+/**
+ * 获取群成员列表
+ * @param classNumer 课堂号
+ */
+function getImGroupMemberList(classNumer: string) {
+  if (imService.chat) {
+    return imService.chat.getGroupMemberList({
+      groupID: classNumer,
+      role: 'Member',
+      count: 100,
+      offset: 0,
+    });
+  } else {
+    return new Promise((resolve, reject) => {
+      resolve(null);
+    });
+  }
+}
+
+async function handleGotoGive(courseware: any) {
+  // 检查是否有正在授课
+  const resp = await findStartingClazzService();
+  if (resp.code === 0 && resp.data) {
+    // 有正在授课打开提示弹窗
+    ElMessageBox.confirm(`您正在「${resp.data.clazzName}」课堂中，是否下课或回到课堂？`, '提示', {
+      confirmButtonText: '下课并开始新授课',
+      cancelButtonText: '回到课堂',
+      type: 'warning',
+    })
+      .then(async () => {
+        let leaveStudentIds = [];
+        const memberList = await asyncPriority(getImGroupMemberList(resp.data.classNumber));
+        console.log(memberList, '成员列表');
+        if (memberList === null) {
+          console.warn('Error: Get group member list failed, timeout out.');
+        } else {
+          leaveStudentIds = memberList
+            ?.filter((item: any) => !item.isOnline)
+            .map((item: any) => item.userID);
+        }
+
+        // 下课并开始新授课
+        const endResp = await endClazzService({
+          clazzId: resp.data.id,
+          leaveStudentIds,
+        });
+
+        if (endResp.code === 0) {
+          ElMessage.success('已结束之前的授课');
+          giveLessonDialogVisible.value = true;
+        } else {
+          ElMessage.error(endResp.msg);
+        }
+      })
+      .catch(() => {
+        // 回到课堂
+      });
+    return;
+  }
+
   console.log(courseware, 'courseware');
   giveLessonDialogVisible.value = true;
 }

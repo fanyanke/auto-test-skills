@@ -6,6 +6,7 @@ import type {
   CourseListResponse,
   CourseDetail,
   TeachingClassListResponse,
+  FindStartingClazzResponse,
 } from '@/types/modules/api/course';
 
 function getCourseLevelService(): Promise<CourseLevelResponse> {
@@ -76,6 +77,24 @@ function getRandomClassNumberService(): Promise<BaseResponse<string>> {
   return request.post('/xxkj/api/xxkj/clazz/getClazzNumber');
 }
 
+/**
+ * 检测是否有正在授课的课程
+ */
+function findStartingClazzService(): Promise<FindStartingClazzResponse> {
+  return request.post('/xxkj/api/xxkj/clazz/findStartingClazz');
+}
+
+/**
+ * 下课
+ * @param params { 课堂id，缺勤学生id列表 }
+ */
+function endClazzService(params: {
+  clazzId: string;
+  leaveStudentIds: string[];
+}): Promise<BaseResponse> {
+  return request.post('/xxkj/api/xxkj/clazz/endClazz', params);
+}
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -86,4 +105,6 @@ export {
   updateCourseStateService,
   getTeachingClassListService,
   getRandomClassNumberService,
+  findStartingClazzService,
+  endClazzService,
 };

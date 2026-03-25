@@ -14,4 +14,5 @@ export * from './level';
 export * from './menu';
 export * from './department';
 export * from './course';
+export * from './imStore';
 export { default as useSchoolSwitchStore } from './schoolSwitch';
