@@ -2,24 +2,36 @@
   <div class="course-page-layout size-full overflow-y-auto hide-scrollbar flex flex-col">
     <Course :courseInfoCardList="courseInfoCardList" />
 
-    <template v-if="coursewareInfo[0]?.coursewareList?.[0]?.coursewareFile?.length">
+    <template v-if="hasData">
       <div class="flex items-center justify-between mt-6 search-layout">
         <span class="text-2xl text-50">课程大纲</span>
-        <ElInput class="border-radius-el-input-append !w-52" placeholder="请输入课程">
+        <ElInput
+          v-model="searchKey"
+          class="border-radius-el-input-append !w-52"
+          placeholder="请输入课程"
+          clearable
+          @keyup.enter="handleSearch"
+        >
           <template #append>
             <ElButton
               class="!bg-primary items-center justify-center flex"
               type="primary"
               :icon="Search"
+              @click="handleSearch"
             >
             </ElButton>
           </template>
         </ElInput>
       </div>
 
-      <div class="mt-4 course-outline-layout">
-        <div class="course-outline-list">
-          <el-collapse v-model="activeName" accordion @change="handleCollapseChange">
+      <div class="mt-4 course-outline-layout flex-1 flex">
+        <div class="course-outline-list flex flex-col flex-1">
+          <el-collapse
+            class="!border-none"
+            v-model="activeName"
+            accordion
+            @change="handleCollapseChange"
+          >
             <div
               class="relative overflow-hidden rounded-lg course-outline-item flex flex-col gap-4"
               v-for="(courseware, index) in flatCoursewareList"
@@ -56,12 +68,13 @@
                 <div class="flex flex-1 course-info-layout">
                   <!-- 资源列表 -->
                   <div
-                    class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px]"
+                    class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px] bg-[#fafafa]"
                   >
                     <div
                       class="flex items-center gap-4 border-b course-resource-item min-h-24"
                       :style="{
-                        backgroundColor: resourceIndex === selectResourceIndex ? '#f5f5f5' : '#fff',
+                        backgroundColor:
+                          resourceIndex === selectResourceIndex ? '#f5f5f5' : '#fafafa',
                       }"
                       v-for="(resource, resourceIndex) in courseware.coursewareFile"
                       :key="resource.id || resourceIndex"
@@ -86,13 +99,17 @@
                   <!-- 资源内容 -->
                   <div class="flex-1 p-5 course-resource-info relative">
                     <CourseViewIframe
-                      :url="selectResourceItem?.viewUrl || selectResourceItem?.fileUrl || ''"
+                      v-if="activeName === courseware.coursewareName"
+                      :selectResourceItem="selectResourceItem!"
                     />
                   </div>
                 </div>
               </el-collapse-item>
             </div>
           </el-collapse>
+          <template v-if="flatCoursewareList.length === 0">
+            <ElEmpty class="flex-1" description="暂无内容" />
+          </template>
         </div>
       </div>
     </template>
@@ -115,13 +132,15 @@ import CourseParticipantIcon from '@/assets/images/home/icon/参与人数.svg';
 import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
 import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
+import { ClassUtil } from '@/utils/ClassUtil';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 import type { ResourceType } from '@/types/modules/department';
+import type { CoursewareItem } from '@/types/modules/course';
 
 const route = useRoute();
 
 const courseStore = useCourseStore();
-const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
+const { courseInfo, coursewareInfo, BCCoursewareList } = storeToRefs(courseStore);
 
 type CourseInfoCard = {
   icon: string;
@@ -152,12 +171,23 @@ const emit = defineEmits<{
 const activeName = ref<string | number>('');
 
 const selectResourceIndex = ref(0);
+const searchKey = ref('');
+
+const hasData = computed(() => {
+  return coursewareInfo.value.some(chapter =>
+    chapter.coursewareList?.some(cw => cw.coursewareFile?.length > 0),
+  );
+});
 
 /**
  * 展平后的课件列表 (所有的节)
  */
 const flatCoursewareList = computed(() => {
-  return coursewareInfo.value.flatMap(chapter => chapter.coursewareList);
+  const list = coursewareInfo.value.flatMap(chapter => chapter.coursewareList);
+  if (!searchKey.value) return list;
+  return list.filter(cw =>
+    cw.coursewareName.toLowerCase().includes(searchKey.value.toLowerCase().trim()),
+  );
 });
 
 // 直接从 flatCoursewareList 获取当前选中的资源
@@ -194,19 +224,19 @@ const routeNameComputed = computed(() => route.name);
 
 const isPreview = computed(() => route.query.preview === '1');
 
+function handleSearch() {
+  if (searchKey.value) {
+    if (flatCoursewareList.value.length === 0) {
+      ElMessage.info('未找到相关课程');
+    }
+  } else {
+    ElMessage.warning('请输入搜索内容');
+  }
+}
+
 function handleCollapseChange(activeName: CollapseModelValue) {
   // 折叠面板变化时更新选中的资源索引
   selectResourceIndex.value = 0;
-}
-
-/**
- * 查找当前课件中的第一个编创课件
- * @param courseware 课件对象
- */
-function findFirstBCCourseware(courseware: any) {
-  return courseware.coursewareFile?.find(
-    (item: ResourceType) => item.fileType === SysResourceType.BC,
-  );
 }
 
 /**
@@ -214,16 +244,22 @@ function findFirstBCCourseware(courseware: any) {
  * @param evt 事件对象
  * @param courseware 课件对象
  */
-function handleGotoPrepare(evt: Event, courseware) {
+function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
   // 停止向上传播
   evt.stopPropagation();
 
   // 去备课时需要找到当前课件中的第一个编创课件
-  const bcCourseware = findFirstBCCourseware(courseware);
-  if (!bcCourseware) {
+  const bcCourseware = courseStore.findBCCourseware(courseware);
+
+  // 检查当前找到的编创课件是否在BCCoursewareList中
+  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+
+  if (!isBCCourseware) {
     ElMessage.warning('当前章节中缺少必要的编创课件，无法进行备课');
     return;
   }
+
+  ClassUtil.gotoBCPrepare(isBCCourseware);
 }
 
 /**
@@ -231,9 +267,25 @@ function handleGotoPrepare(evt: Event, courseware) {
  * @param evt 事件对象
  * @param courseware 课件对象
  */
-function handleGotoGive(evt: Event, courseware) {
+function handleGotoGive(evt: Event, courseware: CoursewareItem) {
   // 停止向上传播
   evt.stopPropagation();
+
+  // 去备课时需要找到当前课件中的第一个编创课件
+  const bcCourseware = courseStore.findBCCourseware(courseware);
+
+  // 检查当前找到的编创课件是否在BCCoursewareList中
+  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+
+  if (!isBCCourseware) {
+    ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
+    return;
+  }
+
+  if (!isBCCourseware || !isBCCourseware.appId) {
+    ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
+    return;
+  }
 
   emit('gotoGive', courseware);
 }
@@ -243,7 +295,7 @@ function handleGotoGive(evt: Event, courseware) {
  * @param evt 事件对象
  * @param courseware 课件对象
  */
-function handleGotoHomework(evt: Event, courseware) {
+function handleGotoHomework(evt: Event, courseware: CoursewareItem) {
   // 停止向上传播
   evt.stopPropagation();
 }

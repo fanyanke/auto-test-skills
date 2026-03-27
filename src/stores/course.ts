@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia';
-import { getCourseLevelService } from '@/api/modules/course';
+import { getCourseLevelService, getBCCoursewareDetailService } from '@/api/modules/course';
 import type { CourseLevel, CourseDetail, GiveLessonDataType } from '@/types/modules/api/course';
 import type { Chapter } from '@/types/modules/course';
-import type { ResourceType } from '@/types/modules/department';
+import type { BCResource, ResourceType } from '@/types/modules/department';
 import dayjs from 'dayjs';
+import { SysResourceType } from '@/utils/statusMap';
 
 type CourseInfo = {
   id?: string;
@@ -83,6 +84,9 @@ export const useCourseStore = defineStore('course', () => {
       ],
     },
   ]);
+
+  // 课件的编创资源信息
+  const BCCoursewareList = ref<BCResource[]>([]);
 
   // 课程等级列表
   const courseLevelList = ref<CourseLevel[]>();
@@ -203,8 +207,13 @@ export const useCourseStore = defineStore('course', () => {
   /**
    * 将接口返回结构转为前端展示结构
    */
-  function convertInterfaceToCourseInfo(data: CourseDetail) {
+  async function convertInterfaceToCourseInfo(data: CourseDetail) {
     if (!data) return;
+
+    const res = await getBCCoursewareDetailService(data.id!);
+    if (res.data && res.data.dirList) {
+      BCCoursewareList.value = collectAllFiles(res.data.dirList);
+    }
 
     // 1. 恢复课程基础信息
     courseInfo.id = data.id || '';
@@ -289,15 +298,67 @@ export const useCourseStore = defineStore('course', () => {
     ];
   }
 
+  /**
+   * 递归收集所有层级中的 fileList 数据
+   * @param {Array} dirList - 目录列表
+   * @returns {Array} 扁平化后的文件数组
+   */
+  function collectAllFiles(dirList: any[]) {
+    let allFiles: BCResource[] = [];
+
+    // 1. 检查输入是否为数组且非空
+    if (!Array.isArray(dirList)) return allFiles;
+
+    dirList.forEach(item => {
+      // 2. 如果当前节点有 fileList，将其加入结果集
+      if (item.fileList && item.fileList.length > 0) {
+        allFiles = allFiles.concat(item.fileList);
+      }
+
+      // 3. 如果当前节点有子节点，递归调用并将结果合并
+      if (item.children && item.children.length > 0) {
+        const childFiles = collectAllFiles(item.children);
+        allFiles = allFiles.concat(childFiles);
+      }
+    });
+
+    return allFiles;
+  }
+
+  /**
+   * 查找当前课件中的编创课件
+   * @param courseware 课件对象
+   */
+  function findBCCourseware(courseware: any) {
+    console.log(courseware, 'courseware');
+
+    let BC;
+    if (courseware.id) {
+      BC = BCCoursewareList.value.find(item => item.id === courseware.id);
+    }
+
+    return (
+      BC ||
+      BCCoursewareList.value.find(
+        item =>
+          courseware?.coursewareFile?.find(
+            (item: ResourceType) => item.fileType === SysResourceType.BC,
+          )?.id === item.id,
+      )
+    );
+  }
+
   return {
     courseList,
     courseInfo,
     coursewareInfo,
     courseLevelList,
+    BCCoursewareList,
     teachingClassList,
     convertCourseInfoToInterface,
     convertInterfaceToCourseInfo,
     resetCourseInfo,
+    findBCCourseware,
 
     courseResourceCountComputed,
   };

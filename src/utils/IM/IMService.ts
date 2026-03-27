@@ -3,6 +3,7 @@ import tim from '@/utils/IM/im-sdk/index'; // 引用原项目 SDK 实例
 import { Session } from '@/utils/storage';
 import { kickedOutReason } from '@/utils/IM/utils/index';
 import { ElMessage } from 'element-plus';
+import { ClassUtil } from '@/utils/ClassUtil';
 
 // SDK 相关接口定义 (基于使用情况提取)
 interface SDKResponse<T = any> {
@@ -95,6 +96,8 @@ class IMService {
       // 获取个人资料并同步到 Store
       this.chat.getMyProfile().then(({ data }: SDKResponse<UserProfile>) => {
         if (this.store) this.store.currentUserProfile = data;
+        // 动态导入以避免循环依赖
+        import('@/utils/comm').then(({ checkUserIdentity }) => checkUserIdentity());
       });
       // 触发一次会话列表拉取
       this.getConversationList();
@@ -106,11 +109,27 @@ class IMService {
       this.store.conversationList = data;
     }
   }
-
   private _onMessageReceived({ data }: { data: any[] }) {
-    console.log('[IM Service] 收到新消息:', data);
     if (this.store && this.store.handleReceiveMessage) {
       this.store.handleReceiveMessage(data);
+    }
+
+    // 收到消息代表老师发起授课，自动尝试获取群详情并跳转
+    const firstMsg = data[0];
+    if (
+      firstMsg &&
+      firstMsg.to &&
+      firstMsg.conversationType === this.TIM.TYPES.CONV_GROUP
+    ) {
+      this.chat
+        .getGroupProfile({ groupID: firstMsg.to })
+        .then((res: any) => {
+          // 调用 ClassUtil 的抽象逻辑，执行解析、埋点和跳转
+          ClassUtil.enterClassByGroupInfo(res.data.group);
+        })
+        .catch((err: any) => {
+          console.error('[IMService] 实时入课获取群详情失败:', err);
+        });
     }
   }
 

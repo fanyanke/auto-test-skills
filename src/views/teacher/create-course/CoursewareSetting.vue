@@ -140,7 +140,7 @@
                   </ElUpload>
                 </ElFormItem>
 
-                <ElFormItem class="!mb-0">
+                <ElFormItem class="">
                   <div class="flex flex-col w-full gap-4 file-list-layout">
                     <div
                       v-for="(file, fileIndex) in courseware.coursewareFile"

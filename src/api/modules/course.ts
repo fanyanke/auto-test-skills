@@ -95,6 +95,44 @@ function endClazzService(params: {
   return request.post('/xxkj/api/xxkj/clazz/endClazz', params);
 }
 
+/**
+ * 获取编创课件的详细信息
+ */
+function getBCCoursewareDetailService(id: string): Promise<BaseResponse<CourseDetail>> {
+  return request.post(`/xxkj/api/xxkj/course/courseInfo?courseId=${id}`);
+}
+
+/**
+ * 开始授课
+ * @param params { 课堂号，课件id，班级id，是否允许举手，学生屏幕锁屏 }
+ * @returns { clazzId: string } 课堂id
+ */
+function startClazzService(params: {
+  classNumber: string;
+  courseRefFileId: string;
+  departId: string;
+  hand: boolean;
+  practice: boolean;
+}): Promise<BaseResponse<string>> {
+  return request.post('/xxkj/api/xxkj/clazz/startClazz', params);
+}
+
+/**
+ * 进入课堂
+ * @param params { 课堂号 }
+ * @returns { id: 课堂id, appId: 教材id, catalogId: 目录id, fileId: 课件id }
+ */
+function enterClazzService(params: { classNumber: string }): Promise<
+  BaseResponse<{
+    id: string;
+    appId: string;
+    catalogId: string;
+    fileId: string;
+  }>
+> {
+  return request.post(`/xxkj/api/xxkj/clazz/studentJoinClazz?classNumber=${params.classNumber}`);
+}
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -107,4 +145,7 @@ export {
   getRandomClassNumberService,
   findStartingClazzService,
   endClazzService,
+  getBCCoursewareDetailService,
+  startClazzService,
+  enterClazzService,
 };

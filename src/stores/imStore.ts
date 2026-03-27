@@ -20,6 +20,13 @@ export const useImStore = defineStore(
     const imUser = ref<IMUser>({ userID: '', userSig: '' }); // 登录凭据
     const currentMessages = ref<any[]>([]); // 当前选中会话的消息列表
 
+    // 选择进入课堂的弹窗数据 (业务属性，由 IM 群组列表触发)
+    const selectEnterClassDialogData = ref<any[]>([]);
+
+    function setSelectEnterClassDialogData(data: any[]) {
+      selectEnterClassDialogData.value = data;
+    }
+
     /**
      * 重置状态 (Setup Store 需手动实现)
      */
@@ -28,6 +35,7 @@ export const useImStore = defineStore(
       currentUserProfile.value = {};
       imUser.value = { userID: '', userSig: '' };
       currentMessages.value = [];
+      selectEnterClassDialogData.value = [];
     }
 
     /**
@@ -66,8 +74,6 @@ export const useImStore = defineStore(
      */
     function handleReceiveMessage(messageList: any[]) {
       console.log('收到新消息，可以在此更新未读数或播放提示音', messageList);
-      // 示例：如果是当前会话，推入消息数组
-      // currentMessages.value.push(...messageList);
     }
 
     return {
@@ -75,6 +81,8 @@ export const useImStore = defineStore(
       currentUserProfile,
       imUser,
       currentMessages,
+      selectEnterClassDialogData,
+      setSelectEnterClassDialogData,
       $reset,
       loginIM,
       autoLogin,

@@ -19,9 +19,14 @@
       <div class="right" v-if="!isLoginPage">
         <div class="flex items-center gap-6 user-layout">
           <div v-if="isStudent()" class="h-8 search">
-            <ElInput class="border-radius-el-input-append" placeholder="请输入课堂号">
+            <ElInput
+              v-model="classNumber"
+              class="border-radius-el-input-append"
+              placeholder="请输入课堂号"
+            >
               <template #append>
                 <ElButton
+                  @click="handleEnterClazz"
                   class="!bg-primary items-center justify-center flex"
                   type="primary"
                   :icon="Search"
@@ -103,10 +108,11 @@ import {
   getUserInfo,
   getUnifyToken,
 } from '@/utils';
-import { changeBandSchoolService, getUserInfoService } from '@/api';
+import { changeBandSchoolService, getUserInfoService, enterClazzService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
 
 import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
+import { ClassUtil } from '@/utils/ClassUtil';
 
 const router = useRouter();
 const routeStore = useRouteStore();
@@ -136,6 +142,7 @@ function handleCommandFunc(command: CommandEnum) {
 }
 
 const isScrolled = ref(false);
+const classNumber = ref('');
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 0;
@@ -174,6 +181,26 @@ async function handleChangeSchool(schoolItem: TeacherSchool) {
         schoolSwitchStore.notifySchoolSwitched();
       }
       ElMessage.success(`已切换到 ${schoolItem.deptName}`);
+    }
+  } catch {
+    // 错误已由请求拦截器统一处理
+  }
+}
+
+async function handleEnterClazz() {
+  if (!classNumber.value) {
+    ElMessage.warning('请输入课堂号');
+    return;
+  }
+  try {
+    const res = await enterClazzService({ classNumber: classNumber.value });
+    if (res.code === 0 && res.data) {
+      const { appId, catalogId, id, fileId } = res.data;
+      console.log(res.data, '课堂信息');
+      ElMessage.success('进入课堂中，请稍候...');
+      setTimeout(() => {
+        ClassUtil.gotoBCGiveClass({ appId, catalogId }, id, classNumber.value, fileId);
+      }, 1000);
     }
   } catch {
     // 错误已由请求拦截器统一处理

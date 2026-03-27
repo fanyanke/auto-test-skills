@@ -17,6 +17,9 @@ interface BCResource {
   id: string; // 资源唯一标识
   fileId?: string;
 
+  subjectModule?: string;
+  dirId?: string;
+
   catId: string; // 分类ID
   catId_dictText: string; // 分类显示文本（如：全一册）
   title: string; // 资源标题
@@ -59,6 +62,9 @@ interface SubjectToolResourceInfo {
   id: string;
   fileId?: string;
 
+  appId?: string;
+  catalogId?: string;
+  dirId?: string;
   // 分类ID
   catId: string;
   // 分类名称（字典文本）
@@ -135,6 +141,10 @@ interface PracticeResourceInfo {
   id: string;
   fileId?: string;
 
+  appId?: string;
+  catalogId?: string;
+  subjectModule?: string;
+  dirId?: string;
   // 资源标题
   title: string;
   // 文件类型编码（00表示练习）
@@ -168,9 +178,11 @@ interface PracticeResourceInfo {
 interface CustomResource {
   id?: string;
   fileId?: string;
+  subjectModule?: string;
+  dirId?: string;
   appId?: string;
   catId: string;
-  catelogId?: string;
+  catalogId?: string;
   catalogList?: string[];
   courseId: string;
   gradeArr?: string[];

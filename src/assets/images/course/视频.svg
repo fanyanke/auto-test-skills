@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>编组 28备份 2</title>
+    <defs>
+        <rect id="path-1" x="0" y="0" width="40" height="40" rx="2.15536594"></rect>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="linearGradient-3">
+            <stop stop-color="#7496F0" offset="0%"></stop>
+            <stop stop-color="#3B66DA" offset="100%"></stop>
+        </linearGradient>
+        <path d="M32.9411765,11.7647059 L37.6470588,11.7647059 C38.9465524,11.7647059 40,12.8181535 40,14.1176471 L40,36.4705882 C40,38.4198285 38.4198285,40 36.4705882,40 C34.5213479,40 32.9411765,38.4198285 32.9411765,36.4705882 L32.9411765,11.7647059 L32.9411765,11.7647059 Z" id="path-4"></path>
+        <filter x="-21.3%" y="-5.3%" width="142.5%" height="110.6%" filterUnits="objectBoundingBox" id="filter-5">
+            <feGaussianBlur stdDeviation="1.5" in="SourceAlpha" result="shadowBlurInner1"></feGaussianBlur>
+            <feOffset dx="0" dy="0" in="shadowBlurInner1" result="shadowOffsetInner1"></feOffset>
+            <feComposite in="shadowOffsetInner1" in2="SourceAlpha" operator="arithmetic" k2="-1" k3="1" result="shadowInnerInner1"></feComposite>
+            <feColorMatrix values="0 0 0 0 0.00784313725   0 0 0 0 0.168627451   0 0 0 0 0.603921569  0 0 0 1 0" type="matrix" in="shadowInnerInner1"></feColorMatrix>
+        </filter>
+    </defs>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="编组-20">
+            <mask id="mask-2" fill="white">
+                <use xlink:href="#path-1"></use>
+            </mask>
+            <g id="蒙版"></g>
+            <g id="编组-21" mask="url(#mask-2)">
+                <path d="M3.52941176,40 L3.52943501,39.8517501 C1.49974414,39.3293549 2.52571135e-15,37.4868783 1.77635684e-15,35.2941176 L0,4.70588235 C0,2.1068953 2.1068953,0 4.70588235,0 L28.2352941,8.8817842e-16 C30.8342812,0 32.9411765,2.1068953 32.9411765,4.70588235 L32.941,32.941 L36.4705882,32.9411765 L36.4705882,40 L3.52941176,40 Z" id="形状结合" fill="url(#linearGradient-3)" fill-rule="nonzero"></path>
+                <g id="编组" transform="translate(8, 12)" fill="#FFFFFF" fill-rule="nonzero" opacity="0.99">
+                    <path d="M6.9912996,2.72726401 L4.62609468,0 L1.9478302,0 L4.31305142,2.72726401 L6.9912996,2.72726401 Z M13.947822,2.72726401 L11.5826008,0 L8.90435265,0 L11.2695576,2.72726401 L13.947822,2.72726401 Z M10.469569,2.72726401 L8.10434776,0 L5.42608327,0 L7.79130449,2.72726401 L10.469569,2.72726401 Z M14.9565224,0 L12.3826057,0 L14.7478269,2.72726401 L16,2.72726401 L16,1.022728 C16,0.443176806 15.5478155,0 14.9565224,0 Z M1.14782531,0 L1.04347755,0 C0.452184475,0 0,0.443176806 0,1.022728 L0,2.72726401 L3.51304653,2.72726401 L1.14782531,0 L1.14782531,0 Z M0,13.977272 C0,14.5568232 0.452184475,15 1.04347755,15 L14.9565224,15 C15.5478155,15 16,14.5568232 16,13.977272 L16,3.409088 L0,3.409088 L0,13.977272 L0,13.977272 Z M5.56522448,6.477272 C5.56522448,5.89772081 6.0521698,5.625004 6.60870203,5.625004 C6.78260409,5.625004 6.9912996,5.6590896 7.16521796,5.7613624 L11.1304327,8.011364 C11.8260898,8.38636959 11.8260898,9.3409104 11.1304327,9.71591599 L7.16521796,11.9659176 C6.9912996,12.0681904 6.81739754,12.102276 6.60870203,12.102276 C6.0521698,12.102276 5.56522448,11.8295432 5.56522448,11.250008 L5.56522448,6.477272 Z" id="形状"></path>
+                </g>
+                <g id="矩形">
+                    <use fill="#3253AC" fill-rule="evenodd" xlink:href="#path-4"></use>
+                    <use fill="black" fill-opacity="1" filter="url(#filter-5)" xlink:href="#path-4"></use>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
