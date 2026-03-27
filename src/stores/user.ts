@@ -2,40 +2,53 @@ import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
 import type { UserInfo, TeacherSchool } from '@/types/modules/user';
 
-const useUserStore = defineStore(StoreConst.PREFIX + 'user', () => {
-  const userInfo = ref<UserInfo>();
+const useUserStore = defineStore(
+  StoreConst.PREFIX + 'user',
+  () => {
+    const userInfo = ref<UserInfo>();
 
-  const token = ref<string>('');
-  const unifyToken = ref<string>('');
+    const token = ref<string>('');
+    const unifyToken = ref<string>('');
 
-  /** 当前学校编码 */
-  const deptCode = computed(() => userInfo.value?.deptCode ?? '');
+    /** 当前学校编码 */
+    const deptCode = computed(() => userInfo.value?.deptCode ?? '');
 
-  /** 当前学校名称 */
-  const school = computed(() => userInfo.value?.school ?? '');
+    /** 当前学校名称 */
+    const school = computed(() => userInfo.value?.school ?? '');
 
-  /** 教师任职学校列表 */
-  const teacherSchools = computed<TeacherSchool[]>(() => userInfo.value?.teacherSchools ?? []);
+    /** 个人课堂号 */
+    const personalClassNumber = computed(() => userInfo.value?.classNumber ?? '');
 
-  function setUserInfo(userInfoParam: UserInfo) {
-    userInfo.value = userInfoParam;
-  }
+    /** 教师任职学校列表 */
+    const teacherSchools = computed<TeacherSchool[]>(() => userInfo.value?.teacherSchools ?? []);
 
-  function setToken(tokenParam: string) {
-    token.value = tokenParam;
-    unifyToken.value = tokenParam;
-  }
+    function setUserInfo(userInfoParam: UserInfo) {
+      userInfo.value = userInfoParam;
+    }
 
-  return {
-    userInfo,
-    token,
-    unifyToken,
-    deptCode,
-    school,
-    teacherSchools,
-    setUserInfo,
-    setToken,
-  };
-});
+    function setToken(tokenParam: string) {
+      token.value = tokenParam;
+      unifyToken.value = tokenParam;
+    }
+
+    return {
+      userInfo,
+      token,
+      unifyToken,
+      deptCode,
+      school,
+      personalClassNumber,
+      teacherSchools,
+      setUserInfo,
+      setToken,
+    };
+  },
+  {
+    persist: {
+      // 存储用户信息
+      pick: ['userInfo', 'token', 'unifyToken'],
+    },
+  },
+);
 
 export default useUserStore;
