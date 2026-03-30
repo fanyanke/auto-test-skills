@@ -98,7 +98,8 @@ export interface CourseDetail {
   updateTime: string; // 更新时间
   startTime?: string; // 开始时间
   endTime?: string; // 结束时间
-  teacherId?: any[]; // 关联教师列表
+  teacherId?: any[]; // 关联教师ID列表
+  teacherList?: any[]; // 关联教师信息列表
   createBy: string; // 创建人ID
   updateBy: string; // 修改人ID
 
@@ -155,4 +156,34 @@ export interface TeachingClassListResponse extends BaseResponse {
  */
 export interface CourseListResponse extends BaseResponse {
   data: RecordsType<CourseDetail[]>;
+}
+
+/**
+ * 正在授课的课程信息
+ */
+export interface FindStartingClazzData {
+  id: string;
+  userId: string;
+  clazzName: string;
+  classNumber: string;
+  hand: number;
+  practice: number;
+  openType: number;
+  courseRefFileIds: string[];
+  createTime: string;
+  createBy: string;
+  grade: string;
+  gradeValue: string;
+  gradeValueId: string;
+  cover: string;
+  appId: string;
+  catalogId: string;
+  dirId: string;
+}
+
+/**
+ * 正在授课的课程响应
+ */
+export interface FindStartingClazzResponse extends BaseResponse {
+  data: FindStartingClazzData;
 }

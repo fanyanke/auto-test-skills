@@ -97,6 +97,7 @@ function previewCourse() {
   router.push({
     name: 'TeacherCourseDetail',
     params: { id: courseStore.courseInfo.id || 'createId' },
+    query: { preview: '1' },
   });
 }
 

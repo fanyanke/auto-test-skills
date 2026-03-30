@@ -61,9 +61,7 @@
             @clear="userListParams.params.userName = ''"
           ></ElInput>
           <ElButton type="primary" @click="handleConfirm">{{
-            courseInfo.viewPermission.selectedRole.length
-              ? `确认${courseInfo.viewPermission.selectedRole.length}项`
-              : '请勾选用户'
+            selectedPersonPage.length ? `确认${selectedPersonPage.length}项` : '请勾选用户'
           }}</ElButton>
         </div>
 
@@ -190,7 +188,11 @@ const emit = defineEmits<{}>();
 
 const dialogVisible = ref<boolean>(false);
 // 页面级的选中内容，这个只用于页面展示，只有点击确定才会将这个状态更新到store中，如果点击取消需要重置这个状态
-const selectedPersonPage = ref<SelectedUserType[]>(courseInfo.value.viewPermission.selectedRole);
+const selectedPersonPage = ref<SelectedUserType[]>(
+  props.role === 'student'
+    ? [...courseInfo.value.viewPermission.selectedRole]
+    : [...courseInfo.value.selectedTeacher],
+);
 const loading = ref<boolean>(false);
 const searchKeyword = ref<string>('');
 const userState = ref<string>('');
@@ -299,12 +301,7 @@ function updateSelectedPerson(selection: UserRecord[]) {
   const selected = selection.map((item: UserRecord) => {
     return { userId: item.id, realName: item.realName };
   });
-  if (props.role === 'student') {
-    selectedPersonPage.value = selected;
-    courseInfo.value.viewPermission.selectedRole = selected;
-  } else if (props.role === 'teacher') {
-    courseInfo.value.selectedTeacher = selected;
-  }
+  selectedPersonPage.value = selected;
 }
 
 function resetSelectedPerson() {
@@ -321,9 +318,14 @@ function handleSelect(selection: UserRecord[]) {
 }
 
 function handleConfirm() {
-  if (!courseInfo.value.viewPermission.selectedRole.length) {
+  if (!selectedPersonPage.value.length) {
     ElMessage.warning('请勾选用户');
     return;
+  }
+  if (props.role === 'student') {
+    courseInfo.value.viewPermission.selectedRole = selectedPersonPage.value;
+  } else if (props.role === 'teacher') {
+    courseInfo.value.selectedTeacher = selectedPersonPage.value;
   }
   changeDialogVisible(false);
 }
@@ -359,7 +361,7 @@ function getUserList() {
     props.role === 'teacher' ? GetCourseTeacherListService : GetUserListService;
 
   const params = userListParams.value;
-  props.role === 'teacher' && (params.params = { username: params.params.userName });
+  props.role === 'teacher' && (params.params = { userName: params.params.userName });
 
   GetListService(userListParams.value)
     .then(res => {

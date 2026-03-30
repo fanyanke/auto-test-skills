@@ -169,18 +169,11 @@ function getList() {
  * @param type 获取结束进行什么操作（edit：编辑，view：查看，copy：复制）
  */
 function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy') {
-  getCourseDetailService({ id }).then(res => {
-    if (res.code === 0) {
-      if (res.data) {
-        courseStore.convertInterfaceToCourseInfo(res.data);
-        if (type === 'edit') {
-          router.push({ name: 'CreateCourse', params: { id } });
-        } else if (type === 'view') {
-          router.push({ name: 'TeacherCourseDetail', params: { id } });
-        }
-      }
-    }
-  });
+  if (type === 'edit') {
+    router.push({ name: 'CreateCourse', params: { id } });
+  } else if (type === 'view') {
+    router.push({ name: 'TeacherCourseDetail', params: { id } });
+  }
 }
 
 /**

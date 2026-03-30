@@ -1,7 +1,11 @@
-import { SYS_RESOURCE_TYPE } from './statusMap';
+import { SYS_RESOURCE_TYPE, SysResourceType } from './statusMap';
 import { HeaderParamConst } from './Const';
-import { getUnifyToken } from './storage';
+import { getUnifyToken, getUserInfo, isStudent } from './storage';
 import type { UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
+import type { BCResource, ResourceType } from '@/types/modules/department';
+import { imService } from '@/utils/IM/IMService';
+import { ClassUtil } from './ClassUtil';
+import { useLayoutStore, useImStore } from '@/stores';
 
 /**
  * 获取系统资源映射关系
@@ -165,6 +169,128 @@ async function copyTextToClipboard(text: string, successMsg: string = '复制成
   }
 }
 
+/**
+ * 异步任务优先级处理，总会返回最先执行结束的结果
+ * @param task 异步任务队列
+ * @param timeout 超时时间，默认10秒
+ * @param defaultResult 不理想的任务结束时返回的默认结果
+ * @returns 最先执行结束的任务结果
+ */
+function asyncPriority(
+  task: Promise<Function>[],
+  timeout: number = 10000,
+  defaultResult: any = null,
+): Promise<any> {
+  // 检测任务队列是否为有效的异步任务队列
+  if (!Array.isArray(task) || task.length === 0) {
+    throw new Error('任务队列不能为空');
+  }
+
+  return Promise.race([
+    ...task,
+    new Promise(resolve => setTimeout(() => resolve(defaultResult), timeout)),
+  ]);
+}
+
+/**
+ * 检查一个路径是否已http或https开头
+ * @param url 路径
+ * @returns boolean
+ */
+function isHttpOrHttps(url: string): boolean {
+  return url.startsWith('http') || url.startsWith('https');
+}
+
+/**
+ * 根据传递的fileType处理文件链接
+ * @param fileType 文件类型
+ * @param viewType 视图类型（view：查看，give：授课）
+ * @param iframeView 是否为iframe视图（true：是，默认否）
+ * @returns url 文件链接
+ */
+function getFileViewUrl(file: ResourceType): string {
+  const fileType = file.fileType as keyof typeof SYS_RESOURCE_TYPE;
+  if (!fileType || !SYS_RESOURCE_TYPE[fileType]) {
+    console.error('不支持的文件类型');
+    return '';
+  }
+
+  let Url = '';
+
+  const { fileUrl = '', viewUrl = '', subjectModule = '' } = file;
+
+  // 内部辅助方法：处理相对路径前缀
+  const formatUrl = (u: string) => (u ? (isHttpOrHttps(u) ? u : `${location.origin}${u}`) : '');
+
+  switch (fileType) {
+    case SysResourceType.BC:
+      // BC（编创课件）类型的 URL 生成已迁移至 ClassUtil.getBCViewUrl，
+      // 请使用 ClassUtil.getBCViewUrl(resource, BCViewMode.xxx) 代替此处调用。
+      console.warn('[getFileViewUrl] BC 类型请改用 ClassUtil.getBCViewUrl 生成 URL');
+      Url = '';
+      break;
+
+    case SysResourceType.SUBJECT_TOOL:
+      Url = formatUrl(subjectModule);
+      break;
+
+    default:
+      // 其他类型（PDF, Audio, Video, Image, Office 等）统由 viewUrl 或 fileUrl 处理
+      Url = formatUrl(viewUrl || fileUrl);
+      break;
+  }
+
+  return Url;
+}
+
+/**
+ * 判断用户身份，如果是学生则需检测是否在班级中，如果在则检测是否有正在授课的班级，如果有则自动进入课堂
+ */
+async function checkUserIdentity() {
+  const userInfo = getUserInfo();
+  if (userInfo && isStudent()) {
+    if (imService.chat) {
+      // 获取加入的分组
+      const groupList = await imService.chat.getGroupList();
+      const { groupList: groupListRes } = groupList?.data || {};
+
+      console.log(groupListRes, '群组列表');
+
+      let groupListDetail: any[] = [];
+      if (groupListRes?.length) {
+        // 获取正在授课的分组
+        await Promise.all(
+          groupListRes.map((item: any) => {
+            return imService.chat
+              .getGroupProfile({ groupID: item.groupID })
+              .then((res: any) => {
+                groupListDetail.push(res.data.group);
+              })
+              .catch((err: any) => {
+                console.error('[checkUserIdentity] 获取群组详情失败:', err);
+              });
+          }),
+        );
+      }
+      if (groupListDetail.length > 1) {
+        // 有多个正在授课的分组，需要用户手动选择
+        const layoutStore = useLayoutStore();
+        const imStore = useImStore();
+
+        // 显隐控制在 layoutStore
+        layoutStore.setSelectEnterClassDialogVisible(true);
+        // 业务数据存放在 imStore
+        imStore.setSelectEnterClassDialogData(groupListDetail);
+      } else if (groupListDetail.length === 1) {
+        // 有一个正在授课的分组，自动进入课堂
+        ClassUtil.enterClassByGroupInfo(groupListDetail[0]);
+      }
+    } else {
+      console.error('[checkUserIdentity] IM服务异常');
+    }
+  }
+}
+
 export {
   getSysResourceType,
   getUploadConfig,
@@ -172,4 +298,7 @@ export {
   removeFieldsRecursive,
   getFileCover,
   copyTextToClipboard,
+  asyncPriority,
+  getFileViewUrl,
+  checkUserIdentity,
 };

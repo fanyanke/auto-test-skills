@@ -1,4 +1,4 @@
-import { CUSTOM_RESOURCE_TYPE } from '@/utils/statusMap';
+import { CUSTOM_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 
 export type FileExtType =
   | 'ppt'
@@ -276,33 +276,35 @@ export class CompleteFileChecker {
 
   /**
    * 根据传入的文件路径，检测是否为音频、视频、图片
+   * @param fileType 文件类型（key of SYS_RESOURCE_TYPE）
    * @param filePath 文件路径
    * @returns { yes: boolean, type: 具体文件类型 } - yes表示是否为支持的媒体类型，type返回具体的分类（audio/video/image）或空字符串
    */
-  public static getFileCategory(filePath: string): { yes: boolean; type: string } {
-    if (!filePath) {
-      return { yes: false, type: '' };
+  public static getFileCategory(
+    fileType: string,
+    filePath: string,
+  ): { yes: boolean; type: string; ext: string } {
+    if (!fileType) {
+      return { yes: false, type: '', ext: '' };
     }
 
     // 提取文件扩展名，先移除查询参数和哈希
     let cleanPath = filePath.split('?')?.[0]?.split('#')?.[0];
     const ext = cleanPath?.split('.').pop()?.toLowerCase() || '';
 
-    // 检查是否为音频类型
-    if (this.categoryMap.audio.includes(ext)) {
-      return { yes: true, type: 'audio' };
+    // 根据 statusMap 中的 SysResourceType 来判断
+    if (fileType === SysResourceType.AUDIO) {
+      return { yes: true, type: 'audio', ext };
     }
 
-    // 检查是否为视频类型
-    if (this.categoryMap.video.includes(ext)) {
-      return { yes: true, type: 'video' };
+    if (fileType === SysResourceType.VIDEO) {
+      return { yes: true, type: 'video', ext };
     }
 
-    // 检查是否为图片类型
-    if (this.categoryMap.image.includes(ext)) {
-      return { yes: true, type: 'image' };
+    if (fileType === SysResourceType.IMAGE) {
+      return { yes: true, type: 'image', ext };
     }
 
-    return { yes: false, type: '' };
+    return { yes: false, type: '', ext };
   }
 }

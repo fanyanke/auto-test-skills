@@ -30,7 +30,7 @@ import { useCourseStore } from '@/stores';
 import CourseCover from '@/assets/images/home/课程封面.png';
 
 const courseStore = useCourseStore();
-const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
+const { courseInfo, coursewareInfo, courseResourceCountComputed } = storeToRefs(courseStore);
 
 const props = defineProps<{
   courseInfoCardList?: { icon: string; title: string; content: string }[];
@@ -47,7 +47,7 @@ const cardList = computed(() => {
 
   const courseCount = list.find(item => item.title === '课件数');
   if (courseCount) {
-    courseCount.content = `${coursewareInfo.value.length}`;
+    courseCount.content = `${courseResourceCountComputed.value}`;
   }
 
   const participantCount = list.find(item => item.title === '参与人数');

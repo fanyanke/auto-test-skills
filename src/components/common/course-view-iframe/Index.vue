@@ -42,9 +42,16 @@ import { FullScreen } from '@element-plus/icons-vue';
 import { useIframeLoading } from '@/composables/useIframeLoading';
 import fullscreen from '@/utils/fullscreen';
 import { CompleteFileChecker }  from '@/utils/FileTypeChecker.ts';
+import type { ResourceType } from '@/types/modules/department';
+import {  getFileViewUrl } from '@/utils/comm';
+import { ClassUtil } from '@/utils/ClassUtil';
+import { useCourseStore } from '@/stores';
+import { SysResourceType } from '@/utils/statusMap';
+
+const courseStore = useCourseStore();
 
 const props = withDefaults(
-  defineProps<{ url: string; className?: string; isIframe?: boolean; fileType?: string }>(),
+  defineProps<{ selectResourceItem: ResourceType; className?: string; isIframe?: boolean; fileType?: string }>(),
   {
     className: 'size-full rounded-lg overflow-hidden bg-white',
     isIframe: true,
@@ -66,8 +73,17 @@ let urlWatch: WatchStopHandle | undefined;
 
 const fileType = computed(() => {
   let type;
-  type = CompleteFileChecker.getFileCategory(props.url);
+  type = CompleteFileChecker.getFileCategory(props.selectResourceItem?.fileType, props.selectResourceItem?.viewUrl || props.selectResourceItem?.fileUrl || '');
   return type;
+})
+
+const url = computed(() => {
+  if (props.selectResourceItem?.fileType === SysResourceType.BC) {
+    const BCCourseware = courseStore.findBCCourseware(props.selectResourceItem);
+    // iframe 嵌入预览模式：使用 ClassUtil 生成最小参数集 URL，并追加 closeResource=true 屏蔽底部工具栏
+    return ClassUtil.getBCPreviewUrl(BCCourseware);
+  }
+  return getFileViewUrl(props.selectResourceItem)
 })
 
 function handleFullScreen() {
@@ -76,13 +92,11 @@ function handleFullScreen() {
 
 onMounted(() => {
   urlWatch = watch(
-    () => props.url,
+    () => props.selectResourceItem,
     newUrl => {
       loading.value = true;
     },
   );
-
-  console.log('Iframe loaded');
 });
 
 onUnmounted(() => {

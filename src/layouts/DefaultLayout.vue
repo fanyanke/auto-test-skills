@@ -51,6 +51,8 @@
       <FooterLayout />
     </template>
   </div>
+
+  <SelectEnterClassDialog />
 </template>
 
 <script setup lang="ts">
@@ -59,6 +61,8 @@ import { storeToRefs } from 'pinia';
 import type { ElBreadcrumb } from 'element-plus';
 import HeaderLayout from '@/components/common/header/Index.vue';
 import FooterLayout from '@/components/common/footer/Index.vue';
+import SelectEnterClassDialog from '@/components/common/select-enter-class-dialog/Index.vue';
+
 import useRouteStore from '@/stores/route';
 import { viewIframeMeta } from '@/utils/StaticData';
 import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';

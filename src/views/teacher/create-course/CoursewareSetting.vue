@@ -42,23 +42,23 @@
                   class="max-w-[80%]"
                 />
                 <div class="absolute z-10 flex flex-row items-center gap-4 right-4 item-btns">
-                  <div class="up" @click="addCourseware(chapter)">
-                    <span>+</span>
+                  <div class="add" @click="addCourseware(chapter)">
+                    <ElIcon> <Plus /> </ElIcon>
                     <span>添加节</span>
                   </div>
                   <!-- 上移 -->
                   <div class="up" @click="upChapter(chapterIndex)">
-                    <span>+</span>
+                    <ElIcon> <SortUp /> </ElIcon>
                     <span>上移</span>
                   </div>
                   <!-- 下移 -->
                   <div class="down" @click="downChapter(chapterIndex)">
-                    <span>+</span>
+                    <ElIcon> <SortDown /> </ElIcon>
                     <span>下移</span>
                   </div>
                   <!-- 删除 -->
                   <div class="delete" @click="deleteChapter(chapterIndex)">
-                    <span>+</span>
+                    <ElIcon> <Delete /> </ElIcon>
                     <span>删除</span>
                   </div>
                 </div>
@@ -85,17 +85,17 @@
                     <div class="absolute z-10 flex flex-row items-center gap-4 right-4 item-btns">
                       <!-- 上移 -->
                       <div class="up" @click="sortCourseware(chapterIndex, index, 'up')">
-                        <span>+</span>
+                        <ElIcon> <SortUp /> </ElIcon>
                         <span>上移</span>
                       </div>
                       <!-- 下移 -->
                       <div class="down" @click="sortCourseware(chapterIndex, index, 'down')">
-                        <span>+</span>
+                        <ElIcon> <SortDown /> </ElIcon>
                         <span>下移</span>
                       </div>
                       <!-- 删除 -->
                       <div class="delete" @click="deleteCourseware(chapterIndex, index)">
-                        <span>+</span>
+                        <ElIcon> <Delete /> </ElIcon>
                         <span>删除</span>
                       </div>
                     </div>
@@ -140,7 +140,7 @@
                   </ElUpload>
                 </ElFormItem>
 
-                <ElFormItem class="!mb-0">
+                <ElFormItem class="">
                   <div class="flex flex-col w-full gap-4 file-list-layout">
                     <div
                       v-for="(file, fileIndex) in courseware.coursewareFile"
@@ -148,7 +148,18 @@
                       class="flex ml-[68px] items-center justify-between h-12 pr-4 courseware-info-min"
                     >
                       <div class="flex items-center w-[80%] gap-2 courseware-info pl-4">
-                        <ElTag>{{ file.fileType_dictText }}</ElTag>
+                        <ElTag size="large" class="!h-8 !pl-1 !pr-3">
+                          <div class="flex items-center gap-1 tag-content">
+                            <img
+                              class="w-6 h-6 p-1 rounded bg-white"
+                              :src="getFileTypeIcon(file.fileType)"
+                              alt=""
+                            />
+                            <span>
+                              {{ file.fileType_dictText }}
+                            </span>
+                          </div>
+                        </ElTag>
                         <ElInput
                           v-model="file.title"
                           placeholder="请输入资源名称，50 个字以内"
@@ -217,6 +228,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { SortUp, SortDown, Delete, Plus } from '@element-plus/icons-vue';
 import type { FormInstance, UploadFile, UploadFiles, UploadRawFile } from 'element-plus';
 import { storeToRefs } from 'pinia';
 import { cloneDeep, uniqueId } from 'lodash-es';
@@ -226,7 +238,12 @@ import SelectSysResourceDialog from '@/components/common/select-sys-resource-dia
 import { getSysResourceType } from '@/utils/comm';
 import { useDepartmentStore } from '@/stores';
 import type { Chapter, CoursewareItem } from '@/types/modules/course';
-import { SysResourceType, SYS_RESOURCE_TYPE, CUSTOM_RESOURCE_TYPE } from '@/utils/statusMap';
+import {
+  SysResourceType,
+  SYS_RESOURCE_TYPE,
+  CUSTOM_RESOURCE_TYPE,
+  RESOURCE_TYPE_SMALL_ICON,
+} from '@/utils/statusMap';
 import { getUploadConfig, formatSize } from '@/utils/comm';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import { GetFileInfoService } from '@/api';
@@ -460,7 +477,7 @@ async function onSuccess(response: any, file: UploadFile) {
   const temp: CustomResource = {
     title: file.name,
     fileUrl: response.data,
-    fileType,
+    fileType: fileType as keyof typeof SYS_RESOURCE_TYPE,
     catId,
     courseId,
     gradeId,
@@ -535,6 +552,13 @@ function handleCommand(
   }
 }
 
+/**
+ * 根据文件类型获取对应的图标
+ */
+function getFileTypeIcon(fileType: string) {
+  return RESOURCE_TYPE_SMALL_ICON[fileType as keyof typeof RESOURCE_TYPE_SMALL_ICON];
+}
+
 onMounted(() => {});
 </script>
 <style scoped lang="scss">
@@ -568,6 +592,11 @@ $color: #fff;
             justify-content: flex-end;
           }
         }
+
+        .el-tag {
+          background-color: var(--bg-tagBg);
+          border: none;
+        }
       }
 
       :deep(.select-system-resource-btn) {
@@ -580,6 +609,20 @@ $color: #fff;
 
       .courseware-info-min {
         background-color: $bg-color;
+      }
+
+      .add,
+      .up,
+      .down,
+      .delete {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        color: var(--el-color-primary);
+        &:hover {
+          opacity: 0.8;
+        }
       }
     }
   }

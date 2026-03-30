@@ -103,8 +103,8 @@
       <ElFormItem class="w-full" label="查看权限：">
         <div class="flex flex-col w-full gap-4 view-permission-layout">
           <ElRadioGroup v-model="formState.viewPermission.radioVal">
-            <ElRadio :label="1">完全公开</ElRadio>
-            <ElRadio :label="3">部分学员</ElRadio>
+            <ElRadio :value="1">完全公开</ElRadio>
+            <ElRadio :value="3">部分学员</ElRadio>
           </ElRadioGroup>
 
           <DepartmentRoleSelector v-show="formState.viewPermission.radioVal === 3" />
@@ -129,11 +129,26 @@
           prop="userName"
         ></ElTableColumn>
         <ElTableColumn align="center" label="姓名" prop="realName"></ElTableColumn>
+        <ElTableColumn
+          show-overflow-tooltip
+          align="center"
+          label="省"
+          prop="province"
+        ></ElTableColumn>
+        <ElTableColumn align="center" label="市" prop="city"></ElTableColumn>
+        <ElTableColumn
+          show-overflow-tooltip
+          align="center"
+          label="区"
+          prop="county"
+        ></ElTableColumn>
+        <ElTableColumn align="center" label="学校" prop="school"></ElTableColumn>
       </template>
     </SelectUserDialog>
   </div>
 </template>
 <script setup lang="ts">
+import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { Plus } from '@element-plus/icons-vue';
 import type { FormInstance, UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
@@ -145,10 +160,14 @@ import { getUploadConfig } from '@/utils/comm';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { BaseResponse } from '@/types/modules/api';
 import SelectUserDialog from '@/components/common/select-user-dialog/Index.vue';
+import { getCourseDetailService } from '@/api';
+
+const route = useRoute();
 
 const departmentStore = useDepartmentStore();
 const { courseFileList } = storeToRefs(departmentStore);
-const { courseInfo: formState } = storeToRefs(useCourseStore());
+const courseStore = useCourseStore();
+const { courseInfo: formState } = storeToRefs(courseStore);
 
 const uploadConfig = getUploadConfig(
   handleUploadSuccess,
@@ -228,15 +247,27 @@ function handlePersonClose(person: { userId: string; realName: string }) {
 onMounted(() => {
   departmentStore.getCourseFileList();
 
-  if (formState.value.courseCover) {
-    fileList.value = [
-      {
-        name: '',
-        url: formState.value.courseCover,
-        status: 'success',
-        uid: 1,
-      },
-    ];
+  if (route.params.id) {
+    const id = route.params.id as string;
+    getCourseDetailService({ id })
+      .then(res => {
+        if (res.code === 0) {
+          if (res.data) {
+            courseStore.convertInterfaceToCourseInfo(res.data);
+            if (res.data.cover) {
+              fileList.value = [
+                {
+                  name: res.data.cover,
+                  url: res.data.cover,
+                  status: 'success',
+                  uid: Date.now(),
+                },
+              ];
+            }
+          }
+        }
+      })
+      .finally(() => {});
   }
 });
 </script>
