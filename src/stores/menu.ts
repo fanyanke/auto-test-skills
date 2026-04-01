@@ -78,8 +78,23 @@ const useMenuStore = defineStore(
             name: 'CourseManage',
             icon: '',
           },
+          {
+            id: uniqueId('menu-'),
+            index: `course-record`,
+            title: '授课记录',
+            name: 'CourseRecord',
+            icon: '',
+          },
+          {
+            id: uniqueId('menu-'),
+            index: `class-practice`,
+            title: '课堂练习',
+            name: 'ClassPractice',
+            icon: '',
+          },
         ],
       },
+
       {
         id: uniqueId('menu-'),
         index: 'role-manage',

@@ -7,15 +7,18 @@
         placeholder="请输入关键词进行过滤"
         clearable
       >
+        <template v-if="inputPrefix" #prefix>
+          <ElIcon><Search /></ElIcon>
+        </template>
       </ElInput>
-      <ElButton @click="emit('reset')" circle type="primary" v-if="showReset"
+      <ElButton v-if="showReset" @click="emit('reset')" circle type="primary"
         ><ElIcon><Refresh /></ElIcon
       ></ElButton>
     </div>
 
     <ElTree
       class="flex-1 !bg-transparent w-full overflow-y-auto"
-      :data="departmentStore.courseFileList"
+      :data="props.data || departmentStore.courseFileList"
       :props="treeProps"
       node-key="value"
       :expand-on-click-node="false"
@@ -31,7 +34,7 @@
 </template>
 <script setup lang="ts">
 import { debounce } from 'lodash-es';
-import { Refresh } from '@element-plus/icons-vue';
+import { Refresh, Search } from '@element-plus/icons-vue';
 import type { TreeNodeData } from 'element-plus';
 import { useDepartmentStore } from '@/stores/department';
 
@@ -53,10 +56,13 @@ const props = withDefaults(
     };
     showSearch?: boolean;
     showReset?: boolean;
+    data?: TreeNodeData[];
+    inputPrefix?: boolean;
   }>(),
   {
     showSearch: true,
     showReset: true,
+    inputPrefix: false,
   },
 );
 

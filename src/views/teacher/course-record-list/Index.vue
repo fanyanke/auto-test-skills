@@ -1,0 +1,330 @@
+<template>
+  <div
+    class="course-record-list-layout flex flex-col flex-1 p-6 bg-white hide-scrollbar rounded-2xl overflow-auto"
+  >
+    <!-- 筛选条件 -->
+    <div class="filter-condition-container mb-6">
+      <div class="filter-row flex items-center mb-4">
+        <span class="filter-label text-gray-500 mr-4 shrink-0">等级：</span>
+        <div class="level-select-content flex flex-wrap gap-2">
+          <ElButton
+            v-for="level in levelList"
+            :key="level.id"
+            :type="params.params.grade === level.deptName ? 'primary' : ''"
+            round
+            @click="handleLevelChange(level.deptName)"
+          >
+            {{ level.deptName }}
+          </ElButton>
+        </div>
+      </div>
+      <div class="filter-row flex items-center">
+        <span class="filter-label text-gray-500 mr-4 shrink-0">班级：</span>
+        <span class="filter-value text-primary cursor-pointer font-medium">全部</span>
+      </div>
+    </div>
+
+    <!-- 授课记录列表 -->
+    <div
+      ref="listBodyRef"
+      class="course-record-list-body flex-1 pl-2 max-h-[82%] overflow-y-auto hide-scrollbar"
+    >
+      <ElTimeline v-if="teachingRecordListComputed.length > 0">
+        <ElTimelineItem
+          hide-timestamp
+          v-for="(item, index) in teachingRecordListComputed"
+          :key="item.id || index"
+        >
+          <!-- 自定义圆点 -->
+          <template #dot>
+            <div class="custom-timeline-dot"></div>
+          </template>
+
+          <div class="record-item-card mb-8">
+            <!-- Header: 标题与操作 -->
+            <div class="record-header flex items-center justify-between mb-2">
+              <h3 class="record-title text-lg font-bold text-gray-800">{{ item.clazzName }}</h3>
+              <div class="right-content flex items-center gap-4">
+                <ElIcon
+                  @click="handleDelete(item)"
+                  class="!hidden delete-icon text-gray-400 cursor-pointer hover:text-red-500"
+                >
+                  <Delete />
+                </ElIcon>
+                <span class="time">{{ item.createTime }}</span>
+              </div>
+            </div>
+
+            <!-- Meta: 授课信息 -->
+            <div class="record-meta flex items-center gap-8 text-sm text-gray-500 mb-4">
+              <div class="meta-info flex items-center">
+                <ElIcon class="mr-1"><Memo /></ElIcon>
+                <span>授课方式：课堂号 ({{ item.classNumber }})</span>
+              </div>
+              <div class="meta-info flex items-center">
+                <ElIcon class="mr-1"><Timer /></ElIcon>
+                <span>授课时长：{{ calculateDuration(item.createTime, item.finishTime) }}</span>
+              </div>
+              <div class="meta-info flex items-center">
+                <ElIcon class="mr-1"><Collection /></ElIcon>
+                <span>练习数量：{{ item.clazzWorksList?.length || 0 }}个</span>
+              </div>
+            </div>
+
+            <!-- Works: 习题列表 -->
+            <div v-if="item.clazzWorksList.length" class="works-list bg-gray-50 p-4 rounded-lg">
+              <div
+                v-for="work in item.clazzWorksList"
+                @click="goDetail(work)"
+                :key="work.id"
+                class="work-item flex items-center py-4 border-b border-gray-200 last:border-0"
+              >
+                <!-- 封面图 -->
+                <div class="work-cover w-40 h-24 rounded overflow-hidden mr-4 shrink-0">
+                  <img
+                    :src="work.cover || WORK_TYPE_NAME_TO_IMAGE[work.worksType].teachRecordCover"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+
+                <!-- 习题详情 -->
+                <div class="work-info flex-1">
+                  <div
+                    class="work-name font-medium text-gray-700 mb-12 truncate max-w-md"
+                    :title="work.practiceName"
+                  >
+                    {{ work.practiceName }}
+                  </div>
+                  <div class="work-time text-xs text-gray-400 flex items-center">
+                    <ElIcon class="mr-1"><Clock /></ElIcon>
+                    发布时间：{{ work.createTime }}
+                  </div>
+                </div>
+
+                <!-- 统计与操作 -->
+                <div class="work-stats flex items-center gap-8 mr-6 text-sm">
+                  <div class="stat-item text-gray-500">
+                    批改：<span class="text-primary font-bold"
+                      >{{ work.correctCount }}/{{ work.studentCount }}</span
+                    >
+                  </div>
+                  <div class="stat-item text-gray-500">
+                    提交：<span class="text-primary font-bold"
+                      >{{ work.submitCount }}/{{ work.studentCount }}</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ElTimelineItem>
+      </ElTimeline>
+      <ElEmpty class="h-full" v-else description="暂无授课记录" />
+    </div>
+
+    <!-- 分页 -->
+    <Pagination
+      :total="total"
+      :currentPage="params.current"
+      :pageSize="params.size"
+      @current-change="handlePageChange"
+      @size-change="handleSizeChange"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useRouter } from 'vue-router';
+import Pagination from '@/components/common/pagination/Index.vue';
+import {
+  getTeachingClassListService,
+  getTeachingRecordService,
+  deleteTeachingRecordService,
+} from '@/api';
+import type { GiveLessonDataType, TeachingRecordItem } from '@/types/modules/api/course';
+import { Delete, Memo, Timer, Collection, Clock } from '@element-plus/icons-vue';
+import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
+
+import dayjs from 'dayjs';
+
+const router = useRouter();
+
+const params = reactive({
+  current: 1,
+  size: 10,
+  params: {
+    clazzName: '',
+    departId: '',
+    grade: '',
+  },
+  t: new Date().getTime(),
+});
+const total = ref(0);
+
+const levelList = ref<GiveLessonDataType[]>([]);
+const teachingRecordList = ref<TeachingRecordItem[]>([]);
+
+const teachingRecordListComputed = computed<TeachingRecordItem[]>(() => {
+  return teachingRecordList.value;
+});
+
+/**
+ * 等级切换
+ */
+function handleLevelChange(grade: string) {
+  if (params.params.grade === grade) {
+    params.params.grade = '';
+  } else {
+    params.params.grade = grade;
+  }
+  params.current = 1;
+  getTeachingRecordList();
+}
+
+/**
+ * 计算授课时长
+ */
+function calculateDuration(start: string, finish: string) {
+  if (!start || !finish) return '--';
+  const startTime = dayjs(start);
+  const finishTime = dayjs(finish);
+  const diffMinutes = finishTime.diff(startTime, 'minute');
+  if (diffMinutes < 0) return '0分钟';
+  if (diffMinutes >= 60) {
+    const hours = Math.floor(diffMinutes / 60);
+    const mins = diffMinutes % 60;
+    return `${hours}小时${mins}分钟`;
+  }
+  return `${diffMinutes}分钟`;
+}
+
+/**
+ * 获取列表数据
+ */
+function getTeachingRecordList() {
+  getTeachingRecordService(params).then(res => {
+    if (res.code === 0) {
+      teachingRecordList.value = res.data.records || [];
+      params.current = res.data.current;
+      params.size = res.data.size;
+      total.value = res.data.total;
+    }
+  });
+}
+
+/**
+ * 跳转详情
+ */
+function goDetail(work: any) {
+  router.push({
+    name: 'TeachingRecordsDetail',
+    params: { id: work.id },
+  });
+}
+
+function handlePageChange(page: number) {
+  params.current = page;
+  getTeachingRecordList();
+}
+
+function handleSizeChange(size: number) {
+  params.size = size;
+  params.current = 1;
+  getTeachingRecordList();
+}
+
+function handleDelete(item: TeachingRecordItem) {
+  if (item.id) {
+    ElMessageBox.confirm('此操作将永久删除该授课记录，是否继续？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }).then(() => {
+      deleteTeachingRecordService(item.id).then(res => {
+        if (res.code === 0) {
+          getTeachingRecordList();
+        }
+      });
+    });
+  }
+}
+
+onMounted(() => {
+  getTeachingClassListService().then(res => {
+    levelList.value = res.data;
+    // 默认选中第一个
+    params.params.grade = res.data[0]?.deptName || '';
+  });
+
+  getTeachingRecordList();
+});
+
+defineOptions({
+  name: 'TeachingRecordsList',
+});
+</script>
+
+<style scoped lang="scss">
+.course-record-list-layout {
+  .custom-timeline-dot {
+    width: 12px;
+    height: 12px;
+    background-color: var(--el-color-primary); // 设计图中的深蓝色
+    border-radius: 50%;
+    margin-left: -2px;
+    margin-top: 4px;
+  }
+
+  :deep(.el-timeline) {
+    .el-timeline-item {
+      &:hover {
+        .delete-icon {
+          display: inline-block !important;
+        }
+        .time {
+          display: none;
+        }
+      }
+
+      .el-timeline-item__tail {
+        margin-top: 4px;
+      }
+
+      .work-item {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        &:hover {
+          .work-name {
+            color: var(--el-color-primary);
+          }
+
+          // 为封面添加一个明显的外轮廓阴影
+          .work-cover {
+            box-shadow: 0 0 12px 0 rgba(0, 0, 0, 0.2);
+          }
+        }
+      }
+    }
+    .el-timeline-item__node {
+      display: none;
+    }
+
+    .el-timeline-item__wrapper {
+      padding-left: 24px;
+    }
+
+    .el-timeline-item__tail {
+      border-left: 2px solid #e4e7ed;
+      left: 3px;
+    }
+  }
+
+  .text-primary {
+    color: var(--el-color-primary);
+  }
+
+  :deep(.common-pagination-layout) {
+    margin-top: 22px;
+  }
+}
+</style>

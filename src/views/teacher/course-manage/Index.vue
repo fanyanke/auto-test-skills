@@ -4,7 +4,7 @@
 
     <div class="flex flex-1 wrapper" v-loading="loading">
       <div
-        v-show="route.name === 'CourseManage'"
+        v-if="route.name === 'CourseManage'"
         class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full"
       >
         <div class="flex items-center justify-between course-list-header">
@@ -86,7 +86,7 @@
           </div>
         </div>
       </div>
-      <RouterView v-show="route.name !== 'CourseManage'" />
+      <RouterView v-else />
     </div>
   </div>
 </template>

@@ -21,7 +21,10 @@ import type { LevelItem } from '@/types/modules/level';
 const levelStore = useLevelStore();
 const { selectLevel } = storeToRefs(levelStore);
 
-const props = defineProps<{}>();
+const props = defineProps<{
+  clickBallback?: (level: LevelItem) => void;
+  defaultValue?: number;
+}>();
 
 const emit = defineEmits<{}>();
 
@@ -32,11 +35,28 @@ const levelList = computed(() => {
   return levelStore.levelList;
 });
 
+/**
+ * 使用watch监听levelList的变化，然后触发默认值的设置
+ */
+watch(
+  () => levelList.value,
+  () => {
+    if (props.defaultValue && levelList.value.length > props.defaultValue) {
+      selectLevelFunc(levelList.value[props.defaultValue] as LevelItem);
+    }
+  },
+);
+
 function selectLevelFunc(item: LevelItem) {
   selectLevel.value = item;
+  props.clickBallback && props.clickBallback(item);
 }
 
-onMounted(() => {});
+onMounted(() => {
+  if (props.defaultValue && levelList.value.length > props.defaultValue) {
+    selectLevelFunc(levelList.value[props.defaultValue] as LevelItem);
+  }
+});
 </script>
 <style scoped lang="scss">
 .level-layout {

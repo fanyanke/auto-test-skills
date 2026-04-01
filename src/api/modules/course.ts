@@ -7,7 +7,10 @@ import type {
   CourseDetail,
   TeachingClassListResponse,
   FindStartingClazzResponse,
+  TeachingRecordParams,
+  TeachingRecordResponse,
 } from '@/types/modules/api/course';
+import type { TeachingRecordDetailType } from '@/types/modules/course';
 
 function getCourseLevelService(): Promise<CourseLevelResponse> {
   return request.post('/xxkj/api/xxkj/depart/gradeList');
@@ -133,6 +136,42 @@ function enterClazzService(params: { classNumber: string }): Promise<
   return request.post(`/xxkj/api/xxkj/clazz/studentJoinClazz?classNumber=${params.classNumber}`);
 }
 
+/**
+ * 获取授课记录list
+ */
+function getTeachingRecordService(params: TeachingRecordParams): Promise<TeachingRecordResponse> {
+  return request.post('/xxkj/api/xxkj/works/clazzRecordPageNew', params);
+}
+
+/**
+ * 获取授课记录详情
+ */
+function getTeachingRecordDetailService(
+  id: string,
+): Promise<BaseResponse<TeachingRecordDetailType>> {
+  return request.post(`/xxkj/api/xxkj/works/clazzWorksByDepart`, { id });
+}
+
+/**
+ * 删除授课记录
+ */
+function deleteTeachingRecordService(id: string): Promise<BaseResponse<null>> {
+  return request.post(`/xxkj/api/xxkj/clazz/deleteClazz`, { clazzId: id });
+}
+
+/**
+ * 导出学生成绩
+ * @param params { 分组ID，年级ID，学生ID，册次ID }
+ */
+function exportUserWorksService(params: {
+  deptCode: string;
+  gradeId: string;
+  studentId: string;
+  volumeId: string;
+}): Promise<BaseResponse<string>> {
+  return request.post('/xxkj/api/xxkj/depart/exportUserWorks', params);
+}
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -148,4 +187,8 @@ export {
   getBCCoursewareDetailService,
   startClazzService,
   enterClazzService,
+  getTeachingRecordService,
+  getTeachingRecordDetailService,
+  deleteTeachingRecordService,
+  exportUserWorksService,
 };

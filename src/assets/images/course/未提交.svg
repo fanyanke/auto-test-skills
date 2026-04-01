@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="58px" height="52px" viewBox="0 0 58 52" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs>
+        <filter x="-3.7%" y="-3.8%" width="107.4%" height="109.2%" filterUnits="objectBoundingBox" id="filter-1">
+            <feOffset dx="0" dy="2" in="SourceAlpha" result="shadowOffsetOuter1"></feOffset>
+            <feGaussianBlur stdDeviation="3.5" in="shadowOffsetOuter1" result="shadowBlurOuter1"></feGaussianBlur>
+            <feColorMatrix values="0 0 0 0 0.0010163443   0 0 0 0 0.308310688   0 0 0 0 0.302569065  0 0 0 0.078316215 0" type="matrix" in="shadowBlurOuter1" result="shadowMatrixOuter1"></feColorMatrix>
+            <feMerge>
+                <feMergeNode in="shadowMatrixOuter1"></feMergeNode>
+                <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+        </filter>
+        <polygon id="path-2" points="0 0 30.2902927 0 30.2902927 13.5284074 0 13.5284074"></polygon>
+        <linearGradient x1="50%" y1="100%" x2="50%" y2="6.25124952e-12%" id="linearGradient-4">
+            <stop stop-color="#DDDDDD" offset="0%"></stop>
+            <stop stop-color="#CCCCCC" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50%" y1="100%" x2="50%" y2="6.25124952e-12%" id="linearGradient-5">
+            <stop stop-color="#CCCCCC" offset="0%"></stop>
+            <stop stop-color="#DDDDDD" offset="100%"></stop>
+        </linearGradient>
+        <linearGradient x1="50%" y1="100%" x2="50%" y2="6.25124952e-12%" id="linearGradient-6">
+            <stop stop-color="#CCCCCC" offset="0%"></stop>
+            <stop stop-color="#DDDDDD" offset="100%"></stop>
+        </linearGradient>
+    </defs>
+    <g id="页面-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="管理端-授课管理-课堂习题-班级详情" transform="translate(-816, -992)">
+            <g id="编组-17" transform="translate(280, 138)">
+                <g id="编组-20备份-12" filter="url(#filter-1)" transform="translate(285, 665)">
+                    <g id="优备份-2" transform="translate(260, 193)">
+                        <rect id="矩形" x="0" y="0" width="40" height="40"></rect>
+                        <g id="编组" transform="translate(4.7652, 1.6667)">
+                            <g transform="translate(0.0837, 23.1383)">
+                                <mask id="mask-3" fill="white">
+                                    <use xlink:href="#path-2"></use>
+                                </mask>
+                                <g id="Clip-4"></g>
+                                <path d="M14.5594174,13.5038232 C12.2170884,13.2270957 11.0386709,10.3842594 8.95166289,9.59412851 C6.89400211,8.81514596 4.63309073,9.83914508 2.65055888,8.63115644 C0.291460019,7.19359381 1.06756875,4.30665952 0.826418283,2.02743567 C0.7454199,1.26141827 0.31175154,0.677325868 0,0 L3.05412536,0 C3.53030529,0.579137566 3.76323853,1.32690466 4.14860972,1.96954669 C8.32044568,8.92696005 18.2511325,10.0015811 24.1392789,4.44589037 C25.4620009,3.19793273 26.3392319,1.59611734 27.1524858,0 L30.2902927,0 C30.1369325,0.375080967 29.8805214,0.659405884 29.7246457,1.04902103 C28.7329605,3.52734664 30.3860486,6.36052097 27.9484668,8.35855796 C25.8391549,10.0874649 23.2371447,8.68970607 21.0288069,9.70098778 C19.09801,10.5852606 17.9623557,13.2244531 15.7308754,13.5038232 C15.4625577,13.5374335 14.8297474,13.5357819 14.5594174,13.5038232" id="Fill-3" fill="url(#linearGradient-4)" mask="url(#mask-3)"></path>
+                            </g>
+                            <g id="编组-19" transform="translate(4.4015, 7.5)" stroke="#CCCCCC" stroke-width="1.66666667">
+                                <circle id="形状结合" cx="10.8333333" cy="10.8333333" r="10"></circle>
+                            </g>
+                            <path d="M0,13.504459 C2.13320896,11.0746082 -0.275947907,7.42751972 2.34182591,5.22823387 C4.40225372,3.49717987 6.9396161,4.83448969 9.20253987,3.91016532 C11.0331369,3.16239823 12.0833488,0.775654475 13.9734788,0.206261417 C18.0097305,-1.00957237 18.8639867,3.51939405 22.0858944,4.16310962 C24.2227928,4.58996861 26.4478167,3.65631264 28.2442032,5.34888409 C30.3904926,7.37119976 28.8230146,10.2592902 29.8577144,12.5715463 C30.0090623,12.9097963 30.2497097,13.1678606 30.3735551,13.5040461 C29.943073,13.4439274 27.6250283,13.6405022 27.2157754,13.504459 C27.0010997,13.4330968 26.3552471,11.8774565 26.1413476,11.5352426 C23.9997537,8.10938752 20.4930101,6.04751574 16.4316875,5.61000386 C10.7887163,5.00212826 5.35251736,8.41121951 3.22148848,13.504459 L0,13.504459 Z" id="Fill-7" fill="url(#linearGradient-5)"></path>
+                        </g>
+                        <rect id="矩形" stroke="#FFFFFF" stroke-width="1.66666667" fill="url(#linearGradient-6)" x="-0.833333333" y="14.1666667" width="41.6666667" height="11.6666667" rx="3.33333333"></rect>
+                        <text id="未提交" font-family="DingTalk-JinBuTi, DingTalk JinBuTi" font-size="8.33333333" font-style="italic" font-weight="normal" fill="#FFFFFF">
+                            <tspan x="7.5" y="23">未提交</tspan>
+                        </text>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

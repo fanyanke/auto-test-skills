@@ -26,7 +26,7 @@
 
       <div class="mt-4 course-outline-layout flex-1 flex">
         <div class="course-outline-list flex flex-col flex-1">
-          <el-collapse
+          <ElCollapse
             class="!border-none"
             v-model="activeName"
             accordion
@@ -37,10 +37,7 @@
               v-for="(courseware, index) in flatCoursewareList"
               :key="courseware.id || index"
             >
-              <el-collapse-item
-                :title="courseware.coursewareName"
-                :name="courseware.coursewareName"
-              >
+              <ElCollapseItem :title="courseware.coursewareName" :name="courseware.coursewareName">
                 <template #title>
                   <div class="collapse-header-content flex justify-between items-center">
                     <span>{{ courseware.coursewareName }}</span>
@@ -104,9 +101,9 @@
                     />
                   </div>
                 </div>
-              </el-collapse-item>
+              </ElCollapseItem>
             </div>
-          </el-collapse>
+          </ElCollapse>
           <template v-if="flatCoursewareList.length === 0">
             <ElEmpty class="flex-1" description="暂无内容" />
           </template>

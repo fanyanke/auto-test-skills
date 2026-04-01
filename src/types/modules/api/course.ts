@@ -1,6 +1,7 @@
 import type { BaseResponse } from './index';
 import type { RecordsType, PageParamsType } from './department';
 import type { ResourceType } from '../department';
+import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
 
 export interface CourseLevel {
   id: string;
@@ -186,4 +187,65 @@ export interface FindStartingClazzData {
  */
 export interface FindStartingClazzResponse extends BaseResponse {
   data: FindStartingClazzData;
+}
+
+/**
+ * 授课记录请求传参
+ */
+export interface TeachingRecordParams extends PageParamsType<{
+  clazzName: string;
+  departId: string;
+  grade: string;
+}> {}
+
+/**
+ * 授课记录作业Item
+ */
+export interface TeachingRecordWorksItem {
+  id: string;
+  clazzId: string;
+  worksType: keyof typeof WORK_TYPE_NAME_TO_IMAGE;
+  clazzName: string;
+  practiceName: string;
+  subjectModule: string;
+  createTime: string;
+  grade: string;
+  departId: string;
+  departName: string;
+  submitCount: number;
+  studentCount: number;
+  correctCount: number;
+  correctStatus: number;
+  content: string;
+  cover: string;
+}
+
+/**
+ * 授课记录Item
+ */
+export interface TeachingRecordItem {
+  id: string;
+  userId: string;
+  clazzName: string;
+  classNumber: string;
+  hand: number;
+  practice: number;
+  openType: number;
+  courseRefFileIds: string[];
+  createTime: string;
+  finishTime: string;
+  createBy: string;
+  grade: string;
+  gradeValue: string;
+  gradeValueId: string;
+  cover: string;
+  clazzWorksList: TeachingRecordWorksItem[];
+  dirId: string;
+}
+
+/**
+ * 授课记录响应
+ */
+export interface TeachingRecordResponse extends BaseResponse {
+  data: RecordsType<TeachingRecordItem[]>;
 }
