@@ -10,6 +10,17 @@ import Cover55Small from '@/assets/images/course/small-资源.svg';
 import Cover66Small from '@/assets/images/course/small-学科工具.svg';
 import Cover00Small from '@/assets/images/course/small-练习.svg';
 import CoverResourceSmall from '@/assets/images/course/small-资源.svg';
+import CoverTeach00 from '@/assets/images/home/课程封面.png';
+
+import ScoreVeryGood from '@/assets/images/course/优.svg';
+import ScoreGood from '@/assets/images/course/良.svg';
+import ScoreMedium from '@/assets/images/course/中.svg';
+import ScoreUnSubmit from '@/assets/images/course/未提交.svg';
+
+import ClassUnassigned from '@/assets/images/course/未分班.svg';
+import ClassInProgress from '@/assets/images/course/进行中.svg';
+import ClassNotStarted from '@/assets/images/course/未开始.svg';
+// import ClassCompleted from '@/assets/images/course/已完结.svg';
 
 /**
  * 系统资源类型映射
@@ -123,6 +134,70 @@ const BC_PATH_PARAMS = {
   },
 };
 
+/**
+ * 班级进度背景色
+ */
+const CLASS_PROGRESS_BG_COLOR = {
+  未分班: {
+    icon: ClassUnassigned,
+    bg: '#6780c2',
+  },
+  进行中: {
+    icon: ClassInProgress,
+    bg: '#022b9a',
+  },
+  未开始: {
+    icon: ClassNotStarted,
+    bg: '#4c96ff',
+  },
+  已完结: {
+    // icon: ClassCompleted,
+    icon: '',
+    bg: '#bdbdbd',
+  },
+};
+
+/**
+ * 成绩文本与显示图片映射
+ */
+const SCORE_TEXT_TO_IMAGE = {
+  未提交: ScoreUnSubmit,
+  优: ScoreVeryGood,
+  良: ScoreGood,
+  中: ScoreMedium,
+};
+
+/**
+ * 作业类型名称与封面映射
+ */
+const WORK_TYPE_NAME_TO_IMAGE = {
+  // 学科工具
+  0: {
+    name: '学科工具',
+    cover: Cover66,
+    // 授课记录封面
+    teachRecordCover: '',
+  },
+  // 随堂练
+  1: {
+    name: '页面级随堂练',
+    cover: Cover00,
+    teachRecordCover: CoverTeach00,
+  },
+  // 练习
+  2: {
+    name: '练习',
+    cover: Cover55,
+    teachRecordCover: '',
+  },
+  // 表单
+  3: {
+    name: '表单',
+    cover: Cover55,
+    teachRecordCover: '',
+  },
+};
+
 export {
   SYS_RESOURCE_TYPE,
   SysResourceType,
@@ -131,4 +206,7 @@ export {
   RESOURCE_TYPE_SMALL_ICON,
   BC_PATH,
   BC_PATH_PARAMS,
+  CLASS_PROGRESS_BG_COLOR,
+  SCORE_TEXT_TO_IMAGE,
+  WORK_TYPE_NAME_TO_IMAGE,
 };

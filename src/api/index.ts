@@ -4,3 +4,4 @@ export * from './modules/course';
 export * from './modules/competition';
 export * from './modules/level';
 export * from './modules/department';
+export * from './modules/class';

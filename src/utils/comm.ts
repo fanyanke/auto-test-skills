@@ -6,6 +6,7 @@ import type { BCResource, ResourceType } from '@/types/modules/department';
 import { imService } from '@/utils/IM/IMService';
 import { ClassUtil } from './ClassUtil';
 import { useLayoutStore, useImStore } from '@/stores';
+import { CompleteFileChecker } from './FileTypeChecker';
 
 /**
  * 获取系统资源映射关系
@@ -291,6 +292,90 @@ async function checkUserIdentity() {
   }
 }
 
+/**
+ * 智能下载工具函数（优化版）
+ * @param filePath 文件完整路径
+ * @param customFileName 可选：下载后的文件名
+ */
+async function smartDownload(filePath: string, customFileName?: string) {
+  // 1. 校验路径是否存在
+  if (!filePath || typeof filePath !== 'string') {
+    console.warn('下载失败：文件路径无效');
+    // 这里可以替换为 UI 组件提示，如：message.warning('文件路径不存在')
+    return;
+  }
+
+  // 2. 提取并校验扩展名
+  // 移除查询参数和哈希，确保拿到纯净的后缀
+  const cleanPath = filePath.split('?')?.[0]?.split('#')?.[0];
+  const ext = cleanPath?.split('.').pop()?.toLowerCase() || '';
+
+  if (!ext) {
+    console.warn('下载失败：无法识别文件格式');
+    return;
+  }
+
+  // 3. 确定最终保存的文件名
+  // 如果路径中也解析不到文件名，则给定默认值
+  const pathFileName = cleanPath?.split('/').pop();
+  const finalFileName = customFileName || pathFileName || `file_${Date.now()}.${ext}`;
+
+  // 4. 利用枚举类判定大类
+  const category = CompleteFileChecker.getFileBigCategory(ext);
+
+  // 5. 定义需要使用 Blob 强制下载的类型（浏览器易直接打开的类型）
+  const forceBlobCategories = ['image', 'video', 'audio', 'pdf'];
+
+  if (forceBlobCategories.includes(category)) {
+    try {
+      const response = await fetch(filePath);
+
+      // 检查 HTTP 响应状态（如 404, 500 等）
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const blob = await response.blob();
+
+      // 校验 Blob 内容是否为空
+      if (blob.size === 0) {
+        throw new Error('文件内容为空');
+      }
+
+      const blobUrl = window.URL.createObjectURL(blob);
+      triggerDownload(blobUrl, finalFileName);
+
+      // 延迟释放，确保下载动作已触发
+      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+    } catch (error) {
+      // 捕获跨域 (CORS) 或 网络错误
+      console.error('Blob下载拦截，尝试降级普通下载:', error);
+      // 即使 Blob 失败，也要尝试最后一次普通下载
+      triggerDownload(filePath, finalFileName);
+    }
+  } else {
+    // Office 文档或未知格式，直接 a 链接下载
+    triggerDownload(filePath, finalFileName);
+  }
+}
+
+/**
+ * 内部封装：底层的 a 标签触发器
+ */
+function triggerDownload(url: string, fileName: string) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+
+  // 解决跨域情况下 download 属性失效的问题，强制新开窗口
+  link.target = '_blank';
+  link.style.display = 'none';
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 export {
   getSysResourceType,
   getUploadConfig,
@@ -301,4 +386,5 @@ export {
   asyncPriority,
   getFileViewUrl,
   checkUserIdentity,
+  smartDownload,
 };

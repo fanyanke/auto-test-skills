@@ -29,15 +29,13 @@
       v-if="!loading"
     >
       <ElTooltip :content="isFullScreen ? '退出全屏' : '全屏'">
-        <FullScreen class="size-full" />
+        <img :src="isFullScreen ? ExitFullScreen : FullScreen" alt="" class="size-full">
       </ElTooltip>
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import { type WatchStopHandle } from 'vue';
-
-import { FullScreen } from '@element-plus/icons-vue';
 
 import { useIframeLoading } from '@/composables/useIframeLoading';
 import fullscreen from '@/utils/fullscreen';
@@ -47,6 +45,8 @@ import {  getFileViewUrl } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { useCourseStore } from '@/stores';
 import { SysResourceType } from '@/utils/statusMap';
+import FullScreen from '@/assets/images/comm/全屏.svg';
+import ExitFullScreen from '@/assets/images/comm/缩小.svg';
 
 const courseStore = useCourseStore();
 

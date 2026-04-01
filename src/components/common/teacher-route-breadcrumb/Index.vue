@@ -29,7 +29,9 @@ const routeStore = useRouteStore();
 
 const displayBreadcrumbs = computed<BreadcrumbItem[]>(() => {
   const extraItems = routeStore.extraBreadcrumbs;
-  const matched = route.matched.filter(record => record.name !== 'TeacherHome');
+  const matched = route.matched.filter(
+    record => record.name !== 'TeacherHome' && record.meta.breadcrumb !== false,
+  );
   const result: BreadcrumbItem[] = [];
 
   const baseItems = matched.map((record, index) => {
@@ -59,12 +61,10 @@ function onBreadcrumbClick(item: BreadcrumbItem) {
   }
 
   routeStore.clearExtraBreadcrumbs();
-  router.push({ path: item.path });
+  router.push({ path: item.path, state: item.state });
 }
 
-onMounted(() => {
-  console.log(displayBreadcrumbs.value);
-});
+onMounted(() => {});
 </script>
 <style scoped lang="scss">
 .teacher-route-breadcrumb-layout {

@@ -219,6 +219,81 @@ export const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: 'course-record',
+        name: 'CourseRecord',
+        component: () => import('@/views/teacher/course-record/Index.vue'),
+        redirect: { name: 'TeachingRecordsList' },
+        meta: {
+          title: '授课记录',
+          roles: ['teacher'],
+          // 是否内部路由组件
+          internal: true,
+          menuActiveIndex: 'course-record',
+        },
+        children: [
+          {
+            path: '', // 默认访问父路径时显示列表
+            name: 'TeachingRecordsList',
+            component: () => import('@/views/teacher/course-record-list/Index.vue'),
+            meta: { title: '授课记录', breadcrumb: false, menuActiveIndex: 'course-record' }, // 列表页自己通常不重复出现在面包屑末尾
+          },
+          {
+            path: 'detail/:id',
+            name: 'TeachingRecordsDetail',
+            component: () => import('@/views/teacher/course-record-detail/Index.vue'),
+            meta: { title: '查看作业', menuActiveIndex: 'course-record' },
+            props: true,
+          },
+        ],
+      },
+
+      {
+        path: 'class-practice',
+        name: 'ClassPractice',
+        component: () => import('@/views/teacher/class-practice/Index.vue'),
+        redirect: { name: 'ClassPracticeListRoot' },
+        meta: {
+          title: '课堂练习',
+          roles: ['teacher'],
+          // 是否内部路由组件
+          internal: true,
+          menuActiveIndex: 'class-practice',
+        },
+
+        children: [
+          {
+            path: '',
+            name: 'ClassPracticeListRoot',
+            component: () => import('@/views/teacher/class-practice/pages/Index.vue'),
+            meta: { title: '课堂练习', breadcrumb: false, menuActiveIndex: 'class-practice' },
+            redirect: { name: 'ClassPracticeList' },
+            children: [
+              {
+                path: '',
+                name: 'ClassPracticeList',
+                component: () => import('@/views/teacher/class-practice/pages/List.vue'),
+                meta: { title: '课堂练习', breadcrumb: false, menuActiveIndex: 'class-practice' },
+              },
+              {
+                path: ':id',
+                name: 'ClassPracticeDetail',
+                component: () => import('@/views/teacher/class-practice/pages/Detail.vue'),
+                meta: { title: '班级详情', breadcrumb: true, menuActiveIndex: 'class-practice' },
+                props: true,
+              },
+              {
+                path: ':id/student-practice/:studentId?',
+                name: 'StudentPractice',
+                component: () => import('@/views/teacher/class-practice/pages/StudentPractice.vue'),
+                meta: { title: '学生练习', breadcrumb: true, menuActiveIndex: 'class-practice' },
+                props: true,
+              },
+            ],
+          },
+        ],
+      },
+
+      {
         path: 'role-manage',
         name: 'RoleManage',
         component: () => import('@/views/teacher/role-manage/Index.vue'),
