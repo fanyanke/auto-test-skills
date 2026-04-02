@@ -37,7 +37,9 @@
 
     <!-- 工具栏 -->
     <div class="detail-toolbar flex items-center justify-between mb-4 pb-4">
-      <ElCheckbox v-model="checkedAll" @change="handleSelectedAll" label="全选" />
+      <!-- <ElCheckbox v-model="checkedAll" @change="handleSelectedAll" label="全选" /> -->
+      <!-- 空占位 -->
+      <div></div>
       <div class="flex items-center gap-4">
         <ElInput
           v-model="searchKey"
@@ -115,11 +117,11 @@
               :key="student.id"
               class="student-row flex items-center p-4 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-none"
             >
-              <ElCheckbox
+              <!-- <ElCheckbox
                 @change="(val: CheckboxValueType) => handleStudentChecked(val as boolean, student)"
                 v-model="student.checked"
                 class="!mr-4"
-              />
+              /> -->
 
               <div class="student-main flex-1 flex items-center gap-48">
                 <div class="w-32 truncate text-sm">{{ student.userName }}</div>
