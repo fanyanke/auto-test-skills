@@ -103,12 +103,14 @@
 
                 <!-- 统计与操作 -->
                 <div class="work-stats flex items-center gap-8 mr-6 text-sm">
-                  <div class="stat-item text-gray-500">
+                  <div class="stat-item text-gray-500 flex items-center gap-2">
+                    <img :src="correctIcon" alt="" class="size-4" />
                     批改：<span class="text-primary font-bold"
                       >{{ work.correctCount }}/{{ work.studentCount }}</span
                     >
                   </div>
-                  <div class="stat-item text-gray-500">
+                  <div class="stat-item text-gray-500 flex items-center gap-2">
+                    <img :src="submitIcon" alt="" class="size-4" />
                     提交：<span class="text-primary font-bold"
                       >{{ work.submitCount }}/{{ work.studentCount }}</span
                     >
@@ -144,6 +146,8 @@ import {
 import type { GiveLessonDataType, TeachingRecordItem } from '@/types/modules/api/course';
 import { Delete, Memo, Timer, Collection, Clock } from '@element-plus/icons-vue';
 import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
+import correctIcon from '@/assets/images/course/批改.svg';
+import submitIcon from '@/assets/images/course/提交.svg';
 
 import dayjs from 'dayjs';
 
