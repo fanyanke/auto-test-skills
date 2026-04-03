@@ -55,9 +55,10 @@
                       </template>
 
                       <template v-else-if="routeNameComputed === 'CourseDetail'">
-                        <ElButton @click="handleGotoHomework($event, courseware)" type="primary"
+                        <!-- 暂时隐藏，等待产品明确需求逻辑 -->
+                        <!-- <ElButton @click.stop="handleGotoHomework(courseware)" type="primary"
                           >查看作业</ElButton
-                        >
+                        > -->
                       </template>
                     </div>
                   </div>
@@ -292,10 +293,7 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
  * @param evt 事件对象
  * @param courseware 课件对象
  */
-function handleGotoHomework(evt: Event, courseware: CoursewareItem) {
-  // 停止向上传播
-  evt.stopPropagation();
-}
+function handleGotoHomework(courseware: CoursewareItem) {}
 
 onMounted(() => {});
 </script>

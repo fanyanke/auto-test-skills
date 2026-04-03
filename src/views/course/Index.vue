@@ -3,7 +3,7 @@
     <!-- 课程列表 -->
     <div
       v-show="route.name === 'Course'"
-      class="w-full p-6 overflow-y-auto course-main hide-scrollbar"
+      class="w-full p-6 overflow-y-auto course-main hide-scrollbar flex flex-col"
     >
       <!-- 顶部布局 -->
       <div class="flex justify-between top-layout">
@@ -20,11 +20,11 @@
         </div>
         <!-- 筛选下拉布局 -->
         <div class="w-40 filter-layout">
-          <ElSelect v-model="selectedOption">
+          <ElSelect clearable placeholder="等级筛选" v-model="selectedOption">
             <ElOption
-              v-for="option in optionList"
-              :key="option.value"
-              :label="option.label"
+              v-for="option in courseLevelList"
+              :key="option.id"
+              :label="option.title"
               :value="option.value"
             />
           </ElSelect>
@@ -37,28 +37,29 @@
           v-for="courseInfo in courseInfoList"
           :key="courseInfo.id"
         >
-          <div class="cover w-[333px] h-[187px] relative">
-            <img :src="courseInfo.cover" alt="" />
+          <div class="cover w-[333px] h-[187px] relative rounded-lg overflow-hidden">
+            <img class="size-full" :src="courseInfo.cover || CourseCoverImg" alt="" />
             <div
               class="absolute flex items-center justify-center w-12 h-6 text-sm text-white tag top-2 right-2"
             >
-              {{ courseInfo.courseType }}
+              {{ courseInfo.state ? '自创' : '平台' }}
             </div>
           </div>
           <div class="flex flex-col justify-between flex-1 info">
-            <div class="max-w-full mt-4 text-2xl title text-50 text-ellipsis">
-              {{ courseInfo.name }}
+            <div class="max-w-full mt-4 text-xl title text-50 text-ellipsis">
+              {{ courseInfo.title }}
             </div>
-            <div class="max-w-full mt-3 msg text-l text-100 text-ellipsis-2">
-              {{ courseInfo.msg }}
+            <div class="max-w-full mt-3 msg text-base text-100 text-ellipsis-2">
+              {{ courseInfo.content }}
             </div>
-            <!-- 进度 -->
             <div class="flex items-center mt-4 text-sm progress text-200">
-              <span class="flex items-center gap-[2px]"
-                ><TimeIcon class="size-4" />{{ courseInfo.lesson }}课时</span
+              <span class="flex items-center gap-[2px]">
+                <!-- 此处的值为临时显示用，并非真实课时数 -->
+                <TimeIcon class="size-4" />{{ courseInfo.counts }}课时</span
               >
-              <span class="flex items-center gap-[2px] ml-3"
-                ><PrecentIcon class="size-4" />完成度: {{ courseInfo.progress }}</span
+              <span class="flex items-center gap-[2px] ml-3">
+                <!-- 此处的值为临时显示用，并非真实完成度 -->
+                <PrecentIcon class="size-4" />完成度: {{ courseInfo.faceChance }}%</span
               >
               <ElButton class="ml-auto" type="primary" @click="handleViewDetails(courseInfo)"
                 >查看详情</ElButton
@@ -67,90 +68,30 @@
           </div>
         </div>
       </div>
+
+      <ElEmpty class="flex-1" v-if="!courseInfoList.length" description="暂无课程"></ElEmpty>
     </div>
 
     <RouterView />
   </div>
 </template>
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import { useRouter, useRoute } from 'vue-router';
 import CourseCoverImg from '@/assets/images/home/课程封面.png';
 import PrecentIcon from '@/components/icons/Precent.vue';
 import TimeIcon from '@/components/icons/Time.vue';
+import { useCourseStore } from '@/stores';
+import { getCourseListService } from '@/api';
+import type { CourseListParams, CourseDetail } from '@/types/modules/api/course';
 
 type BtnInfo = {
   id: number;
   name: string;
 };
 
-type CourseInfo = {
-  id: number;
-  name: string;
-  cover: string;
-  courseType: '平台' | '自创';
-  msg: string;
-  // 课时
-  lesson: number;
-  // 完成度
-  progress: string;
-};
-
-const COURSELIST: CourseInfo[] = [
-  {
-    id: 1,
-    name: '课程一',
-    cover: CourseCoverImg,
-    courseType: '平台',
-    msg: '本课程全面介绍计算机科学的核心概念，涵盖算法、数据结构、操作系统等基础知识。',
-    lesson: 24,
-    progress: '20%',
-  },
-  {
-    id: 2,
-    name: '课程二',
-    cover: CourseCoverImg,
-    courseType: '自创',
-    msg: '本课程全面介绍计算机科学的核心概念，涵盖算法、数据结构、操作系统等基础知识。',
-    lesson: 24,
-    progress: '20%',
-  },
-  {
-    id: 3,
-    name: '课程三',
-    cover: CourseCoverImg,
-    courseType: '平台',
-    msg: '本课程全面介绍计算机科学的核心概念，涵盖算法、数据结构、操作系统等基础知识。',
-    lesson: 24,
-    progress: '20%',
-  },
-  {
-    id: 4,
-    name: '课程四',
-    cover: CourseCoverImg,
-    courseType: '自创',
-    msg: '本课程全面介绍计算机科学的核心概念，涵盖算法、数据结构、操作系统等基础知识。',
-    lesson: 24,
-    progress: '20%',
-  },
-  {
-    id: 5,
-    name: '课程五',
-    cover: CourseCoverImg,
-    courseType: '平台',
-    msg: '这是一门课程',
-    lesson: 24,
-    progress: '20%',
-  },
-  {
-    id: 6,
-    name: '课程六',
-    cover: CourseCoverImg,
-    courseType: '自创',
-    msg: '这是一门课程',
-    lesson: 24,
-    progress: '20%',
-  },
-];
+const courseStore = useCourseStore();
+const { courseLevelList } = storeToRefs(courseStore);
 
 const router = useRouter();
 const route = useRoute();
@@ -158,6 +99,16 @@ const route = useRoute();
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
+
+const params = reactive<CourseListParams>({
+  current: 1,
+  size: 10,
+  params: {
+    title: '',
+    level: '',
+  },
+  t: new Date().getTime(),
+});
 
 const loading = ref(true);
 
@@ -168,21 +119,29 @@ const btnInfoList = ref<BtnInfo[]>([
   { id: 2, name: '教师自创' },
 ]);
 
-const selectedOption = ref<number>(1);
-const optionList = ref([
-  { value: 1, label: '等级筛选' },
-  { value: 2, label: '选项二' },
-  { value: 3, label: '选项三' },
-]);
+const selectedOption = ref<string>();
+
+const courseList = ref<CourseDetail[]>([]);
 
 const courseInfoList = computed(() => {
-  let filteredCourseList: CourseInfo[] = [];
+  let filteredCourseList: CourseDetail[] = [];
   if (currentBtnIndex.value === 0) {
-    filteredCourseList = COURSELIST;
+    filteredCourseList = courseList.value.filter(courseInfo => {
+      return courseInfo.gradeId === selectedOption.value || !selectedOption.value;
+    });
   } else if (currentBtnIndex.value === 1) {
-    filteredCourseList = COURSELIST.filter(courseInfo => courseInfo.courseType === '平台');
+    // 由于目前接口未明确，暂时使用state(是否发布)区分平台课程和教师自创
+    filteredCourseList = courseList.value.filter(
+      courseInfo =>
+        courseInfo.state === 1 &&
+        (courseInfo.gradeId === selectedOption.value || !selectedOption.value),
+    );
   } else if (currentBtnIndex.value === 2) {
-    filteredCourseList = COURSELIST.filter(courseInfo => courseInfo.courseType === '自创');
+    filteredCourseList = courseList.value.filter(
+      courseInfo =>
+        courseInfo.state === 0 &&
+        (courseInfo.gradeId === selectedOption.value || !selectedOption.value),
+    );
   }
   setTimeout(() => {
     loading.value = false;
@@ -198,11 +157,25 @@ function handleBtnClick(btnInfo: BtnInfo) {
   currentBtnIndex.value = btnInfo.id;
 }
 
-function handleViewDetails(courseInfo: CourseInfo) {
+function handleViewDetails(courseInfo: CourseDetail) {
   router.push({ name: 'CourseDetail', params: { id: String(courseInfo.id) } });
 }
 
-onMounted(() => {});
+function getCourseList() {
+  getCourseListService(params).then(res => {
+    if (res.code === 0) {
+      courseList.value = res.data?.records || [];
+    }
+  });
+}
+
+onMounted(() => {
+  if (!courseLevelList.value?.length) {
+    courseStore.getCourseLevel();
+  }
+
+  getCourseList();
+});
 </script>
 <style scoped lang="scss">
 .course-layout {

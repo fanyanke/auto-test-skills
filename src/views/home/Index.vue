@@ -169,7 +169,7 @@ const isDev = import.meta.env.DEV;
 const router = useRouter();
 
 // 暂时不开放的路由
-const notOpenRouteList = ['/exam-center', '/mistake-book', '/my-learning', '/course'];
+const notOpenRouteList = ['/exam-center', '/mistake-book', '/my-learning'];
 const state = reactive({
   questionBankParams: {
     current: 1,
@@ -182,9 +182,9 @@ const state = reactive({
 });
 const gotoMoreClickMap = {
   '/course': () => {
-    ElMessage.warning('课程正在开发中，敬请期待');
-    // router.push('/course');
-    return;
+    router.push('/course');
+    // ElMessage.warning('课程正在开发中，敬请期待');
+    // return;
   },
   '/exam-center': () => {
     ElMessage.warning('考试中心正在开发中，敬请期待');

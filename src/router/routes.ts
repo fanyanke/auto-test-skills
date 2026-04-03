@@ -48,6 +48,7 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           title: '课程详情',
         },
+        props: true,
       },
     ],
   },
