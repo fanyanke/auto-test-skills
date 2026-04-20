@@ -182,7 +182,11 @@ const state = reactive({
 });
 const gotoMoreClickMap = {
   '/course': () => {
-    router.push('/course');
+    if (isDev) {
+      router.push('/course');
+    } else {
+      ElMessage.warning('课程正在开发中，敬请期待');
+    }
     // ElMessage.warning('课程正在开发中，敬请期待');
     // return;
   },

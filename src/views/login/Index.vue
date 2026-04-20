@@ -187,9 +187,11 @@ function loginSubmitFunc() {
 
             if (code === 0 && userInfoData) {
               // 如果未激活直接提示不进行后续操作
-              if (!userInfoData.isActivate && !isTeacher()) {
-                ElMessage.error('账号未激活，请先激活账号');
-                return;
+              if (!isTeacher(userInfoData)) {
+                if (!userInfoData.isActivate) {
+                  ElMessage.error('账号未激活，请先激活账号');
+                  return;
+                }
               }
             }
 
