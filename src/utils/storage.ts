@@ -198,9 +198,11 @@ export const listUserRoles = () => {
 /**
  * 判断当前用户是否是老师
  */
-export const isTeacher = () => {
-  const userInfo = getUserInfo();
-  return userInfo?.roles?.includes('teacher');
+export const isTeacher = (userInfo?: any) => {
+  const uInfo = userInfo || getUserInfo();
+  // return uInfo?.roles?.includes('teacher');
+  // 暂时教师身份改为超级管理员
+  return uInfo?.roles?.includes('sa');
 };
 
 /**
