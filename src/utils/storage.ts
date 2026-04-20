@@ -200,7 +200,9 @@ export const listUserRoles = () => {
  */
 export const isTeacher = () => {
   const userInfo = getUserInfo();
-  return userInfo?.roles?.includes('teacher');
+  // return userInfo?.roles?.includes('teacher');
+  // 暂时教师身份改为超级管理员
+  return userInfo?.roles?.includes('sa');
 };
 
 /**
