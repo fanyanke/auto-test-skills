@@ -94,11 +94,13 @@ import { isAccountValid } from '@/utils/validate';
 import { encrypt } from '@/utils/CryptoUtil';
 import { ResponseCode } from '@/utils/Const';
 import useUserStore from '@/stores/user';
+import { useImStore } from '@/stores/imStore';
 import {
   storageLoginSuccessInfo,
   getRememberPassword,
   storageRememberPassword,
   clearRememberPassword,
+  isTeacher,
 } from '@/utils/storage';
 import { formatAxis } from '@/utils';
 import ProtocolDialog from '@/components/common/protocol-content/ProtocolDialog.vue';
@@ -109,6 +111,8 @@ import {
 } from '@/utils/protocolContent';
 
 const userStore = useUserStore();
+const imStore = useImStore();
+
 const router = useRouter();
 const route = useRoute();
 
@@ -183,9 +187,11 @@ function loginSubmitFunc() {
 
             if (code === 0 && userInfoData) {
               // 如果未激活直接提示不进行后续操作
-              if (!userInfoData.isActivate) {
-                ElMessage.error('账号未激活，请先激活账号');
-                return;
+              if (!isTeacher(userInfoData)) {
+                if (!userInfoData.isActivate) {
+                  ElMessage.error('账号未激活，请先激活账号');
+                  return;
+                }
               }
             }
 
@@ -198,10 +204,26 @@ function loginSubmitFunc() {
               clearRememberPassword();
             }
 
+            // 登录im
+            imStore
+              .loginIM({
+                userID: data.id,
+                userSig: data.userSig,
+              })
+              .then(res => {
+                console.log('im登录成功', res);
+              })
+              .catch(err => {
+                console.log('im登录失败', err);
+                ElMessage.error('IM登录失败，请重新登录');
+                return;
+              });
+
             // 登录成功将用户信息与token存储到store
             userStore.setUserInfo(data);
             userStore.setToken(data.token);
             storageLoginSuccessInfo(data, data.token);
+
             // 获取redirect
             const redirect = route.query.redirect || '/';
             // 跳转到首页

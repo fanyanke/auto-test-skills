@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
 import router from '@/router';
+import type { BreadcrumbItem } from '@/types/breadcrumb';
 
 const useRouteStore = defineStore(
   StoreConst.PREFIX + 'route',
@@ -16,11 +17,24 @@ const useRouteStore = defineStore(
       return (router.currentRoute.value.meta?.internal as boolean) || false;
     });
 
+    const extraBreadcrumbs = ref<BreadcrumbItem[]>([]);
+
+    function setExtraBreadcrumbs(items: BreadcrumbItem[]) {
+      extraBreadcrumbs.value = items;
+    }
+
+    function clearExtraBreadcrumbs() {
+      extraBreadcrumbs.value = [];
+    }
+
     return {
       isLoginPage,
       isHomePage,
       isTeacherRoute,
       isInternalRoute,
+      extraBreadcrumbs,
+      setExtraBreadcrumbs,
+      clearExtraBreadcrumbs,
     };
   },
   {},

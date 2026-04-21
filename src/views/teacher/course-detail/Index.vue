@@ -1,0 +1,350 @@
+<template>
+  <div class="w-full p-6 bg-white teacher-course-detail-layout rounded-2xl">
+    <CoursePage @goto-give="handleGotoGive"> </CoursePage>
+
+    <ElDialog
+      align-center
+      class="!w-[1000px] max-h-[88vh] overflow-y-auto !rounded-2xl hide-scrollbar give-lesson-dialog"
+      :show-close="false"
+      modal-class="give-lesson-dialog-modal"
+      v-model="giveLessonDialogVisible"
+    >
+      <template #header>
+        <div class="flex items-center justify-between header-layout">
+          <div class="flex items-center gap-2 class-number">
+            <span class="font-semibold">课堂号：{{ classNumber }}</span>
+            <ElTooltip content="复制" placement="top">
+              <ElIcon
+                class="cursor-pointer copy-icon"
+                color="#666"
+                @click="copyTextToClipboard(classNumber)"
+              >
+                <CopyDocument />
+              </ElIcon>
+            </ElTooltip>
+          </div>
+          <div class="flex items-center gap-2 change-class-number">
+            <ElCheckbox
+              v-model="usePersonalClassNumber"
+              label="使用个人课堂号"
+              @change="getClassNumber"
+            ></ElCheckbox>
+
+            <ElTooltip>
+              <ElIcon color="#666">
+                <WarningFilled />
+              </ElIcon>
+
+              <template #content>
+                <div class="tooltip-content">
+                  课堂号的使用方法（个人课堂号为您的专属课堂号）：
+                  <br />
+                  1、选择班级，班级中的学生可以通过输入课堂号登录，直接进入课堂。
+                  <br />
+                  2、未选择班级，将无法使用课堂号进行登录，学生需要先使用账号登录后才能使用课堂号。
+                </div>
+              </template>
+            </ElTooltip>
+          </div>
+        </div>
+      </template>
+
+      <template #default>
+        <div class="course-info flex flex-col gap-5">
+          <div class="course-cover w-full h-[536px] rounded-xl overflow-hidden">
+            <img class="size-full" :src="courseInfo.courseCover" alt="" />
+          </div>
+          <div class="select-give-class">
+            <ElCard>
+              <div
+                class="card-layout flex flex-col justify-between min-h-[68px] gap-1 give-class-card"
+              >
+                <div class="flex items-center justify-between title">
+                  <span class="text-lg">选择授课班级 </span>
+                  <ElSelect v-model="selectedLevel" class="!w-40 h-9">
+                    <ElOption
+                      v-for="option in teachingClassList"
+                      :key="option.id"
+                      :label="option.deptName"
+                      :value="option.id"
+                    ></ElOption>
+                  </ElSelect>
+                </div>
+                <div class="class-list flex">
+                  <ElRadioGroup
+                    v-if="selectLevelClassList.length"
+                    class="!grid grid-cols-6 gap-y-2 w-full"
+                    v-model="selectedClass"
+                  >
+                    <ElRadio
+                      v-for="classInfo in selectLevelClassList"
+                      :key="classInfo.id"
+                      :label="classInfo.id"
+                      :value="classInfo.id"
+                    >
+                      {{ classInfo.deptName }}
+                    </ElRadio>
+                  </ElRadioGroup>
+                  <ElEmpty v-else description="暂无班级" :image-size="100" class="flex-1 !p-0" />
+                </div>
+              </div>
+            </ElCard>
+          </div>
+          <div class="class-manage">
+            <ElCard>
+              <div class="card-layout min-h-[68px] class-manage-card flex flex-col justify-between">
+                <div class="text-lg title">课堂管理</div>
+                <div class="manage-btns">
+                  <ElCheckbox v-model="allowHandUp" label="允许学生举手" />
+                  <ElCheckbox v-model="allowScreenLock" label="学生屏幕锁屏" />
+                </div>
+              </div>
+            </ElCard>
+          </div>
+        </div>
+      </template>
+
+      <template #footer>
+        <div class="footer-layout flex items-center justify-center gap-4 mt-4">
+          <ElButton
+            class="w-[240px] !h-12 !rounded-xl !text-xl"
+            plain
+            type="primary"
+            @click="giveLessonDialogVisible = false"
+            >取消</ElButton
+          >
+          <ElButton class="w-[240px] !h-12 !rounded-xl !text-xl" type="primary" @click="startLesson"
+            >开始授课</ElButton
+          >
+        </div>
+      </template>
+    </ElDialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { WarningFilled, CopyDocument } from '@element-plus/icons-vue';
+import { useRoute, useRouter } from 'vue-router';
+import { storeToRefs } from 'pinia';
+import CoursePage from '@/components/common/course/CoursePage.vue';
+import { useCourseStore } from '@/stores';
+import {
+  getCourseDetailService,
+  getTeachingClassListService,
+  getRandomClassNumberService,
+  findStartingClazzService,
+  endClazzService,
+  startClazzService,
+} from '@/api';
+import useUserStore from '@/stores/user';
+import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
+import { ClassUtil } from '@/utils/ClassUtil';
+import { imService } from '@/utils/IM/IMService';
+import type { ResourceType } from '@/types/modules/department';
+
+const route = useRoute();
+const router = useRouter();
+
+const courseStore = useCourseStore();
+const userStore = useUserStore();
+const { courseInfo, coursewareInfo, teachingClassList } = storeToRefs(courseStore);
+const { personalClassNumber } = storeToRefs(userStore);
+
+const loading = ref(false);
+// 授课弹窗
+const giveLessonDialogVisible = ref(false);
+// 课堂号
+const classNumber = ref(personalClassNumber.value);
+// 是否使用个人课堂号
+const usePersonalClassNumber = ref(true);
+// 选中的班级
+const selectedClass = ref<string>('');
+// 默认选中的等级
+const selectedLevel = ref<string>('');
+// 允许举手
+const allowHandUp = ref(true);
+// 学生屏幕锁屏
+const allowScreenLock = ref(false);
+// 当前授课的课件
+const currentCourseware = ref<ResourceType | null>(null);
+
+const selectLevelClassList = computed(() => {
+  return teachingClassList.value?.find(item => item.id === selectedLevel.value)?.children || [];
+});
+
+function getClassNumber() {
+  if (usePersonalClassNumber.value) {
+    classNumber.value = personalClassNumber.value;
+    return;
+  }
+  getRandomClassNumberService()
+    .then(res => {
+      if (res.code === 0) {
+        classNumber.value = res.data || personalClassNumber.value;
+      }
+    })
+    .catch(() => {
+      classNumber.value = personalClassNumber.value;
+    });
+}
+
+async function startLesson() {
+  if (!currentCourseware.value) {
+    ElMessage.error('请选择要授课的课件');
+    return;
+  }
+
+  const BCCourseware = courseStore.findBCCourseware(currentCourseware.value);
+  if (!BCCourseware) {
+    ElMessage.error('课件格式不支持授课');
+    return;
+  }
+  // 发起开始授课请求
+  const resp = await startClazzService({
+    classNumber: classNumber.value,
+    courseRefFileId: BCCourseware.id,
+    departId: selectedClass.value,
+    hand: allowHandUp.value,
+    practice: allowScreenLock.value,
+  });
+
+  if (resp.code === 0 && resp.data) {
+    // 成功
+    ElMessage.success('进入课堂中，请稍候');
+    setTimeout(() => {
+      ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
+    }, 1000);
+  } else {
+    // 失败
+    ElMessage.error(resp.msg || '开始授课失败，请稍后重试或联系管理员');
+  }
+}
+
+/**
+ * 获取群成员列表
+ * @param classNumer 课堂号
+ */
+function getImGroupMemberList(classNumer: string) {
+  if (imService.chat) {
+    return imService.chat.getGroupMemberList({
+      groupID: classNumer,
+      role: 'Member',
+      count: 100,
+      offset: 0,
+    });
+  } else {
+    return new Promise((resolve, reject) => {
+      resolve(null);
+    });
+  }
+}
+
+async function handleGotoGive(courseware: ResourceType) {
+  // 检查是否有正在授课
+  const resp = await findStartingClazzService();
+  if (resp.code === 0 && resp.data) {
+    // 有正在授课打开提示弹窗
+    ElMessageBox.confirm(`您正在「${resp.data.clazzName}」课堂中，是否下课或回到课堂？`, '提示', {
+      confirmButtonText: '下课并开始新授课',
+      cancelButtonText: '回到课堂',
+      type: 'warning',
+      distinguishCancelAndClose: true,
+    })
+      .then(async () => {
+        let leaveStudentIds = [];
+        const memberList = await asyncPriority([getImGroupMemberList(resp.data.classNumber)]);
+        if (memberList === null) {
+          console.warn('Error: Get group member list failed, timeout out.');
+        } else {
+          leaveStudentIds = memberList?.data?.memberList
+            ?.filter((item: any) => !item.isOnline)
+            .map((item: any) => item.userID);
+        }
+
+        // 下课并开始新授课
+        const endResp = await endClazzService({
+          clazzId: resp.data.id,
+          leaveStudentIds,
+        });
+
+        if (endResp.code === 0) {
+          currentCourseware.value = courseware;
+
+          ElMessage.success('已结束之前的授课');
+          giveLessonDialogVisible.value = true;
+        } else {
+          ElMessage.error(endResp.msg);
+        }
+      })
+      .catch((action: 'close' | 'cancel') => {
+        // 点击取消按钮回到课堂
+        if (action === 'cancel') {
+          ClassUtil.gotoBCGiveClass(resp.data, resp.data?.id, resp.data?.classNumber ?? '');
+        }
+      });
+  } else {
+    currentCourseware.value = courseware;
+
+    giveLessonDialogVisible.value = true;
+  }
+}
+
+onMounted(() => {
+  loading.value = true;
+  // 优先检查courseInfo中的id是否与路由中params的id一致
+  if (courseInfo.value.id === route.params.id || route.params.id === 'createId') {
+    loading.value = false;
+  } else {
+    if (!route.params.id) {
+      // 没有参数调回课程列表
+      router.push({ name: 'CourseManage' });
+      return;
+    }
+    const id = route.params.id as string;
+    getCourseDetailService({ id })
+      .then(res => {
+        if (res.code === 0) {
+          if (res.data) {
+            courseStore.convertInterfaceToCourseInfo(res.data);
+          }
+        }
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  }
+
+  getTeachingClassListService().then(res => {
+    if (res.code === 0) {
+      if (res.data.length > 0) {
+        teachingClassList.value = res.data;
+        selectedLevel.value = res.data[0]?.id || '';
+      }
+    }
+  });
+
+  getClassNumber();
+});
+</script>
+
+<style scoped lang="scss">
+.teacher-course-detail-layout {
+  :deep(.course-page-layout) {
+    .cover {
+      min-width: 425px;
+    }
+  }
+
+  .copy-icon {
+    &:hover {
+      color: var(--el-color-primary);
+    }
+  }
+
+  :deep(.give-lesson-dialog-modal) {
+    .el-overlay-dialog {
+      overflow: hidden;
+    }
+  }
+}
+</style>

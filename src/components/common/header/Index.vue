@@ -19,9 +19,14 @@
       <div class="right" v-if="!isLoginPage">
         <div class="flex items-center gap-6 user-layout">
           <div v-if="isStudent()" class="h-8 search">
-            <ElInput class="border-radius-el-input-append" placeholder="请输入课堂号">
+            <ElInput
+              v-model="classNumber"
+              class="border-radius-el-input-append"
+              placeholder="请输入课堂号"
+            >
               <template #append>
                 <ElButton
+                  @click="handleEnterClazz"
                   class="!bg-primary items-center justify-center flex"
                   type="primary"
                   :icon="Search"
@@ -32,7 +37,10 @@
           </div>
 
           <!-- 教师当前学校展示 -->
-          <div v-if="isTeacher() && localUserInfo?.school" class="current-school-tag flex items-center gap-1">
+          <div
+            v-if="isTeacher() && localUserInfo?.school"
+            class="current-school-tag flex items-center gap-1"
+          >
             <ElIcon class="text-primary"><OfficeBuilding /></ElIcon>
             <span class="current-school-name text-sm">{{ localUserInfo.school }}</span>
           </div>
@@ -92,11 +100,19 @@ import { storeToRefs } from 'pinia';
 import { ref, onMounted, onUnmounted } from 'vue';
 import useRouteStore from '@/stores/route';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
-import { isTeacher, isStudent, exitLoginFunc, storageLoginSuccessInfo, getUserInfo, getUnifyToken } from '@/utils';
-import { changeBandSchoolService, getUserInfoService } from '@/api';
+import {
+  isTeacher,
+  isStudent,
+  exitLoginFunc,
+  storageLoginSuccessInfo,
+  getUserInfo,
+  getUnifyToken,
+} from '@/utils';
+import { changeBandSchoolService, getUserInfoService, enterClazzService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
 
 import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
+import { ClassUtil } from '@/utils/ClassUtil';
 
 const router = useRouter();
 const routeStore = useRouteStore();
@@ -126,6 +142,7 @@ function handleCommandFunc(command: CommandEnum) {
 }
 
 const isScrolled = ref(false);
+const classNumber = ref('');
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 0;
@@ -144,7 +161,7 @@ onUnmounted(() => {
 // 从登录页跳转后（首次登录）从 Local 同步一次，保证顶栏学校等展示
 watch(
   () => router.currentRoute.value.name,
-  (name) => {
+  name => {
     if (name !== 'Login') syncLocalUserInfo();
   },
 );
@@ -170,13 +187,36 @@ async function handleChangeSchool(schoolItem: TeacherSchool) {
   }
 }
 
+async function handleEnterClazz() {
+  if (!classNumber.value) {
+    ElMessage.warning('请输入课堂号');
+    return;
+  }
+  try {
+    const res = await enterClazzService({ classNumber: classNumber.value });
+    if (res.code === 0 && res.data) {
+      const { appId, catalogId, id, fileId } = res.data;
+      console.log(res.data, '课堂信息');
+      ElMessage.success('进入课堂中，请稍候...');
+      setTimeout(() => {
+        ClassUtil.gotoBCGiveClass({ appId, catalogId }, id, classNumber.value, fileId);
+      }, 1000);
+    }
+  } catch {
+    // 错误已由请求拦截器统一处理
+  }
+}
+
 onMounted(() => {
   syncLocalUserInfo();
 });
 
-watch(() => schoolSwitchStore.switchTick, () => {
-  syncLocalUserInfo();
-});
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    syncLocalUserInfo();
+  },
+);
 </script>
 <style lang="scss" scoped>
 .header-layout {

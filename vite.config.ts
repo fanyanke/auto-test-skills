@@ -12,7 +12,7 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
   const env = loadEnv(mode.mode, process.cwd());
 
   return {
-    base: '/aistudy/',
+    base: env.VITE_APP_BASE_PATH,
     plugins: [
       vue(),
       AutoImport({

@@ -7,6 +7,8 @@ import pinia from './stores';
 import './assets/styles/tailwind.css';
 import './assets/styles/index.scss';
 import 'element-plus/dist/index.css';
+import ElementPlus from 'element-plus';
+import zhCn from 'element-plus/es/locale/lang/zh-cn'; // 引入中文包
 
 // 加载主题
 import { loadTheme } from './utils/theme';
@@ -23,7 +25,9 @@ const app = createApp(App);
 
 app.use(router);
 app.use(pinia);
-
+app.use(ElementPlus, {
+  locale: zhCn,
+});
 // 全局注册 LoadingIframe 组件
 app.component('LoadingIframe', LoadingIframe);
 

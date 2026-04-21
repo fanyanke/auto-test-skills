@@ -8,7 +8,7 @@ import { request } from '../request';
  * 获取ai工具列表
  */
 function getAiToolsService() {
-  return request.post('/xxkj/api/ai/subjectTool/list');
+  return request.post('/xxkj/api/ai/subjectTool/list', {});
 }
 
 // 获取题库训练列表

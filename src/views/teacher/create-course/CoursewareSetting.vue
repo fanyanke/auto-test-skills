@@ -1,0 +1,670 @@
+<template>
+  <div
+    v-loading="uploadLoading"
+    class="courseware-setting-layout relative flex-1 p-6 pb-[68px] overflow-hidden bg-white hide-scrollbar rounded-2xl"
+  >
+    <div class="max-h-full overflow-y-auto courseware-setting-container hide-scrollbar">
+      <div class="pb-4 border-b border-gray-200 courseware-setting-header">
+        <div class="text-2xl courseware-setting-title">课件设置</div>
+        <div class="flex flex-col mt-3 courseware-setting-tips text-200">
+          <span
+            >1、目录由章和课件构成，课件为最小可学单位，有编创课件、练习、学科工具、资源四种类型；章为多个课件的集合，可将课程中的若干课件进行分类。</span
+          >
+          <span>2、每个课程最多添加200课件，单个课件可传大小1G。</span>
+        </div>
+      </div>
+      <div
+        class="flex items-center pt-8 courseware-setting-content"
+        :class="{ '!items-start': formChapters.length >= 1 }"
+      >
+        <div class="left-tip">添加章：</div>
+        <div class="flex-1 right-content" :class="{ '-mt-2.5': formChapters.length >= 1 }">
+          <ElForm
+            class="flex flex-col gap-4"
+            ref="formRef"
+            :rules="formRules"
+            :model="{ chapters: formChapters }"
+          >
+            <div
+              class="chapter-item"
+              v-for="(chapter, chapterIndex) in formChapters"
+              :key="chapterIndex"
+            >
+              <ElFormItem
+                class="relative input-form-item"
+                :prop="`chapters.${chapterIndex}.chapterName`"
+                :rules="formRules.chapterName"
+              >
+                <ElInput
+                  v-model="chapter.chapterName"
+                  placeholder="请输入章名称，50个字以内"
+                  maxlength="50"
+                  class="max-w-[80%]"
+                />
+                <div class="absolute z-10 flex flex-row items-center gap-4 right-4 item-btns">
+                  <div class="add" @click="addCourseware(chapter)">
+                    <ElIcon> <Plus /> </ElIcon>
+                    <span>添加节</span>
+                  </div>
+                  <!-- 上移 -->
+                  <div class="up" @click="upChapter(chapterIndex)">
+                    <ElIcon> <SortUp /> </ElIcon>
+                    <span>上移</span>
+                  </div>
+                  <!-- 下移 -->
+                  <div class="down" @click="downChapter(chapterIndex)">
+                    <ElIcon> <SortDown /> </ElIcon>
+                    <span>下移</span>
+                  </div>
+                  <!-- 删除 -->
+                  <div class="delete" @click="deleteChapter(chapterIndex)">
+                    <ElIcon> <Delete /> </ElIcon>
+                    <span>删除</span>
+                  </div>
+                </div>
+              </ElFormItem>
+
+              <div
+                class="courseware-item"
+                v-for="(courseware, index) in chapter.coursewareList"
+                :key="index"
+              >
+                <ElFormItem
+                  label="添加节："
+                  class="input-form-item courseware-name-input"
+                  :prop="`chapters.${chapterIndex}.coursewareList.${index}.coursewareName`"
+                  :rules="formRules.coursewareName"
+                >
+                  <div class="flex items-center w-full courseware-name">
+                    <ElInput
+                      v-model="courseware.coursewareName"
+                      placeholder="请输入节名称，50个字以内"
+                      maxlength="50"
+                      class="max-w-[80%]"
+                    />
+                    <div class="absolute z-10 flex flex-row items-center gap-4 right-4 item-btns">
+                      <!-- 上移 -->
+                      <div class="up" @click="sortCourseware(chapterIndex, index, 'up')">
+                        <ElIcon> <SortUp /> </ElIcon>
+                        <span>上移</span>
+                      </div>
+                      <!-- 下移 -->
+                      <div class="down" @click="sortCourseware(chapterIndex, index, 'down')">
+                        <ElIcon> <SortDown /> </ElIcon>
+                        <span>下移</span>
+                      </div>
+                      <!-- 删除 -->
+                      <div class="delete" @click="deleteCourseware(chapterIndex, index)">
+                        <ElIcon> <Delete /> </ElIcon>
+                        <span>删除</span>
+                      </div>
+                    </div>
+                  </div>
+                </ElFormItem>
+
+                <ElFormItem class="ml-[68px]">
+                  <ElButton
+                    plain
+                    class="select-system-resource-btn"
+                    @click="selectSystemResource(courseware, SysResourceType.BC)"
+                    >添加课件</ElButton
+                  >
+                  <ElButton
+                    plain
+                    class="select-system-resource-btn"
+                    @click="selectSystemResource(courseware, SysResourceType.SUBJECT_TOOL)"
+                    >添加学科工具</ElButton
+                  >
+                  <ElButton
+                    plain
+                    class="select-system-resource-btn"
+                    @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
+                    >添加练习</ElButton
+                  >
+                  <ElUpload
+                    class="ml-3"
+                    :show-file-list="false"
+                    v-bind="uploadConfig"
+                    :accept="CompleteFileChecker.getFileExts('', 'accept') as string"
+                  >
+                    <ElButton
+                      @click="
+                        () => {
+                          currentCourseware = courseware;
+                        }
+                      "
+                      plain
+                      class="select-system-resource-btn"
+                      >上传资源</ElButton
+                    >
+                  </ElUpload>
+                </ElFormItem>
+
+                <ElFormItem class="">
+                  <div class="flex flex-col w-full gap-4 file-list-layout">
+                    <div
+                      v-for="(file, fileIndex) in courseware.coursewareFile"
+                      :key="file.id"
+                      class="flex ml-[68px] items-center justify-between h-12 pr-4 courseware-info-min"
+                    >
+                      <div class="flex items-center w-[80%] gap-2 courseware-info pl-4">
+                        <ElTag size="large" class="!h-8 !pl-1 !pr-3">
+                          <div class="flex items-center gap-1 tag-content">
+                            <img
+                              class="w-6 h-6 p-1 rounded bg-white"
+                              :src="getFileTypeIcon(file.fileType)"
+                              alt=""
+                            />
+                            <span>
+                              {{ file.fileType_dictText }}
+                            </span>
+                          </div>
+                        </ElTag>
+                        <ElInput
+                          v-model="file.title"
+                          placeholder="请输入资源名称，50 个字以内"
+                          maxlength="50"
+                          class="w-[80%]"
+                        />
+                      </div>
+                      <div class="flex actions">
+                        <ElDropdown
+                          :teleported="false"
+                          @command="
+                            e =>
+                              handleCommand(
+                                e,
+                                chapterIndex,
+                                chapter.coursewareList.indexOf(courseware),
+                                fileIndex,
+                              )
+                          "
+                        >
+                          <span>操作</span>
+                          <template #dropdown>
+                            <ElDropdownMenu>
+                              <ElDropdownItem command="up">上移</ElDropdownItem>
+                              <ElDropdownItem command="down">下移</ElDropdownItem>
+                              <ElDropdownItem command="preview">预览</ElDropdownItem>
+                              <ElDropdownItem command="delete">删除</ElDropdownItem>
+                            </ElDropdownMenu>
+                          </template>
+                        </ElDropdown>
+                      </div>
+                    </div>
+                  </div>
+                </ElFormItem>
+              </div>
+            </div>
+          </ElForm>
+          <ElButton
+            class="w-full !bg-white hover:opacity-80"
+            :class="{ 'mt-4': formChapters.length >= 1 }"
+            type="primary"
+            @click="addChapter"
+            >添加章</ElButton
+          >
+        </div>
+      </div>
+    </div>
+
+    <SetupBtns
+      @changeLoading="
+        (val: boolean) => {
+          uploadLoading = val;
+        }
+      "
+      v-if="formRef"
+      :formRef="formRef!"
+    />
+
+    <SelectSysResourceDialog
+      ref="selectSysResourceDialog"
+      :title="getSysResourceType(currentResourceType)"
+      :sysResourceType="currentResourceType || ''"
+      :courseware="currentCourseware"
+      @select="selectSysResource"
+    />
+  </div>
+</template>
+<script setup lang="ts">
+import { SortUp, SortDown, Delete, Plus } from '@element-plus/icons-vue';
+import type { FormInstance, UploadFile, UploadFiles, UploadRawFile } from 'element-plus';
+import { storeToRefs } from 'pinia';
+import { cloneDeep, uniqueId } from 'lodash-es';
+import SetupBtns from './components/setup-btns/Index.vue';
+import { useCourseStore } from '@/stores/course';
+import SelectSysResourceDialog from '@/components/common/select-sys-resource-dialog/Index.vue';
+import { getSysResourceType } from '@/utils/comm';
+import { useDepartmentStore } from '@/stores';
+import type { Chapter, CoursewareItem } from '@/types/modules/course';
+import {
+  SysResourceType,
+  SYS_RESOURCE_TYPE,
+  CUSTOM_RESOURCE_TYPE,
+  RESOURCE_TYPE_SMALL_ICON,
+} from '@/utils/statusMap';
+import { getUploadConfig, formatSize } from '@/utils/comm';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker';
+import { GetFileInfoService } from '@/api';
+import type { CustomResource } from '@/types/modules/department';
+
+const uploadConfig = getUploadConfig(onSuccess, onError, onExceed, beforeUpload, handleChange);
+
+const departmentStore = useDepartmentStore();
+const { selectedResource: storeSelectedResource } = storeToRefs(departmentStore);
+const { coursewareInfo: formChapters, courseInfo } = storeToRefs(useCourseStore());
+
+const props = defineProps<{}>();
+
+const emit = defineEmits<{}>();
+
+const formRules = {
+  chapterName: [
+    { required: true, message: '请输入章名', trigger: 'blur' },
+    { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
+  ],
+  coursewareName: [
+    { required: true, message: '请输入节名', trigger: 'blur' },
+    { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
+  ],
+};
+
+const formRef = ref<FormInstance | null>(null);
+const selectSysResourceDialog = ref<InstanceType<typeof SelectSysResourceDialog> | null>(null);
+const uploadLoading = ref(false);
+// 总文件数
+const totalFileCount = ref(0);
+// 上传成功文件数
+const uploadSuccessCount = ref(0);
+// 上传失败文件数
+const uploadFailedCount = ref(0);
+
+const currentCourseware = ref<CoursewareItem | null>(null);
+// 当前选中的资源类型
+const currentResourceType = ref<keyof typeof SYS_RESOURCE_TYPE | null>(null);
+
+function addChapter() {
+  formChapters.value.unshift({
+    chapterName: '',
+    coursewareList: [
+      {
+        coursewareName: '',
+        coursewareFile: [],
+      },
+    ],
+  });
+}
+
+/**
+ * 上移
+ * @param index 章节索引
+ */
+function upChapter(index: number) {
+  if (index > 0) {
+    const temp = formChapters.value[index];
+    const preItem = formChapters.value[index - 1]!;
+    formChapters.value[index] = preItem;
+    formChapters.value[index - 1] = temp!;
+  }
+}
+
+/**
+ * 下移
+ * @param index 章节索引
+ */
+function downChapter(index: number) {
+  if (index < formChapters.value.length - 1) {
+    const temp = formChapters.value[index];
+    const nextItem = formChapters.value[index + 1]!;
+    formChapters.value[index] = nextItem;
+    formChapters.value[index + 1] = temp!;
+  }
+}
+
+function deleteChapter(index: number) {
+  formChapters.value.splice(index, 1);
+}
+
+/**
+ * 添加课件
+ * @param chapter 章节对象
+ */
+function addCourseware(chapter: Chapter) {
+  chapter.coursewareList.unshift({
+    coursewareName: '',
+    coursewareFile: [],
+  });
+}
+
+/**
+ * 排序课件
+ *
+ */
+function sortCourseware(chapterIndex: number, index: number, direction: 'up' | 'down') {
+  const coursewareList = formChapters.value[chapterIndex]?.coursewareList;
+  if (!coursewareList?.[index]) return;
+
+  const swapIndex = direction === 'up' ? index - 1 : index + 1;
+
+  // 检查边界
+  if (direction === 'up' && index <= 0) return;
+  if (direction === 'down' && index >= coursewareList.length - 1) return;
+
+  // 交换元素
+  const temp = coursewareList[index]!;
+  coursewareList[index] = coursewareList[swapIndex]!;
+  coursewareList[swapIndex] = temp;
+}
+
+/**
+ * 删除课件
+ * @param chapterIndex 章节索引
+ * @param index 课件索引
+ */
+function deleteCourseware(chapterIndex: number, index: number) {
+  formChapters.value[chapterIndex]?.coursewareList?.splice(index, 1);
+}
+
+/**
+ * 排序课件文件
+ * @param courseware 课件对象
+ * @param index 文件索引
+ * @param direction 方向
+ */
+function sortCoursewareFile(courseware: CoursewareItem, index: number, direction: 'up' | 'down') {
+  const coursewareFileList = courseware.coursewareFile;
+  if (!coursewareFileList?.[index]) return;
+
+  const swapIndex = direction === 'up' ? index - 1 : index + 1;
+
+  // 检查边界
+  if (direction === 'up' && index <= 0) return;
+  if (direction === 'down' && index >= coursewareFileList.length - 1) return;
+
+  // 交换元素
+  const temp = coursewareFileList[index]!;
+  coursewareFileList[index] = coursewareFileList[swapIndex]!;
+  coursewareFileList[swapIndex] = temp;
+}
+
+/**
+ * 删除课件文件
+ * @param courseware 课件对象
+ * @param index 文件索引
+ */
+function deleteCoursewareFile(courseware: CoursewareItem, index: number) {
+  courseware.coursewareFile.splice(index, 1);
+}
+
+/**
+ * 选择系统资源
+ * @param courseware 课件对象
+ * @param type 资源类型
+ */
+function selectSystemResource(courseware: CoursewareItem, type: keyof typeof SYS_RESOURCE_TYPE) {
+  currentCourseware.value = courseware;
+  currentResourceType.value = type;
+
+  nextTick(() => {
+    selectSysResourceDialog.value?.changeDialogVisible(true);
+  });
+}
+
+/**
+ * 选中系统资源
+ */
+function selectSysResource() {
+  if (currentCourseware.value && storeSelectedResource.value?.length) {
+    currentCourseware.value.coursewareFile.unshift(...cloneDeep(storeSelectedResource.value));
+    // 将已经选中的资源置空
+    storeSelectedResource.value = [];
+  }
+}
+
+/**
+ * 文件超出限制
+ */
+function onExceed() {
+  ElMessage.warning('文件数量超出限制，每次最多可上传5个文件！');
+}
+
+/**
+ * 上传自定义资源前
+ */
+function beforeUpload(file: UploadRawFile) {
+  uploadLoading.value = true;
+  // 是否通过
+  if (!CompleteFileChecker.isSupportedFileType(file.type)) {
+    ElMessage.warning('不支持的文件类型！');
+    return false;
+  }
+
+  // 检查文件大小，超出10M的文件不允许上传
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.warning('文件大小超出限制，单文件最大为10M！');
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * 选择文件变化
+ */
+function handleChange(_file: UploadFile, fileList: UploadFiles) {
+  totalFileCount.value = fileList.length;
+}
+
+/**
+ * 上传成功
+ */
+async function onSuccess(response: any, file: UploadFile) {
+  uploadSuccessCount.value++;
+
+  // 获取文件后缀
+  const fileExtension = CompleteFileChecker.getFileType(file.name);
+
+  // 根据后缀获取文件大分类
+  const fileBigCategory = CompleteFileChecker.getFileBigCategory(fileExtension);
+
+  // 根据后缀获取文件fileType
+  const fileType = CUSTOM_RESOURCE_TYPE[fileBigCategory as keyof typeof CUSTOM_RESOURCE_TYPE] || '';
+
+  const [courseId = '', gradeId = '', catId = ''] = courseInfo.value.courseLevel;
+
+  // 临时对象，用于接口传参
+  const temp: CustomResource = {
+    title: file.name,
+    fileUrl: response.data,
+    fileType: fileType as keyof typeof SYS_RESOURCE_TYPE,
+    catId,
+    courseId,
+    gradeId,
+    isFree: 1,
+    gradeArr: courseInfo.value.courseLevel,
+  };
+
+  const saveFileResp = await GetFileInfoService(temp);
+  if (saveFileResp.code === 0 && saveFileResp.data) {
+    currentCourseware.value?.coursewareFile.unshift(saveFileResp.data);
+  }
+
+  const uploadFinished =
+    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
+  // 如果全部上传成功 或 上传成功数量+失败数量=总数量 说明上传动作已结束
+  if (uploadFinished) {
+    ElMessage.success('上传成功！');
+    uploadLoading.value = false;
+    // 重置上传数量
+    uploadSuccessCount.value = 0;
+    uploadFailedCount.value = 0;
+    totalFileCount.value = 0;
+  }
+}
+
+/**
+ * 上传失败
+ *
+ */
+function onError(error: any, file: UploadFile) {
+  uploadFailedCount.value++;
+  ElMessage.error(`${file.name} ${error || '上传失败'}`);
+  const uploadFinished =
+    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
+  if (uploadFinished) {
+    uploadLoading.value = false;
+    // 重置上传数量
+    uploadSuccessCount.value = 0;
+    uploadFailedCount.value = 0;
+    totalFileCount.value = 0;
+  }
+}
+
+/**
+ * 处理命令
+ * @param command 命令
+ * @param chapterIndex 章节索引
+ * @param coursewareIndex 课件索引
+ * @param fileIndex 文件索引
+ */
+function handleCommand(
+  command: string,
+  chapterIndex: number,
+  coursewareIndex: number,
+  fileIndex: number,
+) {
+  const courseware = formChapters.value[chapterIndex]?.coursewareList?.[coursewareIndex];
+  switch (command) {
+    case 'up':
+      sortCoursewareFile(courseware!, fileIndex, 'up');
+      break;
+    case 'down':
+      sortCoursewareFile(courseware!, fileIndex, 'down');
+      break;
+    case 'preview':
+      if (courseware) {
+      }
+      break;
+    case 'delete':
+      deleteCoursewareFile(courseware!, fileIndex);
+      break;
+  }
+}
+
+/**
+ * 根据文件类型获取对应的图标
+ */
+function getFileTypeIcon(fileType: string) {
+  return RESOURCE_TYPE_SMALL_ICON[fileType as keyof typeof RESOURCE_TYPE_SMALL_ICON];
+}
+
+onMounted(() => {});
+</script>
+<style scoped lang="scss">
+$input-select-form-height: 48px;
+$bg-color: #fafafa;
+$color: #fff;
+
+.courseware-setting-container {
+  .courseware-setting-content {
+    .right-content {
+      :deep(.el-button) {
+        justify-content: left;
+        color: var(--el-color-primary);
+      }
+      .courseware-info {
+        .el-button {
+          justify-content: center;
+          color: $color;
+        }
+
+        .el-button.is-plain {
+          color: var(--el-color-primary);
+          &:hover {
+            color: $color;
+          }
+        }
+
+        :deep(.courseware-btns) {
+          margin-bottom: 0;
+          .el-form-item__content {
+            justify-content: flex-end;
+          }
+        }
+
+        .el-tag {
+          background-color: var(--bg-tagBg);
+          border: none;
+        }
+      }
+
+      :deep(.select-system-resource-btn) {
+        &:hover {
+          color: var(--el-color-primary) !important;
+          background-color: #e5e9f4 !important;
+          opacity: 0.8;
+        }
+      }
+
+      .courseware-info-min {
+        background-color: $bg-color;
+      }
+
+      .add,
+      .up,
+      .down,
+      .delete {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        color: var(--el-color-primary);
+        &:hover {
+          opacity: 0.8;
+        }
+      }
+    }
+  }
+
+  .input-form-item {
+    background-color: $bg-color;
+    border-radius: 8px;
+  }
+
+  :deep(.courseware-name-input) {
+    .el-form-item__label {
+      height: $input-select-form-height;
+      line-height: $input-select-form-height;
+      background-color: $color;
+    }
+  }
+
+  :deep(.courseware-type-select) {
+    .el-form-item__label {
+      height: $input-select-form-height;
+      line-height: $input-select-form-height;
+      background-color: $color;
+    }
+  }
+
+  :deep(.el-input) {
+    .el-input__wrapper {
+      box-shadow: none;
+      background-color: transparent;
+
+      .el-input__inner {
+        height: calc($input-select-form-height - 2px);
+      }
+    }
+  }
+
+  :deep(.el-select) {
+    .el-select__wrapper {
+      box-shadow: none;
+      background-color: $bg-color;
+      height: calc($input-select-form-height - 2px);
+    }
+  }
+}
+</style>

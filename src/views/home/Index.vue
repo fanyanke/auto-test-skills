@@ -26,31 +26,6 @@
             alt=""
           />
         </div>
-        <!-- <div class="flex flex-row gap-5 p-6 content">
-          <img class="cover" :src="CourseCover" alt="" />
-          <div class="flex flex-col justify-between info">
-            <div class="mb-4 text-xl font-medium title text-50">人工智能课程</div>
-            <div class="mb-3 text-base msg text-100">
-              想亲手搭建智能机器人？想让代码实现人脸识别、自动驾驶模拟？来解锁青少年人工智能趣味课堂！告别枯燥理论，从积木式编程入门，到
-              AI
-              模型训练实操，沉浸式玩转图像识别、语音交互、智能小车等趣味项目。专业导师手把手指导，将抽象算法转化为看得见的创意成果……
-            </div>
-            <div class="mb-4 text-sm validity-time text-200">有效期至2025-12-17</div>
-            <div class="grid grid-cols-4 gap-4 course-info-card">
-              <div
-                class="flex flex-col gap-1 p-3 bg-white rounded-lg info-item mouse-hover-float-shadow"
-                v-for="item in courseInfoCardList"
-                :key="item.content"
-              >
-                <div class="flex items-center gap-2 icon-layout text-100">
-                  <img class="size-5" :src="item.icon" alt="" />
-                  <span class="text-100">{{ item.title }}</span>
-                </div>
-                <span class="font-medium leading-7 content text-50">{{ item.content }}</span>
-              </div>
-            </div>
-          </div>
-        </div> -->
 
         <Course :CourseCover="CourseCover" :courseInfoCardList="courseInfoCardList" />
       </div>
@@ -194,7 +169,7 @@ const isDev = import.meta.env.DEV;
 const router = useRouter();
 
 // 暂时不开放的路由
-const notOpenRouteList = ['/exam-center', '/mistake-book', '/my-learning', '/course'];
+const notOpenRouteList = ['/exam-center', '/mistake-book', '/my-learning'];
 const state = reactive({
   questionBankParams: {
     current: 1,
@@ -207,9 +182,13 @@ const state = reactive({
 });
 const gotoMoreClickMap = {
   '/course': () => {
-    ElMessage.warning('课程正在开发中，敬请期待');
-    // router.push('/course');
-    return;
+    if (isDev) {
+      router.push('/course');
+    } else {
+      ElMessage.warning('课程正在开发中，敬请期待');
+    }
+    // ElMessage.warning('课程正在开发中，敬请期待');
+    // return;
   },
   '/exam-center': () => {
     ElMessage.warning('考试中心正在开发中，敬请期待');
@@ -386,7 +365,7 @@ onMounted(() => {
         font-size: 32px;
       }
 
-      .content {
+      :deep(.content) {
         background: rgba(255, 255, 255, 0.4);
         border-radius: 12px;
         box-shadow: 0px 0px 7px 0px rgba(255, 255, 255, 0.4) inset;

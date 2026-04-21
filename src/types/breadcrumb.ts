@@ -23,6 +23,11 @@ export interface BreadcrumbItem {
   clickable: boolean;
 
   /**
+   * 路由状态 (history.state)
+   */
+  state?: any;
+
+  /**
    * 是否为主站path
    */
   isMainPath?: boolean;

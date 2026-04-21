@@ -1,33 +1,44 @@
 <template>
   <div :class="['menu-layout pt-6', className]">
-    <ElMenu router :default-active="defaultActive">
-      <ElSubMenu v-for="menu in menuList" :key="menu.id" :index="menu.index">
-        <template #title>
-          <div class="title flex items-center -ml-3 gap-3">
-            <img :src="menu.icon" alt="" />
-            <span>{{ menu.title }}</span>
-          </div>
-        </template>
-        <ElMenuItem
-          @click="menu => onMenuItemClick(menu, item)"
-          v-for="item in menu.children"
-          :key="item.id"
-          :index="item.index"
-        >
-          {{ item.title }}
+    <ElMenu :default-active="defaultActive">
+      <template v-for="menu in menuList" :key="menu.id">
+        <ElSubMenu v-if="menu.children && menu.children.length > 0" :index="menu.index">
+          <template #title>
+            <div class="flex items-center gap-3 -ml-3 title">
+              <img class="size-6" :src="menu.icon" alt="" />
+              <span>{{ menu.title }}</span>
+            </div>
+          </template>
+          <ElMenuItem
+            v-if="menu.children && menu.children.length > 0"
+            @click="menu => onMenuItemClick(menu, item)"
+            v-for="item in menu.children"
+            :key="item.id"
+            :index="item.index"
+          >
+            {{ item.title }}
+          </ElMenuItem>
+        </ElSubMenu>
+        <ElMenuItem @click="item => onMenuItemClick(item, menu)" v-else :index="menu.index">
+          <img class="size-6 -ml-3 mr-2.5" :src="menu.icon" alt="" />
+          <span>{{ menu.title }}</span>
         </ElMenuItem>
-      </ElSubMenu>
+      </template>
     </ElMenu>
   </div>
 </template>
 <script setup lang="ts">
+import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
 import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
+const route = useRoute();
+const router = useRouter();
+
 const menuStore = useMenuStore();
-const { menuList: storeMenuList, activeMenuIndex, reloadSignal } = storeToRefs(menuStore);
+const { menuList: storeMenuList, reloadSignal } = storeToRefs(menuStore);
 
 const props = defineProps<{
   menuList?: MenuItem[];
@@ -40,12 +51,27 @@ const emit = defineEmits<{}>();
 
 const menuList = computed(() => props.menuList ?? storeMenuList.value);
 
-const defaultActive = computed(() => props.defaultActive ?? activeMenuIndex.value);
+const defaultActive = computed(() => {
+  let active: string = '';
+  if (props.defaultActive) {
+    active = props.defaultActive;
+  } else {
+    // 获取第一个菜单项的索引
+    active = (route.meta?.menuActiveIndex ?? menuList.value?.[0]?.children?.[0]?.index) as string;
+  }
+  return active;
+});
 
-function onMenuItemClick(menu: MenuItemRegistered, item: MenuItem) {
+function onMenuItemClick(
+  _menu: MenuItemRegistered | MenuItem,
+  item: MenuItemRegistered | MenuItem,
+) {
   // 检查当前点击的是否为已经激活的菜单项
-  if (item.index === activeMenuIndex.value) {
+  if (item.index === defaultActive.value) {
     reloadSignal.value++;
+  }
+  if (item.name) {
+    router.push({ name: item.name });
   }
 }
 
@@ -75,7 +101,7 @@ $active-bg-color: #d8e4f9;
     .el-sub-menu.is-active {
       .el-sub-menu__title {
         color: var(--el-color-primary);
-        margin-bottom: 6px;
+        //margin-bottom: 6px;
 
         img {
         }
