@@ -1,6 +1,6 @@
 const IFRAME_SRC = {
   // # 题库训练
-  TKXL_BASE_URL: '/web/repo',
+  TKXL_BASE_URL: '/exam/web/repo',
   TKXL_BASE_URL_DEV: '/exam/web/repo',
 
   // 题库管理
