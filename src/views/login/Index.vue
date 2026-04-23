@@ -109,6 +109,7 @@ import {
   privacyPolicyContent,
   legalNoticeContent,
 } from '@/utils/protocolContent';
+import { HeaderParamConst } from '@/utils/Const';
 
 const userStore = useUserStore();
 const imStore = useImStore();
@@ -178,7 +179,7 @@ function loginSubmitFunc() {
               data: userInfoData,
               msg,
             } = await getUserInfoService({
-              'unify-token': data.token,
+              [HeaderParamConst.UNIFY_TOKEN_KEY]: data.token,
             });
             if (code !== 0) {
               ElMessage.error(msg || '获取用户信息失败，请尝试重新登录');
