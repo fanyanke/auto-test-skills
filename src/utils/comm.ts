@@ -210,6 +210,10 @@ function isHttpOrHttps(url: string): boolean {
  * @returns url 文件链接
  */
 function getFileViewUrl(file: ResourceType): string {
+  if (!file) {
+    return '';
+  }
+
   const fileType = file.fileType as keyof typeof SYS_RESOURCE_TYPE;
   if (!fileType || !SYS_RESOURCE_TYPE[fileType]) {
     console.error('不支持的文件类型');
