@@ -200,8 +200,11 @@ export const listUserRoles = () => {
  */
 export const isTeacher = (userInfo?: any) => {
   const uInfo = userInfo || getUserInfo();
-  // return uInfo?.roles?.includes('teacher');
   // 暂时教师身份改为超级管理员
+  const isDev = import.meta.env.DEV;
+  if (isDev) {
+    return uInfo?.roles?.includes('sa') || uInfo?.roles?.includes('teacher');
+  }
   return uInfo?.roles?.includes('sa');
 };
 
