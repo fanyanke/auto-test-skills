@@ -11,6 +11,8 @@ type CourseInfo = {
   courseName: string;
   // 课程等级
   courseLevel: string[];
+  // 课程类别
+  courseCategory: number;
   // 授课形式
   courseType: number;
   // 授课周期
@@ -48,6 +50,8 @@ export const useCourseStore = defineStore(
       courseName: '',
       // 课程等级
       courseLevel: [],
+      // 课程类别
+      courseCategory: 2,
       // 授课形式
       courseType: 0,
       // 授课周期
@@ -128,6 +132,7 @@ export const useCourseStore = defineStore(
       const {
         courseName: title,
         courseLevel,
+        courseCategory,
         courseType: isOnlineCourse,
         courseCycle,
         courseCover: cover,
@@ -180,6 +185,7 @@ export const useCourseStore = defineStore(
         title,
         catId,
         content,
+        courseCategory,
         isOnlineCourse,
         startTime,
         endTime,
@@ -276,6 +282,7 @@ export const useCourseStore = defineStore(
       courseInfo.id = '';
       courseInfo.courseName = '';
       courseInfo.courseLevel = [];
+      courseInfo.courseCategory = 2;
       courseInfo.courseCover = '';
       courseInfo.courseType = 0;
       courseInfo.courseIntroduce = '';

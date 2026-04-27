@@ -11,24 +11,37 @@
           <ElButton type="primary" @click="handleCreateCourse">
             <span>创建课程</span>
           </ElButton>
-          <ElSelect
-            class="!w-40 !h-8"
-            v-model="params.params.level"
-            @change="getList"
-            placeholder="等级筛选"
-          >
-            <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.id">
-              {{ level.title }}
-            </ElOption>
-          </ElSelect>
+          <div class="filter-layout flex gap-4">
+            <ElSelect
+              clearable
+              class="!w-40 !h-8"
+              v-model="levelFilter"
+              placeholder="等级筛选"
+            >
+              <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.title">
+                {{ level.title }}
+              </ElOption>
+            </ElSelect>
+            <ElSelect class="!w-40 !h-8" v-model="courseCategory" placeholder="分类筛选" clearable>
+              <ElOption
+                v-for="category in courseCategoryOptions"
+                :key="category.id"
+                :value="category.id"
+                :label="category.title"
+              >
+                {{ category.title }}
+              </ElOption>
+            </ElSelect>
+          </div>
         </div>
         <!-- grid布局并一行四个，且始终两端对齐 -->
         <div
+          v-if="courseListComputed.length"
           class="grid grid-cols-4 grid-flow-row justify-between gap-6 course-list-body mt-[18px]"
         >
           <div
             class="flex flex-col p-4 bg-white border gap-3 border-gray-300 border-solid course-list-item rounded-2xl w-[372px] h-[294px] hover:border-[var(--el-color-primary)]"
-            v-for="course in courseList"
+            v-for="course in courseListComputed"
             :key="course.id"
           >
             <div
@@ -85,6 +98,9 @@
             </div>
           </div>
         </div>
+        <div v-else class="h-full flex items-center justify-center">
+          <ElEmpty description="暂无课程" />
+        </div>
       </div>
       <RouterView v-else />
     </div>
@@ -105,6 +121,21 @@ import {
 import { useCourseStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
 import { ElMessage } from 'element-plus';
+import { isAdmin } from '@/utils';
+
+const courseCategoryOptions = [
+  {
+    id: 2,
+    title: '个人课程',
+  },
+];
+
+if (isAdmin()) {
+  courseCategoryOptions.unshift({
+    id: 1,
+    title: '官方课程',
+  });
+}
 
 const courseStore = useCourseStore();
 
@@ -120,13 +151,31 @@ const params = reactive<CourseListParams>({
   size: 10,
   params: {
     title: '',
-    level: '',
   },
   t: new Date().getTime(),
 });
 const loading = ref(false);
 
+const levelFilter = ref('');
+const courseCategory = ref<number>();
+
 const { courseList, courseLevelList } = storeToRefs(courseStore);
+
+const courseListComputed = computed(() => {
+  let list = courseList.value;
+
+  // 按等级筛选
+  if (levelFilter.value) {
+    list = list.filter(course => course.grade === levelFilter.value);
+  }
+
+  // 按分类筛选
+  if (courseCategory.value) {
+    list = list.filter(course => course.courseCategory === courseCategory.value);
+  }
+
+  return list;
+});
 
 // 监听路由变化
 watch(

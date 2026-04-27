@@ -24,6 +24,13 @@
           }"
         />
       </ElFormItem>
+      <!-- 只有管理员才可选择课程类别 -->
+      <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory">
+        <ElRadioGroup v-model="formState.courseCategory">
+          <ElRadio :value="1">官方课程</ElRadio>
+          <ElRadio :value="2">个人课程</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
       <ElFormItem label="授课形式：" prop="courseType">
         <ElRadioGroup v-model="formState.courseType">
           <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
@@ -161,6 +168,7 @@ import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { BaseResponse } from '@/types/modules/api';
 import SelectUserDialog from '@/components/common/select-user-dialog/Index.vue';
 import { getCourseDetailService } from '@/api';
+import { isAdmin } from '@/utils/storage';
 
 const route = useRoute();
 
