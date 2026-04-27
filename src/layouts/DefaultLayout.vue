@@ -53,6 +53,8 @@
   </div>
 
   <SelectEnterClassDialog />
+
+  <ActiveCodeDialog v-if="!isLoginPage" :visible="activeCodeDialogVisible" />
 </template>
 
 <script setup lang="ts">
@@ -62,8 +64,10 @@ import type { ElBreadcrumb } from 'element-plus';
 import HeaderLayout from '@/components/common/header/Index.vue';
 import FooterLayout from '@/components/common/footer/Index.vue';
 import SelectEnterClassDialog from '@/components/common/select-enter-class-dialog/Index.vue';
+import ActiveCodeDialog from '@/components/common/active-code-dialog/Index.vue';
 
 import useRouteStore from '@/stores/route';
+import { useLayoutStore } from '@/stores/layout';
 import { viewIframeMeta } from '@/utils/StaticData';
 import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';
 import TrainingCenterBgImg from '@/assets/images/training-center/训练中心bg.png';
@@ -75,6 +79,9 @@ import AiToolsBgImg from '@/assets/images/ai-tools/AI工具bg.png';
 const route = useRoute();
 
 const routeStore = useRouteStore();
+const layoutStore = useLayoutStore();
+
+const { activeCodeDialogVisible } = storeToRefs(layoutStore);
 
 const { isLoginPage, isHomePage, isTeacherRoute, isInternalRoute } = storeToRefs(routeStore);
 

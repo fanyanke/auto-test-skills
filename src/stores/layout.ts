@@ -8,9 +8,13 @@ const useLayoutStore = defineStore('layout', () => {
     selectEnterClassDialogVisible.value = visible;
   }
 
+  // 激活码弹窗
+  const activeCodeDialogVisible = ref(false);
+
   return {
     selectEnterClassDialogVisible,
     setSelectEnterClassDialogVisible,
+    activeCodeDialogVisible,
   };
 });
 
