@@ -142,6 +142,12 @@ interface UserInfo {
 
   /** 教师任职学校列表 */
   teacherSchools: TeacherSchool[];
+
+  /** 学习平台是否激活，1-已激活，0-未激活 */
+  isActivateAiStudy: 0 | 1;
+
+  /** 学习平台激活等级册次id */
+  aiStudyGradeValueIds: string[];
 }
 
 export type { LoginParams, UserInfo, CheckLoginVerifyParams, TeacherSchool };
