@@ -3,6 +3,7 @@ import { exitLoginService } from '@/api';
 import { clearLoginSuccessInfo } from '@/utils';
 import type { Router } from 'vue-router';
 import { useImStore } from '@/stores/imStore';
+import { getUserInfo } from '@/utils';
 
 /**
  * 退出登录
@@ -56,5 +57,30 @@ function exitLoginFunc(router: Router) {
     },
   });
 }
+/**
+ * 获取用户学习平台激活状态
+ */
+function getUserLearnActiveState() {
+  const user = getUserInfo();
+  if (!user) {
+    return false;
+  }
+  return user.isActivateAiStudy;
+}
 
-export { exitLoginFunc };
+/**
+ * 检查是否需要打开激活码弹窗
+ * @returns {boolean} true: 需要打开, false: 不需要打开
+ */
+function checkNeedOpenActivationModal(): boolean {
+  const isActivate = getUserLearnActiveState();
+  // 如果未激活直接返回 true
+  if (!isActivate) {
+    return true;
+  } else {
+    console.log('用户激活了');
+    return false;
+  }
+}
+
+export { exitLoginFunc, getUserLearnActiveState, checkNeedOpenActivationModal };

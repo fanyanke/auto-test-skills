@@ -7,9 +7,10 @@
       :show-cancle="false"
       class="global-activation-code-dialog !p-6 !pt-4 !rounded-xl"
       :disable-confirm-auto-close="true"
+      :lock-scroll="false"
       @confirm="handleConfirm"
       @cancel="handleCancel"
-      @update:visible="$emit('update:visible', $event)"
+      @update:model-value="$emit('update:visible', $event)"
       align-center
     >
       <div class="dialog-content">
@@ -67,6 +68,9 @@ import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
 import Consts from '@/utils/Const';
 import { verifyActiveCode } from '@/utils/validate';
+import { getUserInfoService } from '@/api/modules/user';
+import useUserStore from '@/stores/user';
+import { storageUserInfo } from '@/utils/storage';
 
 interface Props {
   visible: boolean;
@@ -79,6 +83,8 @@ const emit = defineEmits<{
   cancel: [];
   'update:visible': [value: boolean];
 }>();
+
+const userStore = useUserStore();
 
 // 表单相关
 const formRef = ref<FormInstance>();
@@ -159,7 +165,7 @@ const handleConfirm = async () => {
         gradeValueId: '',
         catId: '',
         type: '',
-        platformName: '',
+        platformName: import.meta.env.VITE_PLATFORM_NAME,
       });
 
       if (res.code === 0) {
@@ -168,6 +174,16 @@ const handleConfirm = async () => {
         emit('update:visible', false);
         if (formRef.value) {
           formRef.value.resetFields();
+
+          // 获取用户信息
+          getUserInfoService().then(res => {
+            const { code, data } = res;
+
+            if (code === 0 && data) {
+              userStore.setUserInfo(data);
+              storageUserInfo(data);
+            }
+          });
         }
         codeInfo.value = {};
       } else {

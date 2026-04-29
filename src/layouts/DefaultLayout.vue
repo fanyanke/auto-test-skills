@@ -54,7 +54,7 @@
 
   <SelectEnterClassDialog />
 
-  <ActiveCodeDialog v-if="!isLoginPage" :visible="activeCodeDialogVisible" />
+  <ActiveCodeDialog v-if="!isLoginPage" v-model:visible="activeCodeDialogVisible" />
 </template>
 
 <script setup lang="ts">
