@@ -130,16 +130,16 @@ const courseInfoList = computed(() => {
       return courseInfo.gradeId === selectedOption.value || !selectedOption.value;
     });
   } else if (currentBtnIndex.value === 1) {
-    // 由于目前接口未明确，暂时使用state(是否发布)区分平台课程和教师自创
+    // 使用courseCategory(课程分类)区分平台课程和教师自创（课程分类 1:平台课程, 2:教师自创）
     filteredCourseList = courseList.value.filter(
       courseInfo =>
-        courseInfo.state === 1 &&
+        courseInfo.courseCategory === 1 &&
         (courseInfo.gradeId === selectedOption.value || !selectedOption.value),
     );
   } else if (currentBtnIndex.value === 2) {
     filteredCourseList = courseList.value.filter(
       courseInfo =>
-        courseInfo.state === 0 &&
+        courseInfo.courseCategory === 2 &&
         (courseInfo.gradeId === selectedOption.value || !selectedOption.value),
     );
   }
