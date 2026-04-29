@@ -23,6 +23,14 @@
           <img class="size-5" :src="UserInfoIcon" alt="icon" />
           <span>用户信息</span>
         </div>
+        <div
+          class="active-info-menu flex items-center justify-center gap-2 cursor-pointer"
+          :class="{ active: activeMenu === 'activate' }"
+          @click="activeMenu = 'activate'"
+        >
+          <img class="size-5" :src="UserInfoIcon" alt="icon" />
+          <span>激活内容</span>
+        </div>
       </div>
       <div
         class="out-login flex items-center justify-center gap-2 mt-auto cursor-pointer"
@@ -45,7 +53,7 @@
           </div>
         </div>
       </div>
-      <div v-else class="user-info-layout w-full rounded-lg p-5">
+      <div v-else-if="activeMenu === 'user'" class="user-info-layout w-full rounded-lg p-5">
         <div class="title-header flex items-center gap-2 text-50 text-lg mb-4">
           <span class="line rounded-xl h-5 w-1"></span>
           <span>用户信息</span>
@@ -54,7 +62,9 @@
           <div
             v-for="(value, key) in userInfo"
             :key="key"
-            v-show="!(isTeacher() && teacherSchools.length > 0 && (key === '所在城市' || key === '学校'))"
+            v-show="
+              !(isTeacher() && teacherSchools.length > 0 && (key === '所在城市' || key === '学校'))
+            "
             class="flex"
           >
             <span class="left text-right text-200 text-lg">{{ key + '：' }}</span>
@@ -79,13 +89,58 @@
               <div class="flex flex-col gap-1">
                 <span class="school-name text-base font-medium">{{ schoolItem.deptName }}</span>
                 <span class="school-region text-sm text-gray-400">
-                  {{ [schoolItem.province, schoolItem.city, schoolItem.county].filter(Boolean).join(' / ') }}
+                  {{
+                    [schoolItem.province, schoolItem.city, schoolItem.county]
+                      .filter(Boolean)
+                      .join(' / ')
+                  }}
                 </span>
               </div>
-              <ElTag v-if="schoolItem.deptCode === currentDeptCode" type="success" size="small">当前</ElTag>
+              <ElTag v-if="schoolItem.deptCode === currentDeptCode" type="success" size="small"
+                >当前</ElTag
+              >
             </div>
           </div>
         </template>
+      </div>
+
+      <div v-else-if="activeMenu === 'activate'" class="activate-layout w-full rounded-lg p-5">
+        <div class="activate-list">
+          <div
+            class="title-header grid grid-cols-[.25rem_1fr_auto] items-center gap-2 text-50 text-lg mb-4"
+          >
+            <span class="line rounded-xl h-5 w-1"></span>
+            <span>激活内容</span>
+            <span class="cursor-pointer more-content" @click="activeCodeDialogVisible = true"
+              >授权更多内容</span
+            >
+          </div>
+          <div class="content gap-5 grid grid-cols-2 min-h-32">
+            <div class="active-item" v-for="item in activateList" :key="item.gradeValue">
+              <span class="label text-200 text-lg">{{ item.grade }}：</span>
+              <span class="content text-xl text-50">{{ item.content }}</span>
+            </div>
+          </div>
+          <div class="title-header flex items-center gap-2 text-50 text-lg mb-4 mt-6">
+            <span class="line rounded-xl h-5 w-1"></span>
+            <span>激活记录</span>
+          </div>
+          <div class="content flex gap-5 flex-col">
+            <ElTable
+              class="rounded-xl hide-scrollbar"
+              max-height="29.375rem"
+              :data="activateHistoryList.records"
+              :cell-style="{
+                height: '2.5rem',
+              }"
+            >
+              <ElTableColumn align="center" label="激活内容" prop="content"></ElTableColumn>
+              <ElTableColumn align="center" label="激活方式" prop="title"></ElTableColumn>
+              <ElTableColumn align="center" label="开通时间" prop="createTime"></ElTableColumn>
+              <ElTableColumn align="center" label="有效期" prop="expireDateStr"></ElTableColumn>
+            </ElTable>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -93,10 +148,17 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
+import { useLayoutStore } from '@/stores';
 import type { TeacherSchool, UserInfo } from '@/types/modules/user';
 import { getUserInfo, exitLoginFunc, storageLoginSuccessInfo, getUnifyToken } from '@/utils';
 import { isStudent, isTeacher } from '@/utils';
-import { changeBandSchoolService, getUserInfoService } from '@/api';
+import {
+  changeBandSchoolService,
+  getUserInfoService,
+  getUserActivateService,
+  getUserActivateHistoryListService,
+} from '@/api';
+import type { IActivateContentRoot, IActivateHistoryRoot } from '@/types/modules/user';
 import ExitIcon from '@/components/icons/Exit.vue';
 import AccountInfoIcon from '@/assets/images/user/icon/账号信息.svg';
 import UserInfoIcon from '@/assets/images/user/icon/用户信息.svg';
@@ -139,7 +201,8 @@ const accountInfo = ref({
  * 用户信息
  */
 const userInfo = ref<{ [key: string]: string }>({
-  身份: roles?.[0] === 'teacher' ? '老师' : roles?.[0] === 'student' ? '学生' : roles?.[0] || '未知',
+  身份:
+    roles?.[0] === 'teacher' ? '老师' : roles?.[0] === 'student' ? '学生' : roles?.[0] || '未知',
   姓名: realName ?? '',
   所在城市: [province, city, county].filter(Boolean).join(' / ') || '暂未选择城市',
   学校: school || '暂未进入学校',
@@ -152,6 +215,18 @@ if (isStudent()) {
 const activeMenu = ref('account');
 
 const schoolSwitchStore = useSchoolSwitchStore();
+const { activeCodeDialogVisible } = storeToRefs(useLayoutStore());
+
+// 激活内容
+const activateList = ref<IActivateContentRoot[]>([]);
+// 激活历史记录
+const activateHistoryList = ref<IActivateHistoryRoot>({
+  records: [],
+  total: 0,
+  size: 0,
+  current: 0,
+  pages: 0,
+});
 
 function syncLocalUserInfo() {
   localUserInfo.value = getUserInfo() as UserInfo | undefined;
@@ -183,8 +258,30 @@ onMounted(() => {
   syncLocalUserInfo();
 });
 
-watch(() => schoolSwitchStore.switchTick, () => {
-  syncLocalUserInfo();
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    syncLocalUserInfo();
+  },
+);
+
+watch(activeMenu, () => {
+  if (activeMenu.value === 'activate') {
+    getUserActivateHistoryListService()
+      .then(res => {
+        if (res.code === 0 && res.data) {
+          activateHistoryList.value = res.data;
+        }
+      })
+      .finally(() => {});
+    getUserActivateService()
+      .then(res => {
+        if (res.code === 0 && res.data) {
+          activateList.value = res.data;
+        }
+      })
+      .finally(() => {});
+  }
 });
 </script>
 <style scoped lang="scss">
@@ -193,7 +290,8 @@ watch(() => schoolSwitchStore.switchTick, () => {
 
   .info-menu {
     .account-info-menu,
-    .user-info-menu {
+    .user-info-menu,
+    .active-info-menu {
       height: 52px;
     }
 
@@ -229,6 +327,14 @@ watch(() => schoolSwitchStore.switchTick, () => {
 
     svg {
       font-size: 20px;
+    }
+  }
+}
+
+.right-layout {
+  .more-content {
+    &:hover {
+      color: var(--el-color-primary);
     }
   }
 }
