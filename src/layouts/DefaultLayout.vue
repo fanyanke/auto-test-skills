@@ -124,6 +124,8 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     return r.name && r.name !== 'Home';
   });
 
+  const extraItems = routeStore.extraBreadcrumbs;
+
   filteredMatched.forEach((matched, index) => {
     // 特殊处理 ViewIframe 路由 - 从 query 参数动态获取标题
     if (matched.name === 'ViewIframe' && route.query.name) {
@@ -142,6 +144,20 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
         });
         return;
       }
+    }
+
+    // 注入额外面包屑到倒数第二个和最后一个之间
+    if (
+      extraItems.length > 0 &&
+      index === filteredMatched.length - 1 &&
+      filteredMatched.length > 1
+    ) {
+      extraItems.forEach(extra => {
+        items.push({
+          title: extra.name,
+          path: extra.path,
+        });
+      });
     }
 
     // 获取路由的标题

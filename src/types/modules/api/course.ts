@@ -252,3 +252,72 @@ export interface TeachingRecordItem {
 export interface TeachingRecordResponse extends BaseResponse {
   data: RecordsType<TeachingRecordItem[]>;
 }
+
+/**
+ * 课程回顾作业项
+ */
+export interface CourseReviewWorksItem {
+  id: string;
+  clazzId: string;
+  userId: string;
+  clazzWorksId: string;
+  clazzName: string;
+  classNumber: string;
+  practiceName: string;
+  courseId: string;
+  studentId: string;
+  state: number;
+  createTime: string;
+  finishTime: string;
+  createBy: string;
+  content: string;
+  redFlower: number;
+  worksType: number;
+  pageId: string;
+  award: boolean;
+  intelligentCheck: number;
+  score?: number;
+}
+
+/**
+ * 课程回顾记录项
+ */
+export interface CourseReviewItem {
+  id: string;
+  userId: string;
+  dirName: string;
+  clazzName: string;
+  classNumber: string;
+  hand: number;
+  practice: number;
+  openType: number;
+  courseRefFileIds: string[];
+  createTime: string;
+  finishTime: string;
+  createBy: string;
+  worksList: CourseReviewWorksItem[];
+  grade: string;
+  gradeValueId: string;
+  departId: string;
+  cover: string;
+  appId: string;
+  catalogId: string;
+  oldAppId: string;
+  oldCatalogId: string;
+  dirId: string;
+}
+
+/**
+ * 课程回顾请求参数
+ */
+export interface CourseReviewParams extends PageParamsType<{
+  grade: string;
+  id: string;
+}> {}
+
+/**
+ * 课程回顾响应
+ */
+export interface CourseReviewResponse extends BaseResponse {
+  data: RecordsType<CourseReviewItem[]>;
+}

@@ -9,6 +9,8 @@ import type {
   FindStartingClazzResponse,
   TeachingRecordParams,
   TeachingRecordResponse,
+  CourseReviewParams,
+  CourseReviewResponse,
 } from '@/types/modules/api/course';
 import type { TeachingRecordDetailType } from '@/types/modules/course';
 
@@ -172,6 +174,14 @@ function exportUserWorksService(params: {
   return request.post('/xxkj/api/xxkj/depart/exportUserWorks', params);
 }
 
+/**
+ * 课程回顾
+ * @param params CourseReviewParams
+ */
+function getCourseReviewService(params: CourseReviewParams) {
+  return request.post<CourseReviewResponse>('xxkj/api/xxkj/works/pastClazz', params);
+}
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -191,4 +201,5 @@ export {
   getTeachingRecordDetailService,
   deleteTeachingRecordService,
   exportUserWorksService,
+  getCourseReviewService,
 };

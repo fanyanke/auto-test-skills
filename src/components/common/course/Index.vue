@@ -27,12 +27,20 @@
         </div>
       </div>
     </div>
+
+    <!-- 课程回顾按钮 -->
+    <div class="review-btn">
+      <ElButton type="primary" plain @click="handleReview">课程回顾</ElButton>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useCourseStore } from '@/stores';
 import CourseCover from '@/assets/images/home/课程封面.png';
+
+const router = useRouter();
+const route = useRoute();
 
 const courseStore = useCourseStore();
 const { courseInfo, coursewareInfo, courseResourceCountComputed } = storeToRefs(courseStore);
@@ -67,6 +75,18 @@ const cardList = computed(() => {
 
   return list;
 });
+
+/**
+ * 课程回顾处理
+ */
+function handleReview() {
+  router.push({
+    name: 'CourseReview',
+    params: {
+      id: route.params.id || ''
+    }
+  })
+}
 
 onMounted(() => {});
 </script>
