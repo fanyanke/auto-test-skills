@@ -29,7 +29,7 @@
     </div>
 
     <!-- 课程回顾按钮 -->
-    <div class="review-btn">
+    <div v-if="route.name === 'CourseDetail'" class="review-btn">
       <ElButton type="primary" plain @click="handleReview">课程回顾</ElButton>
     </div>
   </div>

@@ -16,9 +16,10 @@ const route = useRoute();
 
 // 页面加载时自动重连
 onMounted(() => {
-  imStore.autoLogin();
 
   if (route.name !== 'Login') {
+    imStore.autoLogin();
+
     // 获取用户信息
     getUserInfoService().then(res => {
       const { code, data } = res;

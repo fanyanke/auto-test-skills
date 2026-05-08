@@ -81,9 +81,10 @@ import { useRouter, useRoute } from 'vue-router';
 import CourseCoverImg from '@/assets/images/home/课程封面.png';
 import PrecentIcon from '@/components/icons/Precent.vue';
 import TimeIcon from '@/components/icons/Time.vue';
-import { useCourseStore } from '@/stores';
+import { useCourseStore, useLayoutStore } from '@/stores';
 import { getCourseListService } from '@/api';
 import type { CourseListParams, CourseDetail } from '@/types/modules/api/course';
+import { checkNeedOpenActivationModal } from '@/utils/user';
 
 type BtnInfo = {
   id: number;
@@ -91,6 +92,7 @@ type BtnInfo = {
 };
 
 const courseStore = useCourseStore();
+const layoutStore = useLayoutStore();
 const { courseLevelList } = storeToRefs(courseStore);
 
 const router = useRouter();
@@ -158,6 +160,10 @@ function handleBtnClick(btnInfo: BtnInfo) {
 }
 
 function handleViewDetails(courseInfo: CourseDetail) {
+  if (checkNeedOpenActivationModal()) {
+    layoutStore.activeCodeDialogVisible = true;
+    return;
+  }
   router.push({ name: 'CourseDetail', params: { id: String(courseInfo.id) } });
 }
 

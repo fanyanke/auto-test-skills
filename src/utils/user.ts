@@ -3,7 +3,22 @@ import { exitLoginService } from '@/api';
 import { clearLoginSuccessInfo } from '@/utils';
 import type { Router } from 'vue-router';
 import { useImStore } from '@/stores/imStore';
+import useUserStore from '@/stores/user';
+import { useLayoutStore } from '@/stores';
 import { getUserInfo } from '@/utils';
+import { isStudent } from './storage';
+import { ClassUtil, ClassOptionKey } from './ClassUtil';
+
+/** 待处理的课堂信息（用于激活成功后判断是否跳转） */
+let pendingClassInfo: any = null;
+
+function getPendingClassInfo() {
+  return pendingClassInfo;
+}
+
+function clearPendingClassInfo() {
+  pendingClassInfo = null;
+}
 
 /**
  * 退出登录
@@ -38,6 +53,10 @@ function exitLoginFunc(router: Router) {
 
             const imStore = useImStore();
             imStore.logoutIM();
+
+            // 清空 user store 的持久化数据
+            const userStore = useUserStore();
+            userStore.$reset();
 
             setTimeout(() => {
               instance.confirmButtonLoading = false;
@@ -83,4 +102,38 @@ function checkNeedOpenActivationModal(): boolean {
   }
 }
 
-export { exitLoginFunc, getUserLearnActiveState, checkNeedOpenActivationModal };
+/**
+ * 检查学生激活状态，未激活时弹出提示框询问是否激活，确定后弹出激活码弹窗
+ * @param groupInfo - IM群组信息，用于激活成功后判断册次并跳转课堂
+ */
+function checkStudentActivation(groupInfo?: any) {
+  if (isStudent() && checkNeedOpenActivationModal()) {
+    // 保存课堂信息，用于激活成功后比较册次
+    pendingClassInfo = groupInfo || null;
+
+    ElMessageBox.confirm('有正在进行的课堂，需要激活后才能进入，是否现在激活？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+      .then(() => {
+        const layoutStore = useLayoutStore();
+        layoutStore.activeCodeDialogVisible = true;
+      })
+      .catch(() => {
+        // 用户取消，清除待处理课堂信息
+        pendingClassInfo = null;
+      });
+    return true;
+  }
+  return false;
+}
+
+export {
+  exitLoginFunc,
+  getUserLearnActiveState,
+  checkNeedOpenActivationModal,
+  checkStudentActivation,
+  getPendingClassInfo,
+  clearPendingClassInfo,
+};

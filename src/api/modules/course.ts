@@ -15,7 +15,7 @@ import type {
 import type { TeachingRecordDetailType } from '@/types/modules/course';
 
 function getCourseLevelService(): Promise<CourseLevelResponse> {
-  return request.post('/xxkj/api/xxkj/depart/gradeList');
+  return request.post('/xxkj/api/xxkj/depart/grades');
 }
 
 /**

@@ -4,6 +4,7 @@ import { Session } from '@/utils/storage';
 import { kickedOutReason } from '@/utils/IM/utils/index';
 import { ElMessage } from 'element-plus';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { checkStudentActivation } from '@/utils/user';
 
 // SDK 相关接口定义 (基于使用情况提取)
 interface SDKResponse<T = any> {
@@ -124,6 +125,10 @@ class IMService {
       this.chat
         .getGroupProfile({ groupID: firstMsg.to })
         .then((res: any) => {
+          // 确认有授课课堂后，检查学生激活状态
+          if (checkStudentActivation(res.data.group)) {
+            return;
+          }
           // 调用 ClassUtil 的抽象逻辑，执行解析、埋点和跳转
           ClassUtil.enterClassByGroupInfo(res.data.group);
         })
@@ -158,6 +163,18 @@ class IMService {
   async login({ userID, userSig }: { userID: string; userSig: string }): Promise<boolean> {
     try {
       await this.chat.login({ userID, userSig });
+
+      // 登录成功后，若 SDK 已处于 Ready 状态（如缓存登录态自动重连），
+      // 主动触发检测，避免 SDK_READY 事件在监听注册前已触发导致遗漏
+      if (this.store) {
+        this.userID = this.chat.getLoginUser();
+        this.chat.getMyProfile().then(({ data }: SDKResponse<UserProfile>) => {
+          this.store!.currentUserProfile = data;
+        });
+        this.getConversationList();
+        import('@/utils/comm').then(({ checkUserIdentity }) => checkUserIdentity());
+      }
+
       return true;
     } catch (err) {
       console.error('[IM Service] 登录失败:', err);
