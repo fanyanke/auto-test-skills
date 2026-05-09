@@ -280,6 +280,17 @@ async function checkUserIdentity() {
           }),
         );
       }
+
+      // 页面加载时校验：如果存在待处理课堂，检查其群组是否仍在列表中
+      const layoutStore = useLayoutStore();
+      const pendingInfo = layoutStore.pendingClassInfo;
+      if (pendingInfo?.groupID) {
+        const stillActive = groupListRes?.some((g: any) => g.groupID === pendingInfo.groupID);
+        if (!stillActive) {
+          layoutStore.pendingClassInfo = null;
+        }
+      }
+
       // 有正在授课的课堂时，才检查学生激活状态（传入第一个课堂信息用于册次比较）
       if (groupListDetail.length > 0 && checkStudentActivation(groupListDetail[0])) {
         return;

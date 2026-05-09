@@ -59,6 +59,15 @@
     v-model:visible="activeCodeDialogVisible"
     @confirm="handleActivationConfirm"
   />
+
+  <!-- 未激活取消后的悬浮按钮 -->
+  <div
+    v-if="pendingClassInfo && !isLoginPage && isStudent()"
+    class="pending-class-float"
+    @click="handleFloatButtonClick"
+  >
+    有课堂待进入
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -73,8 +82,8 @@ import ActiveCodeDialog from '@/components/common/active-code-dialog/Index.vue';
 import useRouteStore from '@/stores/route';
 import { useLayoutStore } from '@/stores/layout';
 import { viewIframeMeta } from '@/utils/StaticData';
-import { getPendingClassInfo, clearPendingClassInfo } from '@/utils/user';
-import { getUserInfo } from '@/utils';
+import { getPendingClassInfo, clearPendingClassInfo, showActivationPrompt } from '@/utils/user';
+import { getUserInfo, isStudent } from '@/utils';
 import { ClassUtil } from '@/utils/ClassUtil';
 import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';
 import TrainingCenterBgImg from '@/assets/images/training-center/训练中心bg.png';
@@ -88,7 +97,7 @@ const route = useRoute();
 const routeStore = useRouteStore();
 const layoutStore = useLayoutStore();
 
-const { activeCodeDialogVisible } = storeToRefs(layoutStore);
+const { activeCodeDialogVisible, pendingClassInfo } = storeToRefs(layoutStore);
 
 const { isLoginPage, isHomePage, isTeacherRoute, isInternalRoute } = storeToRefs(routeStore);
 
@@ -254,6 +263,15 @@ const handleActivationConfirm = () => {
   }
 };
 
+/**
+ * 悬浮按钮点击：再次唤起激活提示弹窗
+ */
+const handleFloatButtonClick = () => {
+  const pendingClass = getPendingClassInfo();
+  if (!pendingClass) return;
+  showActivationPrompt(pendingClass);
+};
+
 const routeNameWatch = watch(
   () => route.name,
   () => {
@@ -371,5 +389,25 @@ onUnmounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+// 未激活取消后的悬浮按钮
+.pending-class-float {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  padding: 10px 20px;
+  background-color: var(--el-color-primary);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 999;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--el-color-primary-light-3);
+  }
 }
 </style>

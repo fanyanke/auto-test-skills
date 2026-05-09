@@ -174,12 +174,20 @@ export const removeUnifyToken = () => {
  * 从缓存中获取用户IM信息
  * @returns 返回用户IM信息
  */
-export const getUserIMInfo = () => {
-  const userInfo = getUserInfo();
-  if (userInfo) {
-    return { userID: userInfo.id, userSig: userInfo.userSig };
+export const getUserIMInfo = async () => {
+  // 优先从 imStore 中读取
+  try {
+    const { useImStore } = await import('@/stores/imStore');
+    const store = useImStore();
+    if (store.imUser?.userID && store.imUser?.userSig) {
+      return store.imUser;
+    }
+  } catch {
+    // imStore 未初始化时降级读取 sessionStorage
   }
-  return null;
+  // 降级：直接从 sessionStorage 读取
+  const data = Session.get('imChat', false);
+  return data?.imUser || null;
 };
 
 /**
