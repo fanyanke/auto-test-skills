@@ -233,6 +233,14 @@ export const isAdmin = () => {
 };
 
 /**
+ * 判断用户是否拥有教师权限
+ */
+export const hasTeacherPermission = () => {
+  const userInfo = getUserInfo();
+  return userInfo?.roles?.includes('teacher') || userInfo?.roles?.includes('sa');
+};
+
+/**
  * 登录成功后存储相关信息
  */
 function storageLoginSuccessInfo(userInfo: any, token: string) {

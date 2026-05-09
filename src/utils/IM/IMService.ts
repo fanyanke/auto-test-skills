@@ -117,6 +117,7 @@ class IMService {
     }
 
     const firstMsg = data[0];
+
     if (
       firstMsg &&
       firstMsg.to &&
@@ -139,6 +140,8 @@ class IMService {
       this.chat
         .getGroupProfile({ groupID: firstMsg.to })
         .then((res: any) => {
+          res.data.group.grade = 'L1等级';
+          
           // 确认有授课课堂后，检查学生激活状态
           if (checkStudentActivation(res.data.group)) {
             return;
@@ -186,16 +189,16 @@ class IMService {
 
       if (!alreadyLoggedIn) {
         await this.chat.login({ userID, userSig });
-      }
-
-      // 主动触发检测，避免 SDK_READY 事件在监听注册前已触发导致遗漏
-      if (this.store) {
-        this.userID = this.chat.getLoginUser();
-        this.chat.getMyProfile().then(({ data }: SDKResponse<UserProfile>) => {
-          this.store!.currentUserProfile = data;
-        });
-        this.getConversationList();
-        import('@/utils/comm').then(({ checkUserIdentity }) => checkUserIdentity());
+      } else {
+        // SDK 已缓存重连，主动触发检测（新登录由 _onReadyStateUpdate 处理）
+        if (this.store) {
+          this.userID = this.chat.getLoginUser();
+          this.chat.getMyProfile().then(({ data }: SDKResponse<UserProfile>) => {
+            this.store!.currentUserProfile = data;
+          });
+          this.getConversationList();
+          import('@/utils/comm').then(({ checkUserIdentity }) => checkUserIdentity());
+        }
       }
 
       return true;

@@ -164,6 +164,7 @@ import QuestionBankTrainingTimeIcon from '@/assets/images/home/icon/icon-创建�
 // 公共Icon图标，【更新时间--考试时长】
 import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
 
+
 const isDev = import.meta.env.DEV;
 
 const router = useRouter();
@@ -344,7 +345,6 @@ const conTrain = (repoId: number, mode: number) => {
 };
 onMounted(() => {
   getQuestionBankFun();
-  // getCheckProcess()
 });
 </script>
 

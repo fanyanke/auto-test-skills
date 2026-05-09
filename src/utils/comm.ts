@@ -291,6 +291,11 @@ async function checkUserIdentity() {
         }
       }
 
+      // 已有悬浮按钮（用户曾取消激活），不重复弹窗也不自动进课堂
+      if (layoutStore.pendingClassInfo) {
+        return;
+      }
+
       // 有正在授课的课堂时，才检查学生激活状态（传入第一个课堂信息用于册次比较）
       if (groupListDetail.length > 0 && checkStudentActivation(groupListDetail[0])) {
         return;

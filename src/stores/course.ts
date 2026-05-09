@@ -37,6 +37,8 @@ type CourseInfo = {
   participantCount: number;
   // 完成度
   completionRate: number;
+  // 课件资源数
+  resourceCount: number;
 };
 
 export const useCourseStore = defineStore(
@@ -62,6 +64,8 @@ export const useCourseStore = defineStore(
       participantCount: 0,
       // 完成度
       completionRate: 0,
+      // 课件资源数
+      resourceCount: 0,
       // 课程封面
       courseCover: '',
       // 课程介绍
@@ -100,19 +104,6 @@ export const useCourseStore = defineStore(
     // 授课班级列表
     const teachingClassList = ref<GiveLessonDataType[]>();
 
-    /**
-     * 课程资源数量计算属性
-     */
-    const courseResourceCountComputed = computed(() => {
-      return coursewareInfo.value.reduce((acc, chapter) => {
-        return (
-          acc +
-          chapter.coursewareList.reduce((acc, courseware) => {
-            return acc + courseware.coursewareFile.length;
-          }, 0)
-        );
-      }, 0);
-    });
 
     async function getCourseLevel() {
       getCourseLevelService().then(res => {
@@ -370,7 +361,6 @@ export const useCourseStore = defineStore(
       resetCourseInfo,
       findBCCourseware,
 
-      courseResourceCountComputed,
     };
   },
   {

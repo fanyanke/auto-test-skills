@@ -67,6 +67,7 @@ export interface CourseDetail {
 
   // 学习规则与限制
   periods: number; // 课时
+  resourceCount: number; // 课件资源数
   isMust: boolean; // 是否必修
   points: number; // 积分
   price: number; // 价格
@@ -92,6 +93,7 @@ export interface CourseDetail {
   refCert: string; // 关联证书ID
 
   // 状态与元数据
+  isActive: number; // 课件是否激活（0：未激活，1：已激活）
   state: number; // 是否发布
   state_dictText: string; // 状态描述 (如: 正常)
   dataFlag: number; // 数据标识

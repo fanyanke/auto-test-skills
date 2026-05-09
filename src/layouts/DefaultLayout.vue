@@ -85,6 +85,7 @@ import { viewIframeMeta } from '@/utils/StaticData';
 import { getPendingClassInfo, clearPendingClassInfo, showActivationPrompt } from '@/utils/user';
 import { getUserInfo, isStudent } from '@/utils';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { imService } from '@/utils/IM/IMService';
 import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';
 import TrainingCenterBgImg from '@/assets/images/training-center/训练中心bg.png';
 import QuestionTrainingBgImg from '@/assets/images/question-training/题库训练bg.png';
@@ -239,22 +240,40 @@ const handleMessage = (event: MessageEvent) => {
  * 激活码激活成功回调
  * 比较激活的册次与正在上课的课堂册次，相同则跳转课堂
  */
-const handleActivationConfirm = () => {
+const handleActivationConfirm = async () => {
+  // debugger;
   const pendingClass = getPendingClassInfo();
-  if (!pendingClass) return;
 
   try {
-    const classInfo = JSON.parse(pendingClass.introduction || '{}');
-    // 从用户信息中获取激活的册次列表
     const user = getUserInfo();
     const activatedGradeIds = user?.aiStudyGradeValueIds || [];
 
-    // 从课堂信息中获取册次ID（gradeValueId）
-    const classGradeId = classInfo.gradeValueId;
+    // 有待处理课堂时直接比较
+    if (pendingClass) {
+      const classInfo = JSON.parse(pendingClass.introduction || '{}');
+      const classGradeId = classInfo.gradeValueId;
+      if (classGradeId && activatedGradeIds.includes(classGradeId)) {
+        ClassUtil.enterClassByGroupInfo(pendingClass);
+      }
+      return;
+    }
 
-    // 如果课堂有册次信息，且激活的册次包含该课堂的册次，则跳转课堂
-    if (classGradeId && activatedGradeIds.includes(classGradeId)) {
-      ClassUtil.enterClassByGroupInfo(pendingClass);
+    // 无待处理课堂时（如从课程管理页激活），主动查询当前授课群组
+    if (imService.chat && isStudent()) {
+      const groupList = await imService.chat.getGroupList();
+      const groups = groupList?.data?.groupList || [];
+      if (groups.length === 0) return;
+
+      // 获取第一个群组详情，比较册次
+      const res = await imService.chat.getGroupProfile({ groupID: groups[0].groupID });
+      const groupInfo = res?.data?.group;
+      if (!groupInfo) return;
+
+      const classInfo = JSON.parse(groupInfo.introduction || '{}');
+      const classGradeId = classInfo.gradeValueId;
+      if (classGradeId && activatedGradeIds.includes(classGradeId)) {
+        ClassUtil.enterClassByGroupInfo(groupInfo);
+      }
     }
   } catch (e) {
     console.error('[DefaultLayout] 激活后跳转课堂失败:', e);

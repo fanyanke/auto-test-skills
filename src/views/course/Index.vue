@@ -82,9 +82,10 @@ import CourseCoverImg from '@/assets/images/home/课程封面.png';
 import PrecentIcon from '@/components/icons/Precent.vue';
 import TimeIcon from '@/components/icons/Time.vue';
 import { useCourseStore, useLayoutStore } from '@/stores';
-import { getCourseListService } from '@/api';
+import { getCourseListService, getStudentCourseListService } from '@/api';
 import type { CourseListParams, CourseDetail } from '@/types/modules/api/course';
 import { checkNeedOpenActivationModal } from '@/utils/user';
+import { isStudent } from '@/utils';
 
 type BtnInfo = {
   id: number;
@@ -160,7 +161,8 @@ function handleBtnClick(btnInfo: BtnInfo) {
 }
 
 function handleViewDetails(courseInfo: CourseDetail) {
-  if (checkNeedOpenActivationModal()) {
+  // 用户未激活或课件未激活，弹出激活码弹窗
+  if (checkNeedOpenActivationModal() || courseInfo.isActive === 0) {
     layoutStore.activeCodeDialogVisible = true;
     return;
   }
@@ -168,7 +170,8 @@ function handleViewDetails(courseInfo: CourseDetail) {
 }
 
 function getCourseList() {
-  getCourseListService(params).then(res => {
+  // 此处需要根据角色调用不同接口，学生就调用学生专属接口，其它角色调用getCourseListService
+  (isStudent() ? getStudentCourseListService : getCourseListService)(params).then(res => {
     if (res.code === 0) {
       courseList.value = res.data?.records || [];
     }

@@ -46,7 +46,7 @@
           >
             <div
               class="relative overflow-hidden cover-layout rounded-xl cursor-pointer"
-              @click="getCourseDetail(course.id!, 'view')"
+              @click="getCourseDetail(course.id!, 'view', course)"
             >
               <img class="w-[340px] h-[192px]" :src="course.cover" alt="" />
               <!-- 课程数量 -->
@@ -66,9 +66,10 @@
                 </ElTag>
                 <span class="title">{{ course.title }}</span>
               </div>
-              <div class="time text-200">更新时间：{{ course.updateTime }}</div>
+              <div class="time text-200" :class="{ 'has-control': course.courseCategory !== 1 || isAdmin() }">更新时间：{{ course.updateTime }}</div>
 
               <div
+                v-if="course.courseCategory !== 1 || isAdmin()"
                 class="absolute bottom-0 flex items-center justify-between w-full h-6 bg-white opacity-0 control"
               >
                 <div
@@ -118,7 +119,7 @@ import {
   deleteCourseService,
   updateCourseStateService,
 } from '@/api';
-import { useCourseStore } from '@/stores';
+import { useCourseStore, useLayoutStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
 import { ElMessage } from 'element-plus';
 import { isAdmin } from '@/utils';
@@ -128,16 +129,15 @@ const courseCategoryOptions = [
     id: 2,
     title: '个人课程',
   },
-];
-
-if (isAdmin()) {
-  courseCategoryOptions.unshift({
+  {
     id: 1,
     title: '官方课程',
-  });
-}
+  }
+];
+
 
 const courseStore = useCourseStore();
+const layoutStore = useLayoutStore();
 
 const props = defineProps<{}>();
 
@@ -217,10 +217,14 @@ function getList() {
  * @param id 课程id
  * @param type 获取结束进行什么操作（edit：编辑，view：查看，copy：复制）
  */
-function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy') {
+function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy', course?: CourseDetail) {
   if (type === 'edit') {
     router.push({ name: 'CreateCourse', params: { id } });
   } else if (type === 'view') {
+    if (course?.isActive === 0) {
+      layoutStore.activeCodeDialogVisible = true;
+      return;
+    }
     router.push({ name: 'TeacherCourseDetail', params: { id } });
   }
 }
@@ -323,7 +327,7 @@ onMounted(() => {});
     }
 
     &:hover {
-      .time {
+      .time.has-control {
         visibility: hidden;
       }
       .control {

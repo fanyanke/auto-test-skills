@@ -1,4 +1,5 @@
 import { ElMessageBox } from 'element-plus';
+import { nextTick } from 'vue';
 import { exitLoginService } from '@/api';
 import { clearLoginSuccessInfo } from '@/utils';
 import type { Router } from 'vue-router';
@@ -6,7 +7,7 @@ import { useImStore } from '@/stores/imStore';
 import useUserStore from '@/stores/user';
 import { useLayoutStore } from '@/stores';
 import { getUserInfo } from '@/utils';
-import { isStudent } from './storage';
+import { isStudent, isAdmin } from './storage';
 import { ClassUtil, ClassOptionKey } from './ClassUtil';
 
 function getPendingClassInfo() {
@@ -79,14 +80,19 @@ function exitLoginFunc(router: Router) {
     },
   });
 }
+
 /**
  * 获取用户学习平台激活状态
  */
 function getUserLearnActiveState() {
+  // 管理员默认已激活
+  if (isAdmin()) return true;
+
   const user = getUserInfo();
   if (!user) {
     return false;
   }
+
   return user.isActivateAiStudy;
 }
 
@@ -113,14 +119,20 @@ function showActivationPrompt(groupInfo?: any) {
   const layoutStore = useLayoutStore();
   layoutStore.pendingClassInfo = groupInfo || null;
 
-  ElMessageBox.confirm('有正在进行的课堂，需要激活后才能进入，是否现在激活？', '提示', {
+  const grade = groupInfo?.grade || '';
+  const courseName = groupInfo?.name || '';
+  const message = `[${grade}-第1课-${courseName}]正在授课中！激活对应等级码，立即加入课堂。`;
+
+  ElMessageBox.confirm(message, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',
     lockScroll: false
   })
     .then(() => {
-      layoutStore.activeCodeDialogVisible = true;
+      nextTick(() => {
+        layoutStore.activeCodeDialogVisible = true;
+      });
     })
     .catch(() => {
       // 用户取消，保留课堂信息用于悬浮按钮唤起
