@@ -27,6 +27,11 @@
         </div>
       </div>
     </div>
+
+    <!-- 课程回顾按钮 -->
+    <div v-if="route.name === 'CourseDetail'" class="review-btn">
+      <ElButton type="primary" plain @click="handleReview">课程回顾</ElButton>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -34,8 +39,11 @@ import { storeToRefs } from 'pinia';
 import { useCourseStore } from '@/stores';
 import CourseCover from '@/assets/images/home/课程封面.png';
 
+const router = useRouter();
+const route = useRoute();
+
 const courseStore = useCourseStore();
-const { courseInfo, coursewareInfo, courseResourceCountComputed } = storeToRefs(courseStore);
+const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
 
 const props = defineProps<{
   courseInfoCardList?: { icon: string; title: string; content: string }[];
@@ -50,9 +58,9 @@ const cardList = computed(() => {
     periods.content = `${courseInfo.value.periods}`;
   }
 
-  const courseCount = list.find(item => item.title === '课件数');
+  const courseCount = list.find(item => item.title === '资源数');
   if (courseCount) {
-    courseCount.content = `${courseResourceCountComputed.value}`;
+    courseCount.content = `${courseInfo.value.resourceCount || 0}`;
   }
 
   const participantCount = list.find(item => item.title === '参与人数');
@@ -67,6 +75,18 @@ const cardList = computed(() => {
 
   return list;
 });
+
+/**
+ * 课程回顾处理
+ */
+function handleReview() {
+  router.push({
+    name: 'CourseReview',
+    params: {
+      id: route.params.id || ''
+    }
+  })
+}
 
 onMounted(() => {});
 </script>

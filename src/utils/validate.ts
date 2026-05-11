@@ -62,3 +62,16 @@ export const isAccountValid = (account: string): string | boolean => {
   if (!account) return '';
   return isPhone(account) || isAccount(account) || isIdCard(account);
 };
+
+/**
+ * 校验激活码格式
+ * @param code 激活码内容
+ * @returns 返回true/false，激活码格式校验结果
+ */
+export function verifyActiveCode(code: string) {
+  // 激活码是15位或20位。例如：ABC12-34567-89DEF 或 ABC12-34567-89DEF-GHIJK 或 ABCDE12345FGHIJ 或 ABCDE12345FGHIJ67890
+  // 业务平台中是15位，人教云阙平台是20位
+  const activationCodeReg =
+    /^(?:[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}(-[A-Z0-9]{5})?|[A-Z0-9]{15}|[A-Z0-9]{20})$/;
+  return activationCodeReg.test(code);
+}

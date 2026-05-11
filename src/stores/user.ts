@@ -31,6 +31,12 @@ const useUserStore = defineStore(
       unifyToken.value = tokenParam;
     }
 
+    function $reset() {
+      userInfo.value = undefined;
+      token.value = '';
+      unifyToken.value = '';
+    }
+
     return {
       userInfo,
       token,
@@ -41,6 +47,7 @@ const useUserStore = defineStore(
       teacherSchools,
       setUserInfo,
       setToken,
+      $reset,
     };
   },
   {

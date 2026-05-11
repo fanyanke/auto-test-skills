@@ -221,9 +221,9 @@ function loginSubmitFunc() {
               });
 
             // 登录成功将用户信息与token存储到store
-            userStore.setUserInfo(data);
+            userStore.setUserInfo(userInfoData);
             userStore.setToken(data.token);
-            storageLoginSuccessInfo(data, data.token);
+            storageLoginSuccessInfo(userInfoData, data.token);
 
             // 获取redirect
             const redirect = route.query.redirect || '/';

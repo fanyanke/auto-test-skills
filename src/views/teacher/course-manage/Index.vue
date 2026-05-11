@@ -11,29 +11,42 @@
           <ElButton type="primary" @click="handleCreateCourse">
             <span>创建课程</span>
           </ElButton>
-          <ElSelect
-            class="!w-40 !h-8"
-            v-model="params.params.level"
-            @change="getList"
-            placeholder="等级筛选"
-          >
-            <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.id">
-              {{ level.title }}
-            </ElOption>
-          </ElSelect>
+          <div class="filter-layout flex gap-4">
+            <ElSelect
+              clearable
+              class="!w-40 !h-8"
+              v-model="levelFilter"
+              placeholder="等级筛选"
+            >
+              <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.title">
+                {{ level.title }}
+              </ElOption>
+            </ElSelect>
+            <ElSelect class="!w-40 !h-8" v-model="courseCategory" placeholder="分类筛选" clearable>
+              <ElOption
+                v-for="category in courseCategoryOptions"
+                :key="category.id"
+                :value="category.id"
+                :label="category.title"
+              >
+                {{ category.title }}
+              </ElOption>
+            </ElSelect>
+          </div>
         </div>
         <!-- grid布局并一行四个，且始终两端对齐 -->
         <div
+          v-if="courseListComputed.length"
           class="grid grid-cols-4 grid-flow-row justify-between gap-6 course-list-body mt-[18px]"
         >
           <div
             class="flex flex-col p-4 bg-white border gap-3 border-gray-300 border-solid course-list-item rounded-2xl w-[372px] h-[294px] hover:border-[var(--el-color-primary)]"
-            v-for="course in courseList"
+            v-for="course in courseListComputed"
             :key="course.id"
           >
             <div
               class="relative overflow-hidden cover-layout rounded-xl cursor-pointer"
-              @click="getCourseDetail(course.id!, 'view')"
+              @click="getCourseDetail(course.id!, 'view', course)"
             >
               <img class="w-[340px] h-[192px]" :src="course.cover" alt="" />
               <!-- 课程数量 -->
@@ -53,9 +66,10 @@
                 </ElTag>
                 <span class="title">{{ course.title }}</span>
               </div>
-              <div class="time text-200">更新时间：{{ course.updateTime }}</div>
+              <div class="time text-200" :class="{ 'has-control': course.courseCategory !== 1 || isAdmin() }">更新时间：{{ course.updateTime }}</div>
 
               <div
+                v-if="course.courseCategory !== 1 || isAdmin()"
                 class="absolute bottom-0 flex items-center justify-between w-full h-6 bg-white opacity-0 control"
               >
                 <div
@@ -85,6 +99,9 @@
             </div>
           </div>
         </div>
+        <div v-else class="h-full flex items-center justify-center">
+          <ElEmpty description="暂无课程" />
+        </div>
       </div>
       <RouterView v-else />
     </div>
@@ -102,11 +119,25 @@ import {
   deleteCourseService,
   updateCourseStateService,
 } from '@/api';
-import { useCourseStore } from '@/stores';
+import { useCourseStore, useLayoutStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
 import { ElMessage } from 'element-plus';
+import { isAdmin } from '@/utils';
+
+const courseCategoryOptions = [
+  {
+    id: 2,
+    title: '个人课程',
+  },
+  {
+    id: 1,
+    title: '官方课程',
+  }
+];
+
 
 const courseStore = useCourseStore();
+const layoutStore = useLayoutStore();
 
 const props = defineProps<{}>();
 
@@ -120,13 +151,31 @@ const params = reactive<CourseListParams>({
   size: 10,
   params: {
     title: '',
-    level: '',
   },
   t: new Date().getTime(),
 });
 const loading = ref(false);
 
+const levelFilter = ref('');
+const courseCategory = ref<number>();
+
 const { courseList, courseLevelList } = storeToRefs(courseStore);
+
+const courseListComputed = computed(() => {
+  let list = courseList.value;
+
+  // 按等级筛选
+  if (levelFilter.value) {
+    list = list.filter(course => course.grade === levelFilter.value);
+  }
+
+  // 按分类筛选
+  if (courseCategory.value) {
+    list = list.filter(course => course.courseCategory === courseCategory.value);
+  }
+
+  return list;
+});
 
 // 监听路由变化
 watch(
@@ -168,10 +217,14 @@ function getList() {
  * @param id 课程id
  * @param type 获取结束进行什么操作（edit：编辑，view：查看，copy：复制）
  */
-function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy') {
+function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy', course?: CourseDetail) {
   if (type === 'edit') {
     router.push({ name: 'CreateCourse', params: { id } });
   } else if (type === 'view') {
+    if (course?.isActive === 0) {
+      layoutStore.activeCodeDialogVisible = true;
+      return;
+    }
     router.push({ name: 'TeacherCourseDetail', params: { id } });
   }
 }
@@ -274,7 +327,7 @@ onMounted(() => {});
     }
 
     &:hover {
-      .time {
+      .time.has-control {
         visibility: hidden;
       }
       .control {

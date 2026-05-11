@@ -1,6 +1,7 @@
 import { SYS_RESOURCE_TYPE, SysResourceType } from './statusMap';
 import { HeaderParamConst } from './Const';
 import { getUnifyToken, getUserInfo, isStudent } from './storage';
+import { checkStudentActivation } from './user';
 import type { UploadRawFile, UploadFile, UploadFiles } from 'element-plus';
 import type { BCResource, ResourceType } from '@/types/modules/department';
 import { imService } from '@/utils/IM/IMService';
@@ -251,15 +252,17 @@ function getFileViewUrl(file: ResourceType): string {
 /**
  * 判断用户身份，如果是学生则需检测是否在班级中，如果在则检测是否有正在授课的班级，如果有则自动进入课堂
  */
+let isCheckingIdentity = false;
 async function checkUserIdentity() {
+  if (isCheckingIdentity) return;
+  isCheckingIdentity = true;
+  try {
   const userInfo = getUserInfo();
   if (userInfo && isStudent()) {
     if (imService.chat) {
       // 获取加入的分组
       const groupList = await imService.chat.getGroupList();
       const { groupList: groupListRes } = groupList?.data || {};
-
-      console.log(groupListRes, '群组列表');
 
       let groupListDetail: any[] = [];
       if (groupListRes?.length) {
@@ -277,6 +280,26 @@ async function checkUserIdentity() {
           }),
         );
       }
+
+      // 页面加载时校验：如果存在待处理课堂，检查其群组是否仍在列表中
+      const layoutStore = useLayoutStore();
+      const pendingInfo = layoutStore.pendingClassInfo;
+      if (pendingInfo?.groupID) {
+        const stillActive = groupListRes?.some((g: any) => g.groupID === pendingInfo.groupID);
+        if (!stillActive) {
+          layoutStore.pendingClassInfo = null;
+        }
+      }
+
+      // 已有悬浮按钮（用户曾取消激活），不重复弹窗也不自动进课堂
+      if (layoutStore.pendingClassInfo) {
+        return;
+      }
+
+      // 有正在授课的课堂时，才检查学生激活状态（传入第一个课堂信息用于册次比较）
+      if (groupListDetail.length > 0 && checkStudentActivation(groupListDetail[0])) {
+        return;
+      }
       if (groupListDetail.length > 1) {
         // 有多个正在授课的分组，需要用户手动选择
         const layoutStore = useLayoutStore();
@@ -293,6 +316,9 @@ async function checkUserIdentity() {
     } else {
       console.error('[checkUserIdentity] IM服务异常');
     }
+  }
+  } finally {
+    isCheckingIdentity = false;
   }
 }
 

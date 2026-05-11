@@ -3,7 +3,7 @@
     <Level></Level>
 
     <!-- ai工具，grid布局、一行四个 -->
-    <div class="ai-tools-list grid pt-5 grid-cols-5 gap-5 overflow-y-auto hide-scrollbar">
+    <div class="ai-tools-list grid pt-5 grid-cols-5 gap-5 overflow-y-auto flex-1 hide-scrollbar">
       <div
         v-if="aiToolsList.length"
         class="ai-tool-item bg-white p-4 rounded-lg mouse-hover-float-shadow flex flex-col gap-3 justify-between"

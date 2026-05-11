@@ -50,6 +50,15 @@ export const routes: RouteRecordRaw[] = [
         },
         props: true,
       },
+      {
+        path: ':id/review',
+        name: 'CourseReview',
+        component: () => import('@/views/course-review/Index.vue'),
+        meta: {
+          title: '课程回顾',
+        },
+        props: true,
+      },
     ],
   },
   /* {

@@ -174,12 +174,20 @@ export const removeUnifyToken = () => {
  * 从缓存中获取用户IM信息
  * @returns 返回用户IM信息
  */
-export const getUserIMInfo = () => {
-  const userInfo = getUserInfo();
-  if (userInfo) {
-    return { userID: userInfo.id, userSig: userInfo.userSig };
+export const getUserIMInfo = async () => {
+  // 优先从 imStore 中读取
+  try {
+    const { useImStore } = await import('@/stores/imStore');
+    const store = useImStore();
+    if (store.imUser?.userID && store.imUser?.userSig) {
+      return store.imUser;
+    }
+  } catch {
+    // imStore 未初始化时降级读取 sessionStorage
   }
-  return null;
+  // 降级：直接从 sessionStorage 读取
+  const data = Session.get('imChat', false);
+  return data?.imUser || null;
 };
 
 /**
@@ -200,8 +208,11 @@ export const listUserRoles = () => {
  */
 export const isTeacher = (userInfo?: any) => {
   const uInfo = userInfo || getUserInfo();
-  // return uInfo?.roles?.includes('teacher');
   // 暂时教师身份改为超级管理员
+  const isDev = import.meta.env.DEV;
+  if (isDev) {
+    return uInfo?.roles?.includes('sa') || uInfo?.roles?.includes('teacher');
+  }
   return uInfo?.roles?.includes('sa');
 };
 
@@ -211,6 +222,22 @@ export const isTeacher = (userInfo?: any) => {
 export const isStudent = () => {
   const userInfo = getUserInfo();
   return userInfo?.roles?.includes('student');
+};
+
+/**
+ * 判断当前用户是否是管理员
+ */
+export const isAdmin = () => {
+  const userInfo = getUserInfo();
+  return userInfo?.roles?.includes('sa');
+};
+
+/**
+ * 判断用户是否拥有教师权限
+ */
+export const hasTeacherPermission = () => {
+  const userInfo = getUserInfo();
+  return userInfo?.roles?.includes('teacher') || userInfo?.roles?.includes('sa');
 };
 
 /**

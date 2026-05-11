@@ -9,7 +9,7 @@ export interface PageParamsType<T> {
   current: number;
   /** 每页显示数量 */
   size: number;
-  t: number;
+  t?: number;
   params: T;
 }
 

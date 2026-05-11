@@ -53,6 +53,21 @@
   </div>
 
   <SelectEnterClassDialog />
+
+  <ActiveCodeDialog
+    v-if="!isLoginPage"
+    v-model:visible="activeCodeDialogVisible"
+    @confirm="handleActivationConfirm"
+  />
+
+  <!-- 未激活取消后的悬浮按钮 -->
+  <div
+    v-if="pendingClassInfo && !isLoginPage && isStudent()"
+    class="pending-class-float"
+    @click="handleFloatButtonClick"
+  >
+    有课堂待进入
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -62,9 +77,15 @@ import type { ElBreadcrumb } from 'element-plus';
 import HeaderLayout from '@/components/common/header/Index.vue';
 import FooterLayout from '@/components/common/footer/Index.vue';
 import SelectEnterClassDialog from '@/components/common/select-enter-class-dialog/Index.vue';
+import ActiveCodeDialog from '@/components/common/active-code-dialog/Index.vue';
 
 import useRouteStore from '@/stores/route';
+import { useLayoutStore } from '@/stores/layout';
 import { viewIframeMeta } from '@/utils/StaticData';
+import { getPendingClassInfo, clearPendingClassInfo, showActivationPrompt } from '@/utils/user';
+import { getUserInfo, isStudent } from '@/utils';
+import { ClassUtil } from '@/utils/ClassUtil';
+import { imService } from '@/utils/IM/IMService';
 import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';
 import TrainingCenterBgImg from '@/assets/images/training-center/训练中心bg.png';
 import QuestionTrainingBgImg from '@/assets/images/question-training/题库训练bg.png';
@@ -75,6 +96,9 @@ import AiToolsBgImg from '@/assets/images/ai-tools/AI工具bg.png';
 const route = useRoute();
 
 const routeStore = useRouteStore();
+const layoutStore = useLayoutStore();
+
+const { activeCodeDialogVisible, pendingClassInfo } = storeToRefs(layoutStore);
 
 const { isLoginPage, isHomePage, isTeacherRoute, isInternalRoute } = storeToRefs(routeStore);
 
@@ -117,6 +141,8 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
     return r.name && r.name !== 'Home';
   });
 
+  const extraItems = routeStore.extraBreadcrumbs;
+
   filteredMatched.forEach((matched, index) => {
     // 特殊处理 ViewIframe 路由 - 从 query 参数动态获取标题
     if (matched.name === 'ViewIframe' && route.query.name) {
@@ -135,6 +161,20 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
         });
         return;
       }
+    }
+
+    // 注入额外面包屑到倒数第二个和最后一个之间
+    if (
+      extraItems.length > 0 &&
+      index === filteredMatched.length - 1 &&
+      filteredMatched.length > 1
+    ) {
+      extraItems.forEach(extra => {
+        items.push({
+          title: extra.name,
+          path: extra.path,
+        });
+      });
     }
 
     // 获取路由的标题
@@ -194,6 +234,61 @@ const handleMessage = (event: MessageEvent) => {
   if (type === 'IFRAME_ROUTE_CHANGE') {
     iframeBreadcrumbs.value = data.breadcrumbs || [];
   }
+};
+
+/**
+ * 激活码激活成功回调
+ * 比较激活的册次与正在上课的课堂册次，相同则跳转课堂
+ */
+const handleActivationConfirm = async () => {
+  // debugger;
+  const pendingClass = getPendingClassInfo();
+
+  try {
+    const user = getUserInfo();
+    const activatedGradeIds = user?.aiStudyGradeValueIds || [];
+
+    // 有待处理课堂时直接比较
+    if (pendingClass) {
+      const classInfo = JSON.parse(pendingClass.introduction || '{}');
+      const classGradeId = classInfo.gradeValueId;
+      if (classGradeId && activatedGradeIds.includes(classGradeId)) {
+        ClassUtil.enterClassByGroupInfo(pendingClass);
+      }
+      return;
+    }
+
+    // 无待处理课堂时（如从课程管理页激活），主动查询当前授课群组
+    if (imService.chat && isStudent()) {
+      const groupList = await imService.chat.getGroupList();
+      const groups = groupList?.data?.groupList || [];
+      if (groups.length === 0) return;
+
+      // 获取第一个群组详情，比较册次
+      const res = await imService.chat.getGroupProfile({ groupID: groups[0].groupID });
+      const groupInfo = res?.data?.group;
+      if (!groupInfo) return;
+
+      const classInfo = JSON.parse(groupInfo.introduction || '{}');
+      const classGradeId = classInfo.gradeValueId;
+      if (classGradeId && activatedGradeIds.includes(classGradeId)) {
+        ClassUtil.enterClassByGroupInfo(groupInfo);
+      }
+    }
+  } catch (e) {
+    console.error('[DefaultLayout] 激活后跳转课堂失败:', e);
+  } finally {
+    clearPendingClassInfo();
+  }
+};
+
+/**
+ * 悬浮按钮点击：再次唤起激活提示弹窗
+ */
+const handleFloatButtonClick = () => {
+  const pendingClass = getPendingClassInfo();
+  if (!pendingClass) return;
+  showActivationPrompt(pendingClass);
 };
 
 const routeNameWatch = watch(
@@ -313,5 +408,25 @@ onUnmounted(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+// 未激活取消后的悬浮按钮
+.pending-class-float {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  padding: 10px 20px;
+  background-color: var(--el-color-primary);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 999;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: var(--el-color-primary-light-3);
+  }
 }
 </style>
