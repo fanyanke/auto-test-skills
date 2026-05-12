@@ -36,7 +36,7 @@ type CourseInfo = {
   // 参与人数
   participantCount: number;
   // 完成度
-  completionRate: number;
+  completeRate: number;
   // 课件资源数
   resourceCount: number;
 };
@@ -63,7 +63,7 @@ export const useCourseStore = defineStore(
       // 参与人数
       participantCount: 0,
       // 完成度
-      completionRate: 0,
+      completeRate: 0,
       // 课件资源数
       resourceCount: 0,
       // 课程封面
@@ -247,8 +247,8 @@ export const useCourseStore = defineStore(
         }) || [];
       courseInfo.viewPermission.selectedDepartment = data.deptCodes || [];
       courseInfo.periods = data.periods || 0;
-      courseInfo.participantCount = data.participantCount || 0;
-      courseInfo.completionRate = data.completionRate || 0;
+      courseInfo.participantCount = res?.data?.enterCount || 0;
+      courseInfo.completeRate = res?.data?.completeRate || 0;
 
       // 3. 恢复课件/目录信息
       if (data.dirList && Array.isArray(data.dirList)) {

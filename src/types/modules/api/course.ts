@@ -109,10 +109,14 @@ export interface CourseDetail {
   createBy: string; // 创建人ID
   updateBy: string; // 修改人ID
 
-  // 参与人数
+  // 参与人数(前端渲染值)
   participantCount: number;
-  // 完成度
+  // 参与人数(后端接口返回值)
+  enterCount: number;
+  // 完成度(前端渲染值)
   completionRate: number;
+  // 完成度(后端接口返回值)
+  completeRate: number;
 }
 
 /**

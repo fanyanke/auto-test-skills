@@ -48,7 +48,7 @@
               class="relative overflow-hidden cover-layout rounded-xl cursor-pointer"
               @click="getCourseDetail(course.id!, 'view', course)"
             >
-              <img class="w-[340px] h-[192px]" :src="course.cover" alt="" />
+              <img class="w-[340px] h-[192px]" :src="course.cover || CourseDefaultCover" alt="" />
               <!-- 课程数量 -->
               <span
                 class="absolute top-0 right-0 h-[24px] w-[52px] bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center"
@@ -123,6 +123,7 @@ import { useCourseStore, useLayoutStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
 import { ElMessage } from 'element-plus';
 import { isAdmin } from '@/utils';
+import CourseDefaultCover from '@/assets/images/course/课程默认封面.png';
 
 const courseCategoryOptions = [
   {
