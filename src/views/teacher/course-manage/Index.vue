@@ -52,7 +52,7 @@
               <!-- 课程数量 -->
               <span
                 class="absolute top-0 right-0 h-[24px] w-[52px] bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center"
-                >{{ course.counts || 0 }}节课</span
+                >{{ course.periods || 0 }}节课</span
               >
             </div>
             <div class="relative flex flex-col gap-2 info-layout">
