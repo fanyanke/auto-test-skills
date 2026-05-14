@@ -82,7 +82,10 @@ const useDepartmentStore = defineStore('department', () => {
     GetDicValueTreeService({
       dicCode: 'course_file_catalog',
     }).then(res => {
-      courseFileList.value = res.data || [];
+      const data = res.data as CourseCatalogData;
+      if (data) {
+        courseFileList.value = data.filter(item => item.title === import.meta.env.VITE_PLATFORM_NAME)?.[0]?.children || [];
+      }
     });
   }
 

@@ -317,8 +317,7 @@ export interface CourseReviewItem {
  * 课程回顾请求参数
  */
 export interface CourseReviewParams extends PageParamsType<{
-  grade: string;
-  id: string;
+  courseId: string;
 }> {}
 
 /**

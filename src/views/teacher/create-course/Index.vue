@@ -253,8 +253,6 @@ function handlePersonClose(person: { userId: string; realName: string }) {
 }
 
 onMounted(() => {
-  departmentStore.getCourseFileList();
-
   if (route.params.id) {
     const id = route.params.id as string;
     getCourseDetailService({ id })

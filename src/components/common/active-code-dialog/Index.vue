@@ -169,21 +169,24 @@ const handleConfirm = async () => {
       });
 
       if (res.code === 0) {
+
         ElMessage.success('激活成功');
+
+        // 获取用户信息
+        const getUserInfo = await getUserInfoService();
+        const { code, data } = getUserInfo;
+
+        if (code === 0 && data) {
+          userStore.setUserInfo(data);
+          storageUserInfo(data);
+        }
+
+        // 等待最新用户信息加载结束再触发 confrim
+        await nextTick()
         emit('confirm');
         emit('update:visible', false);
         if (formRef.value) {
           formRef.value.resetFields();
-
-          // 获取用户信息
-          getUserInfoService().then(res => {
-            const { code, data } = res;
-
-            if (code === 0 && data) {
-              userStore.setUserInfo(data);
-              storageUserInfo(data);
-            }
-          });
         }
         codeInfo.value = {};
       } else {

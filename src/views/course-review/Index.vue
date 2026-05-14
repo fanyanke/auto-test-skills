@@ -7,7 +7,7 @@
         :item="item"
       />
     </div>
-    <ElEmpty v-if="!loading && !reviewData.length" description="暂无回顾数据" />
+    <ElEmpty class="flex-1" v-if="!loading && !reviewData.length" description="暂无回顾数据" />
     <Pagination
       v-if="total > 0"
       class="px-6 pb-6"
@@ -48,7 +48,7 @@ async function fetchCourseReview() {
     const res = await getCourseReviewService({
       current: current.value,
       size: size.value,
-      params: { grade: 'L1等级', id: props.id },
+      params: { courseId: props.id },
     });
     if (res.code === 0 && res.data) {
       reviewData.value = res.data.records || [];
