@@ -9,11 +9,13 @@ import { useImStore } from './stores/imStore';
 import useUserStore from './stores/user';
 import { getUserInfoService } from './api';
 import { storageUserInfo } from './utils/storage';
+import { useDepartmentStore } from '@/stores/department';
 
 const imStore = useImStore();
 const userStore = useUserStore();
 const route = useRoute();
 const router = useRouter();
+const departmentStore = useDepartmentStore();
 
 // 等待路由就绪后再执行，确保 route.path 已正确解析
 router.isReady().then(() => {
@@ -29,6 +31,9 @@ router.isReady().then(() => {
         storageUserInfo(data);
       }
     });
+
+    departmentStore.getCourseFileList();
+
   }
 });
 </script>

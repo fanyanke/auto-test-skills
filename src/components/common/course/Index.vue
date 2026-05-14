@@ -70,7 +70,7 @@ const cardList = computed(() => {
 
   const completionRate = list.find(item => item.title === '完成度');
   if (completionRate) {
-    completionRate.content = `${courseInfo.value.completionRate}%`;
+    completionRate.content = `${courseInfo.value.completeRate || 0}%`;
   }
 
   return list;

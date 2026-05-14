@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
 import type { UserInfo, TeacherSchool } from '@/types/modules/user';
+import { useDepartmentStore } from './department';
 
 const useUserStore = defineStore(
   StoreConst.PREFIX + 'user',
@@ -21,6 +22,21 @@ const useUserStore = defineStore(
 
     /** 教师任职学校列表 */
     const teacherSchools = computed<TeacherSchool[]>(() => userInfo.value?.teacherSchools ?? []);
+
+    /** 已激活的等级 title 列表 */
+    const activatedGradeTitles = computed<string[]>(() => {
+      const ids = userInfo.value?.aiStudyGradeValueIds || [];
+      if (ids.length === 0) return [];
+      const departmentStore = useDepartmentStore();
+      const titles: string[] = [];
+      for (const item of departmentStore.courseFileList) {
+        if (item.children?.some(child => ids.includes(child.id))) {
+          titles.push(item.title);
+        }
+      }
+
+      return titles;
+    });
 
     function setUserInfo(userInfoParam: UserInfo) {
       userInfo.value = userInfoParam;
@@ -45,6 +61,7 @@ const useUserStore = defineStore(
       school,
       personalClassNumber,
       teacherSchools,
+      activatedGradeTitles,
       setUserInfo,
       setToken,
       $reset,

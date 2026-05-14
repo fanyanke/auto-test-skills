@@ -81,9 +81,11 @@ import ActiveCodeDialog from '@/components/common/active-code-dialog/Index.vue';
 
 import useRouteStore from '@/stores/route';
 import { useLayoutStore } from '@/stores/layout';
+import { useDepartmentStore } from '@/stores/department';
 import { viewIframeMeta } from '@/utils/StaticData';
 import { getPendingClassInfo, clearPendingClassInfo, showActivationPrompt } from '@/utils/user';
-import { getUserInfo, isStudent } from '@/utils';
+import { isStudent } from '@/utils';
+import useUserStore from '@/stores/user';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { imService } from '@/utils/IM/IMService';
 import ExamCenterBgImg from '@/assets/images/exam-center/模拟考试bg.png';
@@ -97,6 +99,7 @@ const route = useRoute();
 
 const routeStore = useRouteStore();
 const layoutStore = useLayoutStore();
+const departmentStore = useDepartmentStore();
 
 const { activeCodeDialogVisible, pendingClassInfo } = storeToRefs(layoutStore);
 
@@ -238,21 +241,21 @@ const handleMessage = (event: MessageEvent) => {
 
 /**
  * 激活码激活成功回调
- * 比较激活的册次与正在上课的课堂册次，相同则跳转课堂
+ * 比较激活的等级与正在上课的课堂等级，相同则跳转课堂
  */
 const handleActivationConfirm = async () => {
-  // debugger;
   const pendingClass = getPendingClassInfo();
+  const userStore = useUserStore();
+
+  // 标记激活成功
+  layoutStore.activationSuccess = true;
 
   try {
-    const user = getUserInfo();
-    const activatedGradeIds = user?.aiStudyGradeValueIds || [];
-
-    // 有待处理课堂时直接比较
+    // 有待处理课堂时，解析课堂等级并与已激活等级比较
     if (pendingClass) {
       const classInfo = JSON.parse(pendingClass.introduction || '{}');
-      const classGradeId = classInfo.gradeValueId;
-      if (classGradeId && activatedGradeIds.includes(classGradeId)) {
+      const grade = classInfo.grade || '';
+      if (grade && userStore.activatedGradeTitles.includes(grade)) {
         ClassUtil.enterClassByGroupInfo(pendingClass);
       }
       return;
@@ -264,14 +267,13 @@ const handleActivationConfirm = async () => {
       const groups = groupList?.data?.groupList || [];
       if (groups.length === 0) return;
 
-      // 获取第一个群组详情，比较册次
       const res = await imService.chat.getGroupProfile({ groupID: groups[0].groupID });
       const groupInfo = res?.data?.group;
       if (!groupInfo) return;
 
       const classInfo = JSON.parse(groupInfo.introduction || '{}');
-      const classGradeId = classInfo.gradeValueId;
-      if (classGradeId && activatedGradeIds.includes(classGradeId)) {
+      const grade = classInfo.grade || '';
+      if (grade && userStore.activatedGradeTitles.includes(grade)) {
         ClassUtil.enterClassByGroupInfo(groupInfo);
       }
     }
@@ -313,6 +315,10 @@ const routeNameWatch = watch(
 
 onMounted(() => {
   window.addEventListener('message', handleMessage);
+
+  if (route.name && route.name !== 'Login') {
+    departmentStore.getCourseFileList();
+  }
 });
 
 onUnmounted(() => {

@@ -100,28 +100,39 @@ function getUserLearnActiveState() {
  * 检查是否需要打开激活码弹窗
  * @returns {boolean} true: 需要打开, false: 不需要打开
  */
-function checkNeedOpenActivationModal(): boolean {
+function checkNeedOpenActivationModal(groupInfo?: any): boolean {
   const isActivate = getUserLearnActiveState();
-  // 如果未激活直接返回 true
-  if (!isActivate) {
-    return true;
-  } else {
-    console.log('用户激活了');
-    return false;
+  if (!isActivate) return true;
+
+  // 已激活但有课堂信息时，检测当前授课等级是否已激活
+  if (groupInfo?.introduction) {
+    try {
+      const intro = JSON.parse(groupInfo.introduction);
+      const grade = intro.grade || '';
+      if (grade) {
+        const userStore = useUserStore();
+        const activated = userStore.activatedGradeTitles;
+        if (!activated.includes(grade)) return true;
+      }
+    } catch {}
   }
+
+  return false;
 }
 
-/**
- * 弹出激活提示弹窗，确定后打开激活码弹窗
- * @param groupInfo - IM群组信息，用于激活成功后判断册次并跳转课堂
- */
 function showActivationPrompt(groupInfo?: any) {
   const layoutStore = useLayoutStore();
   layoutStore.pendingClassInfo = groupInfo || null;
 
-  const grade = groupInfo?.grade || '';
-  const courseName = groupInfo?.name || '';
-  const message = `[${grade}-第1课-${courseName}]正在授课中！激活对应等级码，立即加入课堂。`;
+  let grade = '';
+  let sort = 1;
+  try {
+    const intro = JSON.parse(groupInfo?.introduction || '{}');
+    grade = intro.grade || '';
+    sort = intro.sort || 1;
+  } catch {}
+
+  const message = `[${grade}第${sort}课${groupInfo?.name}]正在授课中！激活对应等级码，立即加入课堂。`;
 
   ElMessageBox.confirm(message, '提示', {
     confirmButtonText: '确定',
@@ -144,7 +155,7 @@ function showActivationPrompt(groupInfo?: any) {
  * @param groupInfo - IM群组信息，用于激活成功后判断册次并跳转课堂
  */
 function checkStudentActivation(groupInfo?: any) {
-  if (isStudent() && checkNeedOpenActivationModal()) {
+  if (isStudent() && checkNeedOpenActivationModal(groupInfo)) {
     showActivationPrompt(groupInfo);
     return true;
   }

@@ -140,8 +140,6 @@ class IMService {
       this.chat
         .getGroupProfile({ groupID: firstMsg.to })
         .then((res: any) => {
-          res.data.group.grade = 'L1等级';
-          
           // 确认有授课课堂后，检查学生激活状态
           if (checkStudentActivation(res.data.group)) {
             return;

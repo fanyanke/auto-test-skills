@@ -37,6 +37,9 @@ const useDepartmentStore = defineStore('department', () => {
   // 课程文件分类列表
   const courseFileList = ref<CourseCatalogData>([]);
 
+  // 当前平台等级树的唯一 id
+  const courseFileId = ref('');
+
   // 系统资源列表
   const systemResourceList = ref<
     Array<BCResource | SubjectToolResourceInfo | PracticeResourceInfo>
@@ -82,7 +85,12 @@ const useDepartmentStore = defineStore('department', () => {
     GetDicValueTreeService({
       dicCode: 'course_file_catalog',
     }).then(res => {
-      courseFileList.value = res.data || [];
+      const data = res.data as CourseCatalogData;
+      if (data) {
+        const platform = data.find(item => item.title === import.meta.env.VITE_PLATFORM_NAME);
+        courseFileId.value = platform?.id || '';
+        courseFileList.value = platform?.children || [];
+      }
     });
   }
 
@@ -91,6 +99,7 @@ const useDepartmentStore = defineStore('department', () => {
     departmentLoading,
     userList,
     courseFileList,
+    courseFileId,
     systemResourceList,
     userTotal,
     resourceTotal,

@@ -56,13 +56,14 @@ export interface CourseDetail {
   catId: string; // 分类ID
   lecturerId: string; // 讲师ID（为空字符串时说明未指定）
   deptCode: string; // 部门编码
-  courseId: string; // 课程ID
-  courseName: string; // 课程名称
+  courseId: string; // 平台ID
+  courseName: string; // 平台名称
 
   // 等级信息
   grade: string; // 等级名称 (如: L1等级)
   gradeValue: string; // 等级值 (如: "1")
   gradeId: string; // 等级ID
+  gradeValueId: string; // 册次ID
   gradeArr?: string[];
 
   // 学习规则与限制
@@ -109,10 +110,14 @@ export interface CourseDetail {
   createBy: string; // 创建人ID
   updateBy: string; // 修改人ID
 
-  // 参与人数
+  // 参与人数(前端渲染值)
   participantCount: number;
-  // 完成度
+  // 参与人数(后端接口返回值)
+  enterCount: number;
+  // 完成度(前端渲染值)
   completionRate: number;
+  // 完成度(后端接口返回值)
+  completeRate: number;
 }
 
 /**
@@ -313,8 +318,7 @@ export interface CourseReviewItem {
  * 课程回顾请求参数
  */
 export interface CourseReviewParams extends PageParamsType<{
-  grade: string;
-  id: string;
+  courseId: string;
 }> {}
 
 /**

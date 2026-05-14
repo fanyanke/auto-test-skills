@@ -52,7 +52,7 @@
       <template #default>
         <div class="course-info flex flex-col gap-5">
           <div class="course-cover w-full h-[536px] rounded-xl overflow-hidden">
-            <img class="size-full" :src="courseInfo.courseCover" alt="" />
+            <img class="size-full" :src="courseInfo.courseCover || DefaultCourseCover" alt="" />
           </div>
           <div class="select-give-class">
             <ElCard>
@@ -141,6 +141,7 @@ import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { imService } from '@/utils/IM/IMService';
 import type { ResourceType } from '@/types/modules/department';
+import DefaultCourseCover from '@/assets/images/course/课程封面@2x.png';
 
 const route = useRoute();
 const router = useRouter();
