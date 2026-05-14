@@ -5,6 +5,7 @@ import type { Chapter } from '@/types/modules/course';
 import type { BCResource, ResourceType } from '@/types/modules/department';
 import dayjs from 'dayjs';
 import { SysResourceType } from '@/utils/statusMap';
+import { useDepartmentStore } from './department';
 
 type CourseInfo = {
   id?: string;
@@ -132,7 +133,9 @@ export const useCourseStore = defineStore(
         viewPermission,
         id,
       } = courseInfo;
-      const [courseId = '', gradeId = '', catId = ''] = courseLevel;
+      const departmentStore = useDepartmentStore();
+      const courseId = departmentStore.courseFileId;
+      const [gradeId = '', gradeValueId = ''] = courseLevel;
 
       // 授课周期，将日期格式转为字符串（el-picker的数据格式为["2026-03-05T16:00:00.000Z", "2026-03-06T16:00:00.000Z"]），需要转为"2026-03-05"和"2026-03-06"
       const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
@@ -174,7 +177,7 @@ export const useCourseStore = defineStore(
 
       params = {
         title,
-        catId,
+        catId: '',
         content,
         courseCategory,
         isOnlineCourse,
@@ -183,12 +186,13 @@ export const useCourseStore = defineStore(
         cover,
         teacherIds,
         gradeId,
+        gradeValueId,
         openType,
         userList,
         courseId,
         dirList,
         state: 0,
-        gradeArr: courseLevel,
+        gradeArr: [courseId, ...courseLevel],
         // 必传参数
         isMust: false,
         personList: [],
@@ -217,7 +221,7 @@ export const useCourseStore = defineStore(
       // 1. 恢复课程基础信息
       courseInfo.id = data.id || '';
       courseInfo.courseName = data.title || '';
-      courseInfo.courseLevel = data.gradeArr || [data.courseId, data.gradeId, data.catId];
+      courseInfo.courseLevel = [data.gradeId, data.gradeValueId];
       courseInfo.courseCover = data.cover || '';
       courseInfo.courseType = Number(data.isOnlineCourse);
       courseInfo.courseIntroduce = data.contentText || '';
@@ -284,7 +288,6 @@ export const useCourseStore = defineStore(
       courseInfo.viewPermission.selectedDepartment = [];
       courseInfo.periods = 0;
       courseInfo.participantCount = 0;
-      courseInfo.completionRate = 0;
       coursewareInfo.value = [
         {
           chapterName: '',

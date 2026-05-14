@@ -13,15 +13,20 @@ const useListStore = defineStore(StoreConst.PREFIX + 'list', () => {
     aiToolsList.value = aiToolsListParam;
   }
 
-  // 调用接口获取数据
-  getAiToolsService().then(resp => {
-    if (resp.code === 0 && resp.data && resp.data.subjectTools) {
-      setAiToolsList(resp.data.subjectTools.splice(0, 30));
-    }
-  });
+  function fetchAiTools() {
+    getAiToolsService().then(resp => {
+      if (resp.code === 0 && resp.data && resp.data.subjectTools) {
+        setAiToolsList(resp.data.subjectTools);
+      }
+    });
+  }
+
+  // 初始化加载
+  fetchAiTools();
 
   return {
     aiToolsList,
+    fetchAiTools,
   };
 });
 

@@ -56,13 +56,14 @@ export interface CourseDetail {
   catId: string; // 分类ID
   lecturerId: string; // 讲师ID（为空字符串时说明未指定）
   deptCode: string; // 部门编码
-  courseId: string; // 课程ID
-  courseName: string; // 课程名称
+  courseId: string; // 平台ID
+  courseName: string; // 平台名称
 
   // 等级信息
   grade: string; // 等级名称 (如: L1等级)
   gradeValue: string; // 等级值 (如: "1")
   gradeId: string; // 等级ID
+  gradeValueId: string; // 册次ID
   gradeArr?: string[];
 
   // 学习规则与限制

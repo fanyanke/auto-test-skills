@@ -185,6 +185,14 @@ onMounted(() => {
 
   getCourseList();
 });
+
+// 监听激活成功标记，刷新课程列表后重置
+watch(() => layoutStore.activationSuccess, (val) => {
+  if (val) {
+    getCourseList();
+    layoutStore.activationSuccess = false;
+  }
+});
 </script>
 <style scoped lang="scss">
 .course-layout {

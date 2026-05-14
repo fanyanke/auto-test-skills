@@ -247,6 +247,9 @@ const handleActivationConfirm = async () => {
   const pendingClass = getPendingClassInfo();
   const userStore = useUserStore();
 
+  // 标记激活成功
+  layoutStore.activationSuccess = true;
+
   try {
     // 有待处理课堂时，解析课堂等级并与已激活等级比较
     if (pendingClass) {
