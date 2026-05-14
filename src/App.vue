@@ -8,7 +8,7 @@ import DefaultLayout from '@/layouts/DefaultLayout.vue';
 import { useImStore } from './stores/imStore';
 import useUserStore from './stores/user';
 import { getUserInfoService } from './api';
-import { storageUserInfo } from './utils/storage';
+import { storageUserInfo, getUserInfo } from './utils/storage';
 import { useDepartmentStore } from '@/stores/department';
 
 const imStore = useImStore();
@@ -27,6 +27,12 @@ router.isReady().then(() => {
       const { code, data } = res;
 
       if (code === 0 && data) {
+        // 单独调用用户信息接口时不会有 userSig 字段，需要先从用户信息中获取
+        const userInfo = getUserInfo();
+        if (userInfo && userInfo.userSig) {
+          data.userSig = userInfo.userSig;
+        }
+
         userStore.setUserInfo(data);
         storageUserInfo(data);
       }
