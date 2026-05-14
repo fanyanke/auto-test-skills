@@ -55,11 +55,11 @@
             <div class="flex items-center mt-4 text-sm progress text-200">
               <span class="flex items-center gap-[2px]">
                 <!-- 此处的值为临时显示用，并非真实课时数 -->
-                <TimeIcon class="size-4" />{{ courseInfo.counts }}课时</span
+                <TimeIcon class="size-4" />{{ courseInfo.periods }}课时</span
               >
               <span class="flex items-center gap-[2px] ml-3">
                 <!-- 此处的值为临时显示用，并非真实完成度 -->
-                <PrecentIcon class="size-4" />完成度: {{ courseInfo.faceChance }}%</span
+                <PrecentIcon class="size-4" />完成度: {{ isStudent() ? courseInfo.completeRate || 0 : 0 }}%</span
               >
               <ElButton class="ml-auto" type="primary" @click="handleViewDetails(courseInfo)"
                 >查看详情</ElButton
