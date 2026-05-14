@@ -194,6 +194,11 @@ function loginSubmitFunc() {
                   return;
                 }
               }
+
+              // 给 userInfoData 中添加 userSig
+              if (!userInfoData.userSig && data.userSig) {
+                userInfoData['userSig'] = data.userSig;
+              }
             }
 
             // 处理记住密码
