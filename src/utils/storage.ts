@@ -127,6 +127,13 @@ export const getToken = () => {
  */
 export const storageUserInfo = (userInfo: any) => {
   if (userInfo) {
+    // 单独调用用户信息接口时不会有 userSig 字段，需要先从已存储的用户信息中获取
+    if (!userInfo.userSig) {
+      const existingUserInfo = getUserInfo();
+      if (existingUserInfo?.userSig) {
+        userInfo.userSig = existingUserInfo.userSig;
+      }
+    }
     // 此处要使用localStorage，因为教师端、学生端会需要使用
     Local.set(Consts.StorageConst.USER_INFO_KEY, userInfo);
   }

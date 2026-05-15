@@ -113,7 +113,7 @@
             @click="giveLessonDialogVisible = false"
             >取消</ElButton
           >
-          <ElButton class="w-[240px] !h-12 !rounded-xl !text-xl" type="primary" @click="startLesson"
+          <ElButton class="w-[240px] !h-12 !rounded-xl !text-xl" type="primary" :loading="startLessonLoading" @click="startLesson"
             >开始授课</ElButton
           >
         </div>
@@ -152,6 +152,8 @@ const { courseInfo, coursewareInfo, teachingClassList } = storeToRefs(courseStor
 const { personalClassNumber } = storeToRefs(userStore);
 
 const loading = ref(false);
+// 开始授课按钮loading
+const startLessonLoading = ref(false);
 // 授课弹窗
 const giveLessonDialogVisible = ref(false);
 // 课堂号
@@ -200,24 +202,34 @@ async function startLesson() {
     ElMessage.error('课件格式不支持授课');
     return;
   }
-  // 发起开始授课请求
-  const resp = await startClazzService({
-    classNumber: classNumber.value,
-    courseRefFileId: BCCourseware.id,
-    departId: selectedClass.value,
-    hand: allowHandUp.value,
-    practice: allowScreenLock.value,
-  });
 
-  if (resp.code === 0 && resp.data) {
-    // 成功
-    ElMessage.success('进入课堂中，请稍候');
+  startLessonLoading.value = true;
+  try {
+    // 发起开始授课请求
+    const resp = await startClazzService({
+      classNumber: classNumber.value,
+      courseRefFileId: BCCourseware.id,
+      departId: selectedClass.value,
+      hand: allowHandUp.value,
+      practice: allowScreenLock.value,
+    });
+
+    if (resp.code === 0 && resp.data) {
+      // 成功
+      ElMessage.success('进入课堂中，请稍候');
+      setTimeout(() => {
+        ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
+      }, 1000);
+    } else {
+      // 失败
+      ElMessage.error(resp.msg || '开始授课失败，请稍后重试或联系管理员');
+    }
+  } catch (error) {
+    ElMessage.error('开始授课失败，请稍后重试或联系管理员');
+  } finally {
     setTimeout(() => {
-      ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
-    }, 1000);
-  } else {
-    // 失败
-    ElMessage.error(resp.msg || '开始授课失败，请稍后重试或联系管理员');
+      startLessonLoading.value = false;
+    }, 1500)
   }
 }
 

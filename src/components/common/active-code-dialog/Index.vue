@@ -45,7 +45,7 @@
       </div>
 
       <div class="btn-submit w-full flex justify-center">
-        <ElButton type="primary" class="w-4/6 !h-12 !rounded-3xl" @click="handleConfirm"
+        <ElButton type="primary" class="w-4/6 !h-12 !rounded-3xl" :loading="confirmLoading" @click="handleConfirm"
           >确定</ElButton
         >
       </div>
@@ -89,6 +89,7 @@ const userStore = useUserStore();
 // 表单相关
 const formRef = ref<FormInstance>();
 const inputRef = ref();
+const confirmLoading = ref(false);
 
 const formState = ref({
   activationCode: '',
@@ -156,6 +157,7 @@ const handleActivationCodeInput = (value: string) => {
 const handleConfirm = async () => {
   if (!formRef.value) return;
 
+  confirmLoading.value = true;
   try {
     const valid = await formRef.value.validate();
     if (valid) {
@@ -199,6 +201,7 @@ const handleConfirm = async () => {
       ElMessage.error(err.msg || '激活失败');
     }
   } finally {
+    confirmLoading.value = false;
   }
 };
 

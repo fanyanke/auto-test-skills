@@ -117,7 +117,7 @@
           </div>
           <div class="content gap-5 grid grid-cols-2 min-h-32">
             <div class="active-item" v-for="item in activateList" :key="item.gradeValue">
-              <span class="label text-200 text-lg">{{ item.grade }}：</span>
+              <span class="label text-200 text-lg">{{ item.grade.replace('等级', '课程') }}：</span>
               <span class="content text-xl text-50">{{ item.content }}</span>
             </div>
           </div>
