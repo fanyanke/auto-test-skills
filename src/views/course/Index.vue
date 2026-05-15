@@ -25,7 +25,7 @@
               v-for="option in courseLevelList"
               :key="option.id"
               :label="option.title"
-              :value="option.value"
+              :value="option.title"
             />
           </ElSelect>
         </div>
@@ -44,7 +44,7 @@
               <div
                 class="absolute flex items-center justify-center w-12 h-6 text-sm text-white tag top-2 right-2"
               >
-                {{ courseInfo.state ? '自创' : '平台' }}
+                {{ courseInfo.courseCategory === 2 ? '自创' : '平台' }}
               </div>
             </div>
             <div class="flex flex-col justify-between flex-1 info">
@@ -68,7 +68,7 @@
             </div>
           </div>
         </div>
-        <ElEmpty v-else class="flex-1" description="暂无课程"></ElEmpty>
+        <ElEmpty v-else class="h-full" description="暂无课程"></ElEmpty>
       </div>
 
       <!-- 分页器（固定底部） -->
@@ -142,20 +142,20 @@ const courseInfoList = computed(() => {
   let filteredCourseList: CourseDetail[] = [];
   if (currentBtnIndex.value === 0) {
     filteredCourseList = courseList.value.filter(courseInfo => {
-      return courseInfo.gradeId === selectedOption.value || !selectedOption.value;
+      return courseInfo.grade === selectedOption.value || !selectedOption.value;
     });
   } else if (currentBtnIndex.value === 1) {
     // 使用courseCategory(课程分类)区分平台课程和教师自创（课程分类 1:平台课程, 2:教师自创）
     filteredCourseList = courseList.value.filter(
       courseInfo =>
         courseInfo.courseCategory === 1 &&
-        (courseInfo.gradeId === selectedOption.value || !selectedOption.value),
+        (courseInfo.grade === selectedOption.value || !selectedOption.value),
     );
   } else if (currentBtnIndex.value === 2) {
     filteredCourseList = courseList.value.filter(
       courseInfo =>
         courseInfo.courseCategory === 2 &&
-        (courseInfo.gradeId === selectedOption.value || !selectedOption.value),
+        (courseInfo.grade === selectedOption.value || !selectedOption.value),
     );
   }
   setTimeout(() => {
