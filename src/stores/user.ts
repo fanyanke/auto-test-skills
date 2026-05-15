@@ -39,6 +39,10 @@ const useUserStore = defineStore(
     });
 
     function setUserInfo(userInfoParam: UserInfo) {
+      // 单独调用用户信息接口时不会有 userSig 字段，需要先从已存储的用户信息中获取
+      if (!userInfoParam.userSig && userInfo.value?.userSig) {
+        userInfoParam.userSig = userInfo.value.userSig;
+      }
       userInfo.value = userInfoParam;
     }
 
