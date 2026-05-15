@@ -5,7 +5,7 @@
     <div class="flex flex-1 wrapper" v-loading="loading">
       <div
         v-if="route.name === 'CourseManage'"
-        class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full"
+        class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full flex flex-col"
       >
         <div class="flex items-center justify-between course-list-header">
           <ElButton type="primary" @click="handleCreateCourse">
@@ -102,6 +102,16 @@
         <div v-else class="h-full flex items-center justify-center">
           <ElEmpty description="暂无课程" />
         </div>
+        <!-- 分页器 -->
+        <div class="flex justify-center mt-auto pt-4" v-if="total">
+          <ElPagination
+            v-model:current-page="params.current"
+            :page-size="params.size"
+            :total="total"
+            layout="total, prev, pager, next"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
       <RouterView v-else />
     </div>
@@ -149,13 +159,14 @@ const router = useRouter();
 
 const params = reactive<CourseListParams>({
   current: 1,
-  size: 10,
+  size: 8,
   params: {
     title: '',
   },
   t: new Date().getTime(),
 });
 const loading = ref(false);
+const total = ref(0);
 
 const levelFilter = ref('');
 const courseCategory = ref<number>();
@@ -204,6 +215,7 @@ function getList() {
     .then(res => {
       if (res.code === 0) {
         courseList.value = res.data?.records || [];
+        total.value = res.data?.total || 0;
       }
     })
     .finally(() => {
@@ -211,6 +223,10 @@ function getList() {
         loading.value = false;
       }, 200);
     });
+}
+
+function handleCurrentChange() {
+  getList();
 }
 
 /**
