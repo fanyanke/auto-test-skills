@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-row gap-5 p-6 content">
+  <div class="flex flex-row gap-5 p-6 content cursor-pointer" @click="handleCourseClick">
     <img class="cover" :src="courseInfo.courseCover || CourseCover" alt="" />
     <div class="flex flex-col justify-between info flex-1">
       <div class="mb-4 text-xl font-medium title text-50">
@@ -29,20 +29,25 @@
     </div>
 
     <!-- 课程回顾按钮 -->
-    <div v-if="route.name === 'CourseDetail'" class="review-btn">
+    <div v-if="route.name === 'CourseDetail' && isStudent()" class="review-btn">
       <ElButton type="primary" plain @click="handleReview">课程回顾</ElButton>
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { useCourseStore } from '@/stores';
+import { useCourseStore, useLayoutStore } from '@/stores';
+import useUserStore from '@/stores/user';
 import CourseCover from '@/assets/images/home/课程封面.png';
+import { checkNeedOpenActivationModal } from '@/utils/user';
+import { isAdmin, isStudent } from '@/utils';
 
 const router = useRouter();
 const route = useRoute();
 
 const courseStore = useCourseStore();
+const layoutStore = useLayoutStore();
+const userStore = useUserStore();
 const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
 
 const props = defineProps<{
@@ -86,6 +91,26 @@ function handleReview() {
       id: route.params.id || ''
     }
   })
+}
+
+/** 点击课程卡片跳转详情（仅首页生效） */
+function handleCourseClick() {
+  if (route.name !== 'Home') return;
+  // 管理员默认拥有全部激活权限
+  if (isAdmin()) {
+    router.push({ name: 'CourseDetail', params: { id: courseInfo.value.id || '' } });
+    return;
+  }
+  if (checkNeedOpenActivationModal()) {
+    layoutStore.activeCodeDialogVisible = true;
+    return;
+  }
+  const grade = courseInfo.value.grade;
+  if (grade && !userStore.activatedGradeTitles.includes(grade)) {
+    layoutStore.activeCodeDialogVisible = true;
+    return;
+  }
+  router.push({ name: 'CourseDetail', params: { id: courseInfo.value.id || '' } });
 }
 
 onMounted(() => {});

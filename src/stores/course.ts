@@ -10,6 +10,8 @@ import { useDepartmentStore } from './department';
 type CourseInfo = {
   id?: string;
   courseName: string;
+  // 课程等级名称
+  grade: string;
   // 课程等级
   courseLevel: string[];
   // 课程类别
@@ -51,6 +53,8 @@ export const useCourseStore = defineStore(
     // 课程信息
     const courseInfo = reactive<CourseInfo>({
       courseName: '',
+      // 课程等级名称
+      grade: '',
       // 课程等级
       courseLevel: [],
       // 课程类别
@@ -221,6 +225,7 @@ export const useCourseStore = defineStore(
       // 1. 恢复课程基础信息
       courseInfo.id = data.id || '';
       courseInfo.courseName = data.title || '';
+      courseInfo.grade = data.grade || '';
       courseInfo.courseLevel = [data.gradeId, data.gradeValueId];
       courseInfo.courseCover = data.cover || '';
       courseInfo.courseType = Number(data.isOnlineCourse);
@@ -276,6 +281,7 @@ export const useCourseStore = defineStore(
     function resetCourseInfo() {
       courseInfo.id = '';
       courseInfo.courseName = '';
+      courseInfo.grade = '';
       courseInfo.courseLevel = [];
       courseInfo.courseCategory = 2;
       courseInfo.courseCover = '';
