@@ -189,6 +189,13 @@ function getCourseReviewService(params: CourseReviewParams) {
   return request.post<CourseReviewResponse>('xxkj/api/xxkj/works/pastClazz', params);
 }
 
+/**
+ * 首页课程
+ */
+function getHomeCourseService(): Promise<BaseResponse<CourseDetail>> {
+  return request.post('/xxkj/api/ai/course/studentTeacherCourseDetail');
+}
+
 
 export {
   getCourseLevelService,
@@ -211,4 +218,5 @@ export {
   deleteTeachingRecordService,
   exportUserWorksService,
   getCourseReviewService,
+  getHomeCourseService,
 };

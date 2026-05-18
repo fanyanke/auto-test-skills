@@ -130,6 +130,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { getQuestionBankPaging, checkProcess } from '@/api/modules/list';
+import { getHomeCourseService } from '@/api/modules/course';
+import { useCourseStore } from '@/stores';
 
 import Course from '@/components/common/course/Index.vue';
 
@@ -168,6 +170,7 @@ import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
 const isDev = import.meta.env.DEV;
 
 const router = useRouter();
+const courseStore = useCourseStore();
 
 // 暂时不开放的路由
 const notOpenRouteList = ['/exam-center', '/mistake-book', '/my-learning'];
@@ -332,6 +335,7 @@ const getQuestionBankFun = () => {
     }
   });
 };
+
 // 获取训练状态
 const getCheckProcess = () => {
   checkProcess().then(resp => {
@@ -340,11 +344,28 @@ const getCheckProcess = () => {
     }
   });
 };
+
 const conTrain = (repoId: number, mode: number) => {
   gotoMoreClickPathFunc('/question-bank-training', repoId);
 };
+
+function getHomeCourse() {
+  getHomeCourseService().then(resp => {
+    const { code, data, msg } = resp;
+    if (code === 0 && data?.id) {
+      const firstCourse = data;
+      if (firstCourse) {
+        courseStore.convertInterfaceToCourseInfo(firstCourse);
+      }
+    } else {
+      console.warn('获取首页课程失败: ', msg)
+    }
+  })
+}
+
 onMounted(() => {
   getQuestionBankFun();
+  getHomeCourse();
 });
 </script>
 
