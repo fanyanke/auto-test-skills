@@ -61,23 +61,23 @@
               >
                 <div class="flex items-center justify-between title">
                   <span class="text-lg">选择授课班级 </span>
-                  <ElSelect v-model="selectedLevel" class="!w-40 h-9">
+                  <ElSelect v-model="selectedProgress" class="!w-40 h-9">
                     <ElOption
-                      v-for="option in teachingClassList"
-                      :key="option.id"
-                      :label="option.deptName"
-                      :value="option.id"
+                      v-for="option in progressOptions"
+                      :key="option"
+                      :label="option"
+                      :value="option"
                     ></ElOption>
                   </ElSelect>
                 </div>
                 <div class="class-list flex">
                   <ElRadioGroup
-                    v-if="selectLevelClassList.length"
+                    v-if="filteredClassList.length"
                     class="!grid grid-cols-6 gap-y-2 w-full"
                     v-model="selectedClass"
                   >
                     <ElRadio
-                      v-for="classInfo in selectLevelClassList"
+                      v-for="classInfo in filteredClassList"
                       :key="classInfo.id"
                       :label="classInfo.id"
                       :value="classInfo.id"
@@ -141,6 +141,7 @@ import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { imService } from '@/utils/IM/IMService';
 import type { ResourceType } from '@/types/modules/department';
+import type { ChildrenType } from '@/types/modules/api/course';
 import DefaultCourseCover from '@/assets/images/course/课程封面@2x.png';
 
 const route = useRoute();
@@ -162,8 +163,10 @@ const classNumber = ref(personalClassNumber.value);
 const usePersonalClassNumber = ref(true);
 // 选中的班级
 const selectedClass = ref<string>('');
-// 默认选中的等级
-const selectedLevel = ref<string>('');
+// 授课进度筛选：进行中、未开始、已完结
+const selectedProgress = ref('进行中');
+// 进度筛选选项
+const progressOptions = ['进行中', '未开始', '已完结'];
 // 允许举手
 const allowHandUp = ref(true);
 // 学生屏幕锁屏
@@ -171,8 +174,21 @@ const allowScreenLock = ref(false);
 // 当前授课的课件
 const currentCourseware = ref<ResourceType | null>(null);
 
-const selectLevelClassList = computed(() => {
-  return teachingClassList.value?.find(item => item.id === selectedLevel.value)?.children || [];
+// 按进度筛选班级：从所有等级中取出子班级，按 progress 过滤
+const filteredClassList = computed(() => {
+  const allChildren: ChildrenType[] = [];
+  teachingClassList.value?.forEach(item => {
+    if (item.children?.length) {
+      allChildren.push(...item.children);
+    }
+  });
+  return allChildren.filter(child => child.progress === selectedProgress.value);
+});
+
+// 切换进度筛选时重置选中的班级
+watch(selectedProgress, () => {
+  const firstClass = filteredClassList.value[0];
+  selectedClass.value = firstClass?.id || '';
 });
 
 function getClassNumber() {
@@ -328,11 +344,15 @@ onMounted(() => {
   }
 
   getTeachingClassListService().then(res => {
-    if (res.code === 0) {
-      if (res.data.length > 0) {
-        teachingClassList.value = res.data;
-        selectedLevel.value = res.data[0]?.id || '';
-      }
+    if (res.code === 0 && res.data.length > 0) {
+      teachingClassList.value = res.data;
+      // 默认选中第一个进行中的班级
+      nextTick(() => {
+        const firstClass = filteredClassList.value[0];
+        if (firstClass) {
+          selectedClass.value = firstClass.id;
+        }
+      });
     }
   });
 
