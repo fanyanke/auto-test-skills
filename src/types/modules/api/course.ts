@@ -136,6 +136,8 @@ export interface ChildrenType {
   isShow: number;
   createBy: string;
   isSelfCreate: boolean;
+  /** 授课进度：进行中、未开始、已完结 */
+  progress?: string;
   value: string;
   text: string;
 }
