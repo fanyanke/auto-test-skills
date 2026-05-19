@@ -36,6 +36,10 @@ router.isReady().then(() => {
 
   }
 });
+
+watch(() => userStore.activatedGradeTitles, () => {
+  console.log(userStore.activatedGradeTitles, '用户当前激活内容等级');
+});
 </script>
 
 <style></style>

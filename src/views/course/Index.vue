@@ -97,6 +97,7 @@ import { getCourseListService, getStudentCourseListService } from '@/api';
 import type { CourseListParams, CourseDetail } from '@/types/modules/api/course';
 import { checkNeedOpenActivationModal } from '@/utils/user';
 import { isStudent } from '@/utils';
+import useUserStore from '@/stores/user';
 
 type BtnInfo = {
   id: number;
@@ -105,6 +106,7 @@ type BtnInfo = {
 
 const courseStore = useCourseStore();
 const layoutStore = useLayoutStore();
+const userStore = useUserStore();
 const { courseLevelList } = storeToRefs(courseStore);
 
 const router = useRouter();
@@ -187,6 +189,22 @@ function getCourseList() {
     if (res.code === 0) {
       courseList.value = res.data?.records || [];
       total.value = res.data?.total || 0;
+
+      nextTick(() => {
+        // 如果是学生且不在班级中，默认筛选当前激活内容最高等级的课程
+        if (isStudent()) {
+          // TODO: 后续需要真实判断学生是否在班级中，当前先写死为不在班级
+          const inClass = false;
+          if (!inClass) {
+            const titles = userStore.activatedGradeTitles;
+            // 取最后一个作为最高等级（等级列表通常按 L1、L2、L3... 排列）
+            const highestGrade = titles[titles.length - 1];
+            if (highestGrade) {
+              selectedOption.value = highestGrade;
+            }
+          }
+        }
+      })
     }
   });
 }
