@@ -193,8 +193,7 @@ function getCourseList() {
       nextTick(() => {
         // 如果是学生且不在班级中，默认筛选当前激活内容最高等级的课程
         if (isStudent()) {
-          // TODO: 后续需要真实判断学生是否在班级中，当前先写死为不在班级
-          const inClass = false;
+          const inClass = userStore.userInfo?.isInTheClass;
           if (!inClass) {
             const titles = userStore.activatedGradeTitles;
             // 取最后一个作为最高等级（等级列表通常按 L1、L2、L3... 排列）

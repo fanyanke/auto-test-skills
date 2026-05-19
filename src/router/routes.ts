@@ -304,6 +304,66 @@ export const routes: RouteRecordRaw[] = [
       },
 
       {
+        path: 'offline-exam',
+        name: 'OfflineExam',
+        component: () => import('@/views/teacher/offline-exam/Index.vue'),
+        meta: {
+          title: '线下考试',
+          roles: ['teacher'],
+          menuActiveIndex: 'offline-exam',
+        },
+      },
+      {
+        path: 'exam-arrange',
+        name: 'ExamArrange',
+        component: () => import('@/views/teacher/exam-arrange/Index.vue'),
+        meta: {
+          title: '考试编排',
+          roles: ['teacher'],
+          menuActiveIndex: 'exam-arrange',
+        },
+      },
+      {
+        path: 'exam-site',
+        name: 'ExamSite',
+        component: () => import('@/views/teacher/exam-site/Index.vue'),
+        meta: {
+          title: '考点考场',
+          roles: ['teacher'],
+          menuActiveIndex: 'exam-site',
+        },
+      },
+      {
+        path: 'marking-manage',
+        name: 'MarkingManage',
+        component: () => import('@/views/teacher/marking-manage/Index.vue'),
+        meta: {
+          title: '阅卷管理',
+          roles: ['teacher'],
+          menuActiveIndex: 'marking-manage',
+        },
+      },
+      {
+        path: 'exam-record',
+        name: 'ExamRecord',
+        component: () => import('@/views/teacher/exam-record/Index.vue'),
+        meta: {
+          title: '考试记录',
+          roles: ['teacher'],
+          menuActiveIndex: 'exam-record',
+        },
+      },
+      {
+        path: 'exam-statistics',
+        name: 'ExamStatistics',
+        component: () => import('@/views/teacher/exam-statistics/Index.vue'),
+        meta: {
+          title: '考试统计',
+          roles: ['teacher'],
+          menuActiveIndex: 'exam-statistics',
+        },
+      },
+      {
         path: 'role-manage',
         name: 'RoleManage',
         component: () => import('@/views/teacher/role-manage/Index.vue'),

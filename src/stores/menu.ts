@@ -97,6 +97,64 @@ const useMenuStore = defineStore(
 
       {
         id: uniqueId('menu-'),
+        index: 'exam-manage',
+        title: '组织考试',
+        icon: ExamManage,
+        children: [
+          {
+            id: uniqueId('menu-'),
+            index: 'offline-exam',
+            title: '线下考试',
+            name: 'OfflineExam',
+            icon: '',
+          },
+          {
+            id: uniqueId('menu-'),
+            index: 'exam-arrange',
+            title: '考试编排',
+            name: 'ExamArrange',
+            icon: '',
+          },
+          {
+            id: uniqueId('menu-'),
+            index: 'exam-site',
+            title: '考点考场',
+            name: 'ExamSite',
+            icon: '',
+          },
+        ],
+      },
+      {
+        id: uniqueId('menu-'),
+        index: 'exam-score',
+        title: '考试评分',
+        icon: ExamManage,
+        children: [
+          {
+            id: uniqueId('menu-'),
+            index: 'marking-manage',
+            title: '阅卷管理',
+            name: 'MarkingManage',
+            icon: '',
+          },
+          {
+            id: uniqueId('menu-'),
+            index: 'exam-record',
+            title: '考试记录',
+            name: 'ExamRecord',
+            icon: '',
+          },
+          {
+            id: uniqueId('menu-'),
+            index: 'exam-statistics',
+            title: '考试统计',
+            name: 'ExamStatistics',
+            icon: '',
+          },
+        ],
+      },
+      {
+        id: uniqueId('menu-'),
         index: 'role-manage',
         title: '角色管理',
         name: 'RoleManage',

@@ -1,5 +1,5 @@
 <template>
-  <div :class="['menu-layout pt-6', className]">
+  <div :class="['menu-layout hide-scrollbar pt-6', className]">
     <ElMenu :default-active="defaultActive">
       <template v-for="menu in menuList" :key="menu.id">
         <ElSubMenu v-if="menu.children && menu.children.length > 0" :index="menu.index">
@@ -83,6 +83,9 @@ $active-bg-color: #d8e4f9;
 .menu-layout {
   min-width: 280px;
   padding-left: 26px;
+  height: 100%;
+  overflow-y: auto;
+  flex-shrink: 0;
 
   :deep(.el-menu) {
     min-height: 100%;
