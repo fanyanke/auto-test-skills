@@ -3,7 +3,11 @@ const IFRAME_SRC = {
   TKXL_BASE_URL: '/exam/web/repo',
   TKXL_BASE_URL_DEV: '/exam/web/repo',
 
-  // 题库管理
+  // # 考试中心
+  KSZX_BASE_URL: '/exam/web/index',
+  KSZX_BASE_URL_DEV: '/exam/web/index',
+
+  // # 题库管理
   TKGL_BASE_URL: '/admin/admin/repo/repo',
   // # 开发环境
   TKGL_BASE_URL_DEV: '/admin/admin/repo/repo',

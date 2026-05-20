@@ -23,4 +23,14 @@ function checkProcess() {
   return request.post('/xxkj/api/repo/train/check', {});
 }
 
-export { getAiToolsService, getQuestionBankPaging, checkProcess };
+import type { MyExamListResponse } from '@/types/modules/api/exam';
+
+/**
+ * 获取用户考试列表
+ * @param examType 考试类型（1: 正式考试, 2: 模拟考试）
+ */
+function getExamListService(examType: number = 1): Promise<MyExamListResponse> {
+  return request.post(`/xxkj/api/exam/buy/myExamList?examType=${examType}`);
+}
+
+export { getAiToolsService, getQuestionBankPaging, checkProcess, getExamListService };

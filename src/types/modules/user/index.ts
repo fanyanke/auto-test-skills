@@ -140,6 +140,9 @@ interface UserInfo {
   /** 是否已加入学校（1=是，0=否） */
   inSchool: number;
 
+  /** 是否已加入班级（1=是，0=否） */
+  isInTheClass: number;
+
   /** 教师任职学校列表 */
   teacherSchools: TeacherSchool[];
 

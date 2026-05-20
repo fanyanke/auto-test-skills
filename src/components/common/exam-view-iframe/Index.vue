@@ -20,7 +20,7 @@ import { useRoute } from 'vue-router';
 import IFRAME_SRC from '@/config/iframe-src';
 
 const isDev = import.meta.env.MODE === 'development';
-const { query } = useRoute();
+const route = useRoute();
 const props = defineProps<{}>();
 
 const emit = defineEmits<{}>();
@@ -30,9 +30,16 @@ const { loading, onLoad } = useIframeLoading(1000);
 const iframeRef = useTemplateRef('iframeRef');
 
 const iframeUrl = computed(() => {
-  const baseUrl = isDev ? IFRAME_SRC.TKXL_BASE_URL_DEV : IFRAME_SRC.TKXL_BASE_URL;
+  const routeName = route.name as string;
+  let baseUrl: string;
 
-  return query.repoId ? `${baseUrl}/view/${query.repoId}` : baseUrl;
+  if (routeName === 'ExamCenter') {
+    baseUrl = isDev ? IFRAME_SRC.KSZX_BASE_URL_DEV : IFRAME_SRC.KSZX_BASE_URL;
+  } else {
+    baseUrl = isDev ? IFRAME_SRC.TKXL_BASE_URL_DEV : IFRAME_SRC.TKXL_BASE_URL;
+  }
+
+  return route.query.repoId ? `${baseUrl}/view/${route.query.repoId}` : baseUrl;
 });
 </script>
 <style scoped lang="scss"></style>
