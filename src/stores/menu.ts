@@ -19,6 +19,7 @@ const useMenuStore = defineStore(
         index: 'resource-manage',
         title: '资源管理',
         icon: CourseManage,
+        roles: ['admin'],
         children: [
           {
             id: uniqueId('menu-'),
