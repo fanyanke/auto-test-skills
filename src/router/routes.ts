@@ -160,7 +160,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/courseware-manage/Index.vue'),
         meta: {
           title: '课件管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'courseware-manage',
         },
       },
@@ -171,7 +171,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/subject-tool-manage/Index.vue'),
         meta: {
           title: '学科工具',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'subject-tool-manage',
         },
       },

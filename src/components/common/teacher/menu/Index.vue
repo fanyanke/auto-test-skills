@@ -31,6 +31,7 @@
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
+import { isAdmin } from '@/utils';
 import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
@@ -49,7 +50,13 @@ const props = defineProps<{
 
 const emit = defineEmits<{}>();
 
-const menuList = computed(() => props.menuList ?? storeMenuList.value);
+const menuList = computed(() => {
+  const rawList = props.menuList ?? storeMenuList.value;
+  return rawList.filter(item => {
+    if (item.roles?.includes('admin') && !isAdmin()) return false;
+    return true;
+  });
+});
 
 const defaultActive = computed(() => {
   let active: string = '';

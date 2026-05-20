@@ -174,10 +174,11 @@ const allowScreenLock = ref(false);
 // 当前授课的课件
 const currentCourseware = ref<ResourceType | null>(null);
 
-// 按进度筛选班级：从所有等级中取出子班级，按 progress 过滤
+// 按课程等级筛选班级，再按 progress 过滤
 const filteredClassList = computed(() => {
   const allChildren: ChildrenType[] = [];
   teachingClassList.value?.forEach(item => {
+    if (item.deptName !== courseInfo.value.grade) return;
     if (item.children?.length) {
       allChildren.push(...item.children);
     }

@@ -5,6 +5,7 @@ interface MenuItem {
   icon: string;
   name?: string;
   children?: MenuItem[];
+  roles?: string[];
 }
 
 export type { MenuItem };

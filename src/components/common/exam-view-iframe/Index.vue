@@ -20,6 +20,8 @@ import { useRoute } from 'vue-router';
 import IFRAME_SRC from '@/config/iframe-src';
 
 const isDev = import.meta.env.MODE === 'development';
+const EXAMIDKEY = 'examId'
+
 const route = useRoute();
 const props = defineProps<{}>();
 
@@ -35,7 +37,10 @@ const iframeUrl = computed(() => {
 
   if (routeName === 'ExamCenter') {
     baseUrl = isDev ? IFRAME_SRC.KSZX_BASE_URL_DEV : IFRAME_SRC.KSZX_BASE_URL;
-    baseUrl += '?examId=' + route.query.examId;
+    const examId = route.query[EXAMIDKEY];
+    if (examId) {
+      baseUrl += `?${EXAMIDKEY}=${examId}`;
+    }
   } else {
     baseUrl = isDev ? IFRAME_SRC.TKXL_BASE_URL_DEV : IFRAME_SRC.TKXL_BASE_URL;
   }

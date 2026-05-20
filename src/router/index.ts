@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { routes } from './routes';
-import { getUnifyToken, isTeacher, getUserLearnActiveState } from '@/utils';
+import { getUnifyToken, isTeacher, getUserLearnActiveState, isAdmin } from '@/utils';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,14 +37,18 @@ router.beforeEach((to, _from, next) => {
   if ((to.meta.roles as string[])?.includes('teacher')) {
     // 检查当前用户身份
     if (!isTeacher()) {
-      // 如果不是教师，跳转到首页
+      next({ name: 'Home' });
+      return;
+    }
+
+    // 检查是否为管理员专属路由
+    if ((to.meta.roles as string[])?.includes('admin') && !isAdmin()) {
       next({ name: 'Home' });
       return;
     }
 
     // 检查用户是否激活
     if (!getUserLearnActiveState()) {
-      // 如果未激活，跳转到首页
       next({ name: 'Home' });
       return;
     }
