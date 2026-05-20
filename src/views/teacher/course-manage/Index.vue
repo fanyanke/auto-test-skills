@@ -280,7 +280,8 @@ function updateCourseState(course: CourseDetail) {
     updateCourseStateService(course.id)
       .then(res => {
         if (res.code === 0) {
-          ElMessage.success(res.msg || state ? '取消发布成功' : '发布成功');
+          const msg = state ? '取消发布成功' : '发布成功';
+          ElMessage.success(msg);
           course.state = Number(!state);
         }
       })
