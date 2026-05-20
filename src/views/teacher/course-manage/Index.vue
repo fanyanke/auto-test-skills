@@ -49,20 +49,20 @@
               @click="getCourseDetail(course.id!, 'view', course)"
             >
               <img class="w-[340px] h-[192px]" :src="course.cover || CourseDefaultCover" alt="" />
-              <!-- 课程数量 -->
+              <!-- 激活状态 -->
               <span
-                class="absolute top-0 right-0 h-[24px] w-[52px] bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center"
-                >{{ course.periods || 0 }}节课</span
+                class="absolute top-0 right-0 h-[24px] px-2 bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center gap-1"
               >
+                <ElIcon class="!text-xs">
+                  <component :is="course.isActive === 1 ? Unlock : Lock" />
+                </ElIcon>
+                {{ course.isActive === 1 ? '已激活' : '未激活' }}
+              </span>
             </div>
             <div class="relative flex flex-col gap-2 info-layout">
               <div class="flex gap-2 title-layout">
-                <ElTag
-                  v-if="course.state"
-                  class="!border-0"
-                  :style="{ backgroundColor: 'var(--bg-tagBg)' }"
-                >
-                  <span>已发布</span>
+                <ElTag class="!border-0 !rounded-md" :style="{ backgroundColor: 'var(--bg-tagBg)' }">
+                  {{ course.periods || 0 }}课时
                 </ElTag>
                 <span class="title">{{ course.title }}</span>
               </div>
@@ -120,7 +120,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
-import { CopyDocument, Delete, Edit } from '@element-plus/icons-vue';
+import { CopyDocument, Delete, Edit, Lock, Unlock } from '@element-plus/icons-vue';
 import TeacherRouteBreadcrumb from '@/components/common/teacher-route-breadcrumb/Index.vue';
 import {
   getCourseListService,

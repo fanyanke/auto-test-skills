@@ -42,14 +42,24 @@
             <div class="cover w-[333px] h-[187px] relative rounded-lg overflow-hidden">
               <img class="size-full" :src="courseInfo.cover || CourseCoverImg" alt="" />
               <div
-                class="absolute flex items-center justify-center w-12 h-6 text-sm text-white tag top-2 right-2"
+                class="absolute flex items-center justify-center gap-1 h-6 px-2 text-sm text-white tag top-2 right-2"
               >
-                {{ courseInfo.courseCategory === 2 ? '自创' : '平台' }}
+                <ElIcon class="!text-xs">
+                  <component :is="courseInfo.isActive === 1 ? Unlock : Lock" />
+                </ElIcon>
+                {{ courseInfo.isActive === 1 ? '已激活' : '未激活' }}
               </div>
             </div>
             <div class="flex flex-col justify-between flex-1 info">
-              <div class="max-w-full mt-4 text-xl title text-50 text-ellipsis">
-                {{ courseInfo.title }}
+              <div class="flex items-center gap-2 max-w-full mt-4">
+                <ElTag
+                  v-if="courseInfo.courseCategory"
+                  class="!border-0 !rounded-md"
+                  :style="{ backgroundColor: 'var(--bg-tagBg)' }"
+                >
+                  {{ courseInfo.courseCategory === 1 ? '平台' : '自创' }}
+                </ElTag>
+                <span class="text-xl title text-50 text-ellipsis">{{ courseInfo.title }}</span>
               </div>
               <div class="max-w-full mt-3 msg text-base text-100 text-ellipsis-2">
                 {{ courseInfo.content }}
@@ -88,6 +98,7 @@
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import { Lock, Unlock } from '@element-plus/icons-vue';
 import { useRouter, useRoute } from 'vue-router';
 import CourseCoverImg from '@/assets/images/home/课程封面.png';
 import PrecentIcon from '@/components/icons/Precent.vue';
