@@ -35,6 +35,7 @@ const iframeUrl = computed(() => {
 
   if (routeName === 'ExamCenter') {
     baseUrl = isDev ? IFRAME_SRC.KSZX_BASE_URL_DEV : IFRAME_SRC.KSZX_BASE_URL;
+    baseUrl += '?examId=' + route.query.examId;
   } else {
     baseUrl = isDev ? IFRAME_SRC.TKXL_BASE_URL_DEV : IFRAME_SRC.TKXL_BASE_URL;
   }

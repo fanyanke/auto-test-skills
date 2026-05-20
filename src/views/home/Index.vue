@@ -74,7 +74,7 @@
                   </div>
                 </div>
                 <ElButton
-                  @click="gotoMoreClickPathFunc('/exam-center')"
+                  @click="gotoMoreClickPathFunc('/exam-center', examData?.exam.id)"
                   class="absolute h-9 bottom-6 right-6"
                   type="primary"
                   >进入考试</ElButton
@@ -201,10 +201,14 @@ const gotoMoreClickMap = {
     // ElMessage.warning('课程正在开发中，敬请期待');
     // return;
   },
-  '/exam-center': () => {
-    router.push('/exam-center');
+  '/exam-center': (examId?: number | string) => {
+    if (examId) {
+      router.push(`/exam-center?examId=${examId}`);
+    } else {
+      router.push('/exam-center');
+    }
   },
-  '/question-bank-training': (repoId?: number) => {
+  '/question-bank-training': (repoId?: number | string) => {
     if (repoId) {
       router.push(`/question-bank-training?repoId=${repoId}`);
     } else {
@@ -338,7 +342,7 @@ const getQuestionInfoList = (item: any) => [
   },
 ];
 
-function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap, repoId?: number) {
+function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap, repoId?: number | string) {
   gotoMoreClickMap[type]?.(repoId);
 }
 const getQuestionBankFun = () => {
