@@ -61,14 +61,14 @@ export const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  /* {
+  {
     path: '/exam-center',
     name: 'ExamCenter',
     component: () => import('@/views/exam-center/Index.vue'),
     meta: {
       title: '考试中心',
     },
-  }, */
+  },
   {
     path: '/question-bank-training',
     name: 'QuestionBankTraining',
