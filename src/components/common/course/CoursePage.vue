@@ -42,7 +42,7 @@
                   <div class="collapse-header-content flex justify-between items-center">
                     <span>{{ courseware.coursewareName }}</span>
                     <div class="btns" v-if="!isPreview">
-                      <template v-if="routeNameComputed === 'TeacherCourseDetail'">
+                      <template v-if="routeNameComputed === 'TeacherCourseDetail' && isTeacher()">
                         <ElButton
                           @click="handleGotoPrepare($event, courseware)"
                           class="!bg-white none-bg hover:opacity-80"
@@ -131,6 +131,7 @@ import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
 import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 import type { ResourceType } from '@/types/modules/department';
 import type { CoursewareItem } from '@/types/modules/course';

@@ -101,6 +101,7 @@ import {
   storageRememberPassword,
   clearRememberPassword,
   isTeacher,
+  isAdmin
 } from '@/utils/storage';
 import { formatAxis } from '@/utils';
 import ProtocolDialog from '@/components/common/protocol-content/ProtocolDialog.vue';
@@ -188,7 +189,7 @@ function loginSubmitFunc() {
 
             if (code === 0 && userInfoData) {
               // 如果未激活直接提示不进行后续操作
-              if (!isTeacher(userInfoData)) {
+              if (!isAdmin(userInfoData)) {
                 if (!userInfoData.isActivate) {
                   ElMessage.error('账号未激活，请先激活账号');
                   return;

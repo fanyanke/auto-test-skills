@@ -369,7 +369,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/role-manage/Index.vue'),
         meta: {
           title: '角色管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'role-manage',
         },
       },

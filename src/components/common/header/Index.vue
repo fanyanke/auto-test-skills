@@ -45,7 +45,7 @@
             <span class="current-school-name text-sm">{{ localUserInfo.school }}</span>
           </div>
 
-          <ElButton v-if="isTeacher()" type="primary" @click="handleTeacherEnter">{{
+          <ElButton v-if="isTeacher() || isAdmin()" type="primary" @click="handleTeacherEnter">{{
             isTeacherRoute ? '学习中心' : '教学管理'
           }}</ElButton>
           <ElDropdown trigger="click" @command="handleCommandFunc">
@@ -104,6 +104,7 @@ import { useLayoutStore } from '@/stores/index';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import {
   isTeacher,
+  isAdmin,
   isStudent,
   exitLoginFunc,
   storageLoginSuccessInfo,

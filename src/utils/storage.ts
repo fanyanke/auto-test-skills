@@ -215,12 +215,7 @@ export const listUserRoles = () => {
  */
 export const isTeacher = (userInfo?: any) => {
   const uInfo = userInfo || getUserInfo();
-  // 暂时教师身份改为超级管理员
-  const isDev = import.meta.env.DEV;
-  if (isDev) {
-    return uInfo?.roles?.includes('sa') || uInfo?.roles?.includes('teacher');
-  }
-  return uInfo?.roles?.includes('sa');
+  return uInfo?.roles?.includes('teacher');
 };
 
 /**
@@ -234,9 +229,9 @@ export const isStudent = () => {
 /**
  * 判断当前用户是否是管理员
  */
-export const isAdmin = () => {
-  const userInfo = getUserInfo();
-  return userInfo?.roles?.includes('sa');
+export const isAdmin = (userInfo?: any) => {
+  const uInfo = userInfo || getUserInfo();
+  return uInfo?.roles?.includes('sa');
 };
 
 /**

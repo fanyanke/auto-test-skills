@@ -139,6 +139,7 @@ import {
 import useUserStore from '@/stores/user';
 import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { isAdmin, isTeacher } from '@/utils';
 import { imService } from '@/utils/IM/IMService';
 import type { ResourceType } from '@/types/modules/department';
 import type { ChildrenType } from '@/types/modules/api/course';
@@ -270,6 +271,9 @@ function getImGroupMemberList(classNumer: string) {
 }
 
 async function handleGotoGive(courseware: ResourceType) {
+  // 非教师不处理授课
+  if (!isTeacher()) return;
+
   // 检查是否有正在授课
   const resp = await findStartingClazzService();
   if (resp.code === 0 && resp.data) {
@@ -344,18 +348,21 @@ onMounted(() => {
       });
   }
 
-  getTeachingClassListService().then(res => {
-    if (res.code === 0 && res.data.length > 0) {
-      teachingClassList.value = res.data;
-      // 默认选中第一个进行中的班级
-      nextTick(() => {
-        const firstClass = filteredClassList.value[0];
-        if (firstClass) {
-          selectedClass.value = firstClass.id;
-        }
-      });
-    }
-  });
+  // 管理员不需要获取班级列表
+  if (!isAdmin()) {
+    getTeachingClassListService().then(res => {
+      if (res.code === 0 && res.data.length > 0) {
+        teachingClassList.value = res.data;
+        // 默认选中第一个进行中的班级
+        nextTick(() => {
+          const firstClass = filteredClassList.value[0];
+          if (firstClass) {
+            selectedClass.value = firstClass.id;
+          }
+        });
+      }
+    });
+  }
 
   getClassNumber();
 });
