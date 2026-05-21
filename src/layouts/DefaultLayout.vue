@@ -295,10 +295,14 @@ const handleFloatButtonClick = () => {
 
 const routeNameWatch = watch(
   () => route.name,
-  () => {
+  (_newName, oldName) => {
     if (route.name === 'Login') {
       isLoginPage.value = true;
     } else {
+      // 从登录页跳转至其他页面时加载课程等级数据
+      if (oldName === 'Login') {
+        departmentStore.getCourseFileList();
+      }
       isLoginPage.value = false;
     }
     if (route.name === 'Home') {
@@ -315,10 +319,6 @@ const routeNameWatch = watch(
 
 onMounted(() => {
   window.addEventListener('message', handleMessage);
-
-  if (route.name && route.name !== 'Login') {
-    departmentStore.getCourseFileList();
-  }
 });
 
 onUnmounted(() => {

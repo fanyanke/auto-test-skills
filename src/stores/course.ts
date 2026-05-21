@@ -228,6 +228,7 @@ export const useCourseStore = defineStore(
       courseInfo.grade = data.grade || '';
       courseInfo.courseLevel = [data.gradeId, data.gradeValueId];
       courseInfo.courseCover = data.cover || '';
+      courseInfo.courseCategory = data.courseCategory;
       courseInfo.courseType = Number(data.isOnlineCourse);
       courseInfo.courseIntroduce = data.contentText || '';
       courseInfo.selectedTeacher =

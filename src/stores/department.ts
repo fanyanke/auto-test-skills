@@ -82,16 +82,19 @@ const useDepartmentStore = defineStore('department', () => {
   }
 
   async function getCourseFileList() {
-    GetDicValueTreeService({
-      dicCode: 'course_file_catalog',
-    }).then(res => {
+    try {
+      const res = await GetDicValueTreeService({
+        dicCode: 'course_file_catalog',
+      });
       const data = res.data as CourseCatalogData;
       if (data) {
         const platform = data.find(item => item.title === import.meta.env.VITE_PLATFORM_NAME);
         courseFileId.value = platform?.id || '';
         courseFileList.value = platform?.children || [];
       }
-    });
+    } catch {
+      courseFileList.value = [];
+    }
   }
 
   return {

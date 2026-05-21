@@ -25,7 +25,7 @@
         />
       </ElFormItem>
       <!-- 只有管理员才可选择课程类别 -->
-      <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory">
+      <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory" required>
         <ElRadioGroup v-model="formState.courseCategory">
           <ElRadio :value="1">官方课程</ElRadio>
           <ElRadio :value="2">个人课程</ElRadio>
@@ -199,6 +199,7 @@ const formRules = {
     { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
   ],
   courseLevel: [{ required: true, message: '请选择课程等级', trigger: 'blur' }],
+  courseCategory: [{ required: true, message: '请选择课程类别', trigger: 'change' }],
   courseType: [{ required: true, message: '请选择授课形式', trigger: 'blur' }],
   courseCycle: [{ required: true, message: '请选择授课周期', trigger: 'blur' }],
   courseCover: [{ required: true, message: '请上传课程封面', trigger: 'blur' }],
@@ -252,7 +253,12 @@ function handlePersonClose(person: { userId: string; realName: string }) {
   );
 }
 
-onMounted(() => {
+onMounted(async () => {
+  // 确保课程等级数据已加载
+  if (courseFileList.value.length === 0) {
+    await departmentStore.getCourseFileList();
+  }
+
   if (route.params.id) {
     const id = route.params.id as string;
     getCourseDetailService({ id })
