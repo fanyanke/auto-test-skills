@@ -7,7 +7,7 @@ import type { ResourceListParamsType, ResourceListResponse } from '@/types/modul
  * @returns
  */
 function getSysResourceListService(params: ResourceListParamsType): Promise<ResourceListResponse> {
-  return request.post('/xxkj/api/course/file/paging', params);
+  return request.post('/xxkj/api/course/file/aiStudyCoursewarePaging', params);
 }
 
 export { getSysResourceListService };

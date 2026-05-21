@@ -111,6 +111,7 @@ import {
   getUserInfo,
   getUnifyToken,
   checkNeedOpenActivationModal,
+  checkStudentActivation,
 } from '@/utils';
 import { changeBandSchoolService, getUserInfoService, enterClazzService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
@@ -212,6 +213,8 @@ async function handleEnterClazz() {
     ElMessage.warning('请输入课堂号');
     return;
   }
+  // 检查学生是否已激活
+  if (checkStudentActivation()) return;
   try {
     const res = await enterClazzService({ classNumber: classNumber.value });
     if (res.code === 0 && res.data) {
