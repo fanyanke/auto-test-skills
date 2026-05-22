@@ -8,10 +8,26 @@ const useLayoutStore = defineStore('layout', () => {
     selectEnterClassDialogVisible.value = visible;
   }
 
+  // 激活码弹窗
+  const activeCodeDialogVisible = ref(false);
+
+  // 激活成功标记
+  const activationSuccess = ref(false);
+
+  // 待处理的课堂信息（用户取消激活后保留，用于悬浮按钮再次唤起）
+  const pendingClassInfo = ref<any>(null);
+
   return {
     selectEnterClassDialogVisible,
     setSelectEnterClassDialogVisible,
+    activeCodeDialogVisible,
+    activationSuccess,
+    pendingClassInfo,
   };
+}, {
+  persist: {
+    pick: ['pendingClassInfo'],
+  },
 });
 
 export { useLayoutStore };

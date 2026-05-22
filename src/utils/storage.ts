@@ -127,6 +127,13 @@ export const getToken = () => {
  */
 export const storageUserInfo = (userInfo: any) => {
   if (userInfo) {
+    // 单独调用用户信息接口时不会有 userSig 字段，需要先从已存储的用户信息中获取
+    if (!userInfo.userSig) {
+      const existingUserInfo = getUserInfo();
+      if (existingUserInfo?.userSig) {
+        userInfo.userSig = existingUserInfo.userSig;
+      }
+    }
     // 此处要使用localStorage，因为教师端、学生端会需要使用
     Local.set(Consts.StorageConst.USER_INFO_KEY, userInfo);
   }
@@ -174,12 +181,20 @@ export const removeUnifyToken = () => {
  * 从缓存中获取用户IM信息
  * @returns 返回用户IM信息
  */
-export const getUserIMInfo = () => {
-  const userInfo = getUserInfo();
-  if (userInfo) {
-    return { userID: userInfo.id, userSig: userInfo.userSig };
+export const getUserIMInfo = async () => {
+  // 优先从 imStore 中读取
+  try {
+    const { useImStore } = await import('@/stores/imStore');
+    const store = useImStore();
+    if (store.imUser?.userID && store.imUser?.userSig) {
+      return store.imUser;
+    }
+  } catch {
+    // imStore 未初始化时降级读取 sessionStorage
   }
-  return null;
+  // 降级：直接从 sessionStorage 读取
+  const data = Session.get('imChat', false);
+  return data?.imUser || null;
 };
 
 /**
@@ -200,9 +215,7 @@ export const listUserRoles = () => {
  */
 export const isTeacher = (userInfo?: any) => {
   const uInfo = userInfo || getUserInfo();
-  // return uInfo?.roles?.includes('teacher');
-  // 暂时教师身份改为超级管理员
-  return uInfo?.roles?.includes('sa');
+  return uInfo?.roles?.includes('teacher');
 };
 
 /**
@@ -211,6 +224,22 @@ export const isTeacher = (userInfo?: any) => {
 export const isStudent = () => {
   const userInfo = getUserInfo();
   return userInfo?.roles?.includes('student');
+};
+
+/**
+ * 判断当前用户是否是管理员
+ */
+export const isAdmin = (userInfo?: any) => {
+  const uInfo = userInfo || getUserInfo();
+  return uInfo?.roles?.includes('sa');
+};
+
+/**
+ * 判断用户是否拥有教师权限
+ */
+export const hasTeacherPermission = () => {
+  const userInfo = getUserInfo();
+  return userInfo?.roles?.includes('teacher') || userInfo?.roles?.includes('sa');
 };
 
 /**

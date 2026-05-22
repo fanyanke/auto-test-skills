@@ -121,6 +121,16 @@ export enum Loading {
   IFRAMESRC = 'https://ebook-mypep.mypep.cn/static/loading.html',
 }
 
+/**
+ * 课程回顾预览常量
+ */
+export enum CourseReviewConst {
+  /** 是否AI */
+  AI = '1',
+  /** 预览来源 */
+  PREVIEW_FROM = 'studentCoursePreview',
+}
+
 const Consts = {
   HeaderParamConst,
   StorageConst,

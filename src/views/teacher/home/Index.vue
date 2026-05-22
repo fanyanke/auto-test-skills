@@ -1,5 +1,5 @@
 <template>
-  <div class="teacher-home-layout flex flex-1 max-h-full">
+  <div class="teacher-home-layout flex h-full">
     <MenuLayout />
     <RouterView />
   </div>

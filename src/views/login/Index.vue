@@ -101,6 +101,7 @@ import {
   storageRememberPassword,
   clearRememberPassword,
   isTeacher,
+  isAdmin
 } from '@/utils/storage';
 import { formatAxis } from '@/utils';
 import ProtocolDialog from '@/components/common/protocol-content/ProtocolDialog.vue';
@@ -109,6 +110,7 @@ import {
   privacyPolicyContent,
   legalNoticeContent,
 } from '@/utils/protocolContent';
+import { HeaderParamConst } from '@/utils/Const';
 
 const userStore = useUserStore();
 const imStore = useImStore();
@@ -178,7 +180,7 @@ function loginSubmitFunc() {
               data: userInfoData,
               msg,
             } = await getUserInfoService({
-              'unify-token': data.token,
+              [HeaderParamConst.UNIFY_TOKEN_KEY]: data.token,
             });
             if (code !== 0) {
               ElMessage.error(msg || '获取用户信息失败，请尝试重新登录');
@@ -187,11 +189,16 @@ function loginSubmitFunc() {
 
             if (code === 0 && userInfoData) {
               // 如果未激活直接提示不进行后续操作
-              if (!isTeacher(userInfoData)) {
+              if (!isAdmin(userInfoData)) {
                 if (!userInfoData.isActivate) {
                   ElMessage.error('账号未激活，请先激活账号');
                   return;
                 }
+              }
+
+              // 给 userInfoData 中添加 userSig
+              if (!userInfoData.userSig && data.userSig) {
+                userInfoData['userSig'] = data.userSig;
               }
             }
 
@@ -220,9 +227,9 @@ function loginSubmitFunc() {
               });
 
             // 登录成功将用户信息与token存储到store
-            userStore.setUserInfo(data);
+            userStore.setUserInfo(userInfoData);
             userStore.setToken(data.token);
-            storageLoginSuccessInfo(data, data.token);
+            storageLoginSuccessInfo(userInfoData, data.token);
 
             // 获取redirect
             const redirect = route.query.redirect || '/';

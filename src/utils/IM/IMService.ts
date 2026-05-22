@@ -4,6 +4,8 @@ import { Session } from '@/utils/storage';
 import { kickedOutReason } from '@/utils/IM/utils/index';
 import { ElMessage } from 'element-plus';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { checkStudentActivation } from '@/utils/user';
+import { useLayoutStore } from '@/stores';
 
 // SDK 相关接口定义 (基于使用情况提取)
 interface SDKResponse<T = any> {
@@ -114,16 +116,34 @@ class IMService {
       this.store.handleReceiveMessage(data);
     }
 
-    // 收到消息代表老师发起授课，自动尝试获取群详情并跳转
     const firstMsg = data[0];
+
     if (
       firstMsg &&
       firstMsg.to &&
       firstMsg.conversationType === this.TIM.TYPES.CONV_GROUP
     ) {
+      // 检测下课消息：payload.text 中 type 为 "下课"
+      try {
+        const payload = JSON.parse(firstMsg.payload?.text || '{}');
+        if (payload.type === '下课') {
+          // 下课消息，清除待处理课堂信息并隐藏悬浮按钮
+          const layoutStore = useLayoutStore();
+          layoutStore.pendingClassInfo = null;
+          return;
+        }
+      } catch {
+        // 非 JSON 或无 payload，忽略
+      }
+
+      // 收到消息代表老师发起授课，自动尝试获取群详情并跳转
       this.chat
         .getGroupProfile({ groupID: firstMsg.to })
         .then((res: any) => {
+          // 确认有授课课堂后，检查学生激活状态
+          if (checkStudentActivation(res.data.group)) {
+            return;
+          }
           // 调用 ClassUtil 的抽象逻辑，执行解析、埋点和跳转
           ClassUtil.enterClassByGroupInfo(res.data.group);
         })
@@ -157,7 +177,28 @@ class IMService {
    */
   async login({ userID, userSig }: { userID: string; userSig: string }): Promise<boolean> {
     try {
-      await this.chat.login({ userID, userSig });
+      // 检查 SDK 是否已登录（页面刷新后可能已自动重连，避免重复 login 冲突）
+      let alreadyLoggedIn = false;
+      try {
+        alreadyLoggedIn = !!this.chat.getLoginUser();
+      } catch {
+        // SDK 未就绪，getLoginUser 会抛异常，需要执行 login
+      }
+
+      if (!alreadyLoggedIn) {
+        await this.chat.login({ userID, userSig });
+      } else {
+        // SDK 已缓存重连，主动触发检测（新登录由 _onReadyStateUpdate 处理）
+        if (this.store) {
+          this.userID = this.chat.getLoginUser();
+          this.chat.getMyProfile().then(({ data }: SDKResponse<UserProfile>) => {
+            this.store!.currentUserProfile = data;
+          });
+          this.getConversationList();
+          import('@/utils/comm').then(({ checkUserIdentity }) => checkUserIdentity());
+        }
+      }
+
       return true;
     } catch (err) {
       console.error('[IM Service] 登录失败:', err);

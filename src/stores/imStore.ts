@@ -56,7 +56,7 @@ export const useImStore = defineStore(
      * 自动重新登录 (页面刷新后调用)
      */
     async function autoLogin() {
-      const info = getUserIMInfo();
+      const info = await getUserIMInfo();
       if (info?.userID && info?.userSig) {
         await loginIM(info as IMUser);
       }

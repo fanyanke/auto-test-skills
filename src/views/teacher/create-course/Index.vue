@@ -24,6 +24,13 @@
           }"
         />
       </ElFormItem>
+      <!-- 只有管理员才可选择课程类别 -->
+      <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory" required>
+        <ElRadioGroup v-model="formState.courseCategory">
+          <ElRadio :value="1">官方课程</ElRadio>
+          <ElRadio :value="2">个人课程</ElRadio>
+        </ElRadioGroup>
+      </ElFormItem>
       <ElFormItem label="授课形式：" prop="courseType">
         <ElRadioGroup v-model="formState.courseType">
           <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
@@ -104,7 +111,7 @@
         <div class="flex flex-col w-full gap-4 view-permission-layout">
           <ElRadioGroup v-model="formState.viewPermission.radioVal">
             <ElRadio :value="1">完全公开</ElRadio>
-            <ElRadio :value="3">部分学员</ElRadio>
+            <!-- <ElRadio :value="3">部分学员</ElRadio> -->
           </ElRadioGroup>
 
           <DepartmentRoleSelector v-show="formState.viewPermission.radioVal === 3" />
@@ -161,6 +168,7 @@ import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { BaseResponse } from '@/types/modules/api';
 import SelectUserDialog from '@/components/common/select-user-dialog/Index.vue';
 import { getCourseDetailService } from '@/api';
+import { isAdmin } from '@/utils/storage';
 
 const route = useRoute();
 
@@ -191,6 +199,7 @@ const formRules = {
     { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
   ],
   courseLevel: [{ required: true, message: '请选择课程等级', trigger: 'blur' }],
+  courseCategory: [{ required: true, message: '请选择课程类别', trigger: 'change' }],
   courseType: [{ required: true, message: '请选择授课形式', trigger: 'blur' }],
   courseCycle: [{ required: true, message: '请选择授课周期', trigger: 'blur' }],
   courseCover: [{ required: true, message: '请上传课程封面', trigger: 'blur' }],
@@ -244,8 +253,11 @@ function handlePersonClose(person: { userId: string; realName: string }) {
   );
 }
 
-onMounted(() => {
-  departmentStore.getCourseFileList();
+onMounted(async () => {
+  // 确保课程等级数据已加载
+  if (courseFileList.value.length === 0) {
+    await departmentStore.getCourseFileList();
+  }
 
   if (route.params.id) {
     const id = route.params.id as string;

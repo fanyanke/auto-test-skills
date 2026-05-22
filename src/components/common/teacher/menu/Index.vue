@@ -1,5 +1,5 @@
 <template>
-  <div :class="['menu-layout pt-6', className]">
+  <div :class="['menu-layout hide-scrollbar pt-6', className]">
     <ElMenu :default-active="defaultActive">
       <template v-for="menu in menuList" :key="menu.id">
         <ElSubMenu v-if="menu.children && menu.children.length > 0" :index="menu.index">
@@ -31,6 +31,7 @@
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
+import { isAdmin, isTeacher } from '@/utils';
 import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
@@ -49,7 +50,26 @@ const props = defineProps<{
 
 const emit = defineEmits<{}>();
 
-const menuList = computed(() => props.menuList ?? storeMenuList.value);
+const menuList = computed(() => {
+  const rawList = props.menuList ?? storeMenuList.value;
+  return rawList
+    .filter(item => {
+      if (item.roles?.includes('admin') && !isAdmin()) return false;
+      if (item.roles?.includes('teacher') && !isTeacher()) return false;
+      return true;
+    })
+    .map(item => {
+      if (!item.children?.length) return item;
+      return {
+        ...item,
+        children: item.children.filter(child => {
+          if (child.roles?.includes('admin') && !isAdmin()) return false;
+          if (child.roles?.includes('teacher') && !isTeacher()) return false;
+          return true;
+        }),
+      };
+    });
+});
 
 const defaultActive = computed(() => {
   let active: string = '';
@@ -83,6 +103,9 @@ $active-bg-color: #d8e4f9;
 .menu-layout {
   min-width: 280px;
   padding-left: 26px;
+  height: 100%;
+  overflow-y: auto;
+  flex-shrink: 0;
 
   :deep(.el-menu) {
     min-height: 100%;

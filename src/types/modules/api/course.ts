@@ -36,6 +36,9 @@ export interface CourseDetail {
   cover: string; // 封面图URL
   counts?: number; // 课节数
 
+  // 课程类型
+  courseCategory: number;
+
   isOnlineCourse?: boolean; // 是否为线上授课（false：线下，false：线上）
 
   // 选中的用户列表
@@ -53,17 +56,19 @@ export interface CourseDetail {
   catId: string; // 分类ID
   lecturerId: string; // 讲师ID（为空字符串时说明未指定）
   deptCode: string; // 部门编码
-  courseId: string; // 课程ID
-  courseName: string; // 课程名称
+  courseId: string; // 平台ID
+  courseName: string; // 平台名称
 
   // 等级信息
   grade: string; // 等级名称 (如: L1等级)
   gradeValue: string; // 等级值 (如: "1")
   gradeId: string; // 等级ID
+  gradeValueId: string; // 册次ID
   gradeArr?: string[];
 
   // 学习规则与限制
   periods: number; // 课时
+  resourceCount: number; // 课件资源数
   isMust: boolean; // 是否必修
   points: number; // 积分
   price: number; // 价格
@@ -89,6 +94,7 @@ export interface CourseDetail {
   refCert: string; // 关联证书ID
 
   // 状态与元数据
+  isActive: number; // 课件是否激活（0：未激活，1：已激活）
   state: number; // 是否发布
   state_dictText: string; // 状态描述 (如: 正常)
   dataFlag: number; // 数据标识
@@ -104,10 +110,14 @@ export interface CourseDetail {
   createBy: string; // 创建人ID
   updateBy: string; // 修改人ID
 
-  // 参与人数
+  // 参与人数(前端渲染值)
   participantCount: number;
-  // 完成度
+  // 参与人数(后端接口返回值)
+  enterCount: number;
+  // 完成度(前端渲染值)
   completionRate: number;
+  // 完成度(后端接口返回值)
+  completeRate: number;
 }
 
 /**
@@ -126,6 +136,8 @@ export interface ChildrenType {
   isShow: number;
   createBy: string;
   isSelfCreate: boolean;
+  /** 授课进度：进行中、未开始、已完结 */
+  progress?: string;
   value: string;
   text: string;
 }
@@ -248,4 +260,72 @@ export interface TeachingRecordItem {
  */
 export interface TeachingRecordResponse extends BaseResponse {
   data: RecordsType<TeachingRecordItem[]>;
+}
+
+/**
+ * 课程回顾作业项
+ */
+export interface CourseReviewWorksItem {
+  id: string;
+  clazzId: string;
+  userId: string;
+  clazzWorksId: string;
+  clazzName: string;
+  classNumber: string;
+  practiceName: string;
+  courseId: string;
+  studentId: string;
+  state: number;
+  createTime: string;
+  finishTime: string;
+  createBy: string;
+  content: string;
+  redFlower: number;
+  worksType: number;
+  pageId: string;
+  award: boolean;
+  intelligentCheck: number;
+  score?: number;
+}
+
+/**
+ * 课程回顾记录项
+ */
+export interface CourseReviewItem {
+  id: string;
+  userId: string;
+  dirName: string;
+  clazzName: string;
+  classNumber: string;
+  hand: number;
+  practice: number;
+  openType: number;
+  courseRefFileIds: string[];
+  createTime: string;
+  finishTime: string;
+  createBy: string;
+  worksList: CourseReviewWorksItem[];
+  grade: string;
+  gradeValueId: string;
+  departId: string;
+  cover: string;
+  appId: string;
+  catalogId: string;
+  oldAppId: string;
+  oldCatalogId: string;
+  dirId: string;
+}
+
+/**
+ * 课程回顾请求参数
+ */
+export interface CourseReviewParams extends PageParamsType<{
+  courseId: string;
+}> {}
+
+/**
+ * 课程回顾响应
+ */
+export interface CourseReviewResponse extends BaseResponse {
+  data: RecordsType<CourseReviewItem[]>;
 }

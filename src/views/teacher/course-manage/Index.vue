@@ -5,64 +5,79 @@
     <div class="flex flex-1 wrapper" v-loading="loading">
       <div
         v-if="route.name === 'CourseManage'"
-        class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full"
+        class="flex-1 p-6 overflow-auto bg-white hide-scrollbar course-list-layout rounded-2xl size-full flex flex-col"
       >
         <div class="flex items-center justify-between course-list-header">
           <ElButton type="primary" @click="handleCreateCourse">
             <span>创建课程</span>
           </ElButton>
-          <ElSelect
-            class="!w-40 !h-8"
-            v-model="params.params.level"
-            @change="getList"
-            placeholder="等级筛选"
-          >
-            <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.id">
-              {{ level.title }}
-            </ElOption>
-          </ElSelect>
+          <div class="filter-layout flex gap-4">
+            <ElSelect
+              clearable
+              class="!w-40 !h-8"
+              v-model="levelFilter"
+              placeholder="等级筛选"
+            >
+              <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.title">
+                {{ level.title }}
+              </ElOption>
+            </ElSelect>
+            <ElSelect class="!w-40 !h-8" v-model="courseCategory" placeholder="分类筛选" clearable>
+              <ElOption
+                v-for="category in courseCategoryOptions"
+                :key="category.id"
+                :value="category.id"
+                :label="category.title"
+              >
+                {{ category.title }}
+              </ElOption>
+            </ElSelect>
+          </div>
         </div>
         <!-- grid布局并一行四个，且始终两端对齐 -->
         <div
+          v-if="courseListComputed.length"
           class="grid grid-cols-4 grid-flow-row justify-between gap-6 course-list-body mt-[18px]"
         >
           <div
             class="flex flex-col p-4 bg-white border gap-3 border-gray-300 border-solid course-list-item rounded-2xl w-[372px] h-[294px] hover:border-[var(--el-color-primary)]"
-            v-for="course in courseList"
+            v-for="course in courseListComputed"
             :key="course.id"
           >
             <div
               class="relative overflow-hidden cover-layout rounded-xl cursor-pointer"
-              @click="getCourseDetail(course.id!, 'view')"
+              @click="getCourseDetail(course.id!, 'view', course)"
             >
-              <img class="w-[340px] h-[192px]" :src="course.cover" alt="" />
-              <!-- 课程数量 -->
+              <img class="w-[340px] h-[192px]" :src="course.cover || CourseDefaultCover" alt="" />
+              <!-- 激活状态 -->
               <span
-                class="absolute top-0 right-0 h-[24px] w-[52px] bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center"
-                >{{ course.counts || 0 }}节课</span
+                class="absolute top-0 right-0 h-[24px] px-2 bg-slate-500 opacity-80 text-center rounded-bl-2xl text-white text-sm flex items-center justify-center gap-1"
               >
+                <ElIcon class="!text-xs">
+                  <component :is="course.isActive === 1 ? Unlock : Lock" />
+                </ElIcon>
+                {{ course.isActive === 1 ? '已激活' : '未激活' }}
+              </span>
             </div>
             <div class="relative flex flex-col gap-2 info-layout">
               <div class="flex gap-2 title-layout">
-                <ElTag
-                  v-if="course.state"
-                  class="!border-0"
-                  :style="{ backgroundColor: 'var(--bg-tagBg)' }"
-                >
-                  <span>已发布</span>
+                <ElTag class="!border-0 !rounded-md" :style="{ backgroundColor: 'var(--bg-tagBg)' }">
+                  {{ course.periods || 0 }}课时
                 </ElTag>
                 <span class="title">{{ course.title }}</span>
               </div>
-              <div class="time text-200">更新时间：{{ course.updateTime }}</div>
+              <div class="time text-200" :class="{ 'has-control': course.courseCategory !== 1 || isAdmin() }">更新时间：{{ course.updateTime }}</div>
 
               <div
+                v-if="course.courseCategory !== 1 || isAdmin()"
                 class="absolute bottom-0 flex items-center justify-between w-full h-6 bg-white opacity-0 control"
               >
                 <div
                   class="cursor-pointer left hover:opacity-80"
                   @click="updateCourseState(course)"
                 >
-                  {{ course.state ? '取消发布' : '发布' }}
+                  <!-- 0：发布，1：未发布 -->
+                  {{ course.state === 0 ? '取消发布' : '发布' }}
                 </div>
                 <div class="flex items-center gap-2 text-xl right">
                   <ElTooltip content="复制">
@@ -85,6 +100,19 @@
             </div>
           </div>
         </div>
+        <div v-else class="h-full flex items-center justify-center">
+          <ElEmpty description="暂无课程" />
+        </div>
+        <!-- 分页器 -->
+        <div class="flex justify-center mt-auto pt-4" v-if="total">
+          <ElPagination
+            v-model:current-page="params.current"
+            :page-size="params.size"
+            :total="total"
+            layout="total, prev, pager, next"
+            @current-change="handleCurrentChange"
+          />
+        </div>
       </div>
       <RouterView v-else />
     </div>
@@ -93,7 +121,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
-import { CopyDocument, Delete, Edit } from '@element-plus/icons-vue';
+import { CopyDocument, Delete, Edit, Lock, Unlock } from '@element-plus/icons-vue';
 import TeacherRouteBreadcrumb from '@/components/common/teacher-route-breadcrumb/Index.vue';
 import {
   getCourseListService,
@@ -102,11 +130,26 @@ import {
   deleteCourseService,
   updateCourseStateService,
 } from '@/api';
-import { useCourseStore } from '@/stores';
+import { useCourseStore, useLayoutStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
 import { ElMessage } from 'element-plus';
+import { isAdmin } from '@/utils';
+import CourseDefaultCover from '@/assets/images/course/课程默认封面.png';
+
+const courseCategoryOptions = [
+  {
+    id: 2,
+    title: '个人课程',
+  },
+  {
+    id: 1,
+    title: '官方课程',
+  }
+];
+
 
 const courseStore = useCourseStore();
+const layoutStore = useLayoutStore();
 
 const props = defineProps<{}>();
 
@@ -117,16 +160,35 @@ const router = useRouter();
 
 const params = reactive<CourseListParams>({
   current: 1,
-  size: 10,
+  size: 8,
   params: {
     title: '',
-    level: '',
   },
   t: new Date().getTime(),
 });
 const loading = ref(false);
+const total = ref(0);
+
+const levelFilter = ref('');
+const courseCategory = ref<number>();
 
 const { courseList, courseLevelList } = storeToRefs(courseStore);
+
+const courseListComputed = computed(() => {
+  let list = courseList.value;
+
+  // 按等级筛选
+  if (levelFilter.value) {
+    list = list.filter(course => course.grade === levelFilter.value);
+  }
+
+  // 按分类筛选
+  if (courseCategory.value) {
+    list = list.filter(course => course.courseCategory === courseCategory.value);
+  }
+
+  return list;
+});
 
 // 监听路由变化
 watch(
@@ -154,6 +216,7 @@ function getList() {
     .then(res => {
       if (res.code === 0) {
         courseList.value = res.data?.records || [];
+        total.value = res.data?.total || 0;
       }
     })
     .finally(() => {
@@ -163,15 +226,23 @@ function getList() {
     });
 }
 
+function handleCurrentChange() {
+  getList();
+}
+
 /**
  * 获取课程详情
  * @param id 课程id
  * @param type 获取结束进行什么操作（edit：编辑，view：查看，copy：复制）
  */
-function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy') {
+function getCourseDetail(id: string, type: 'edit' | 'view' | 'copy', course?: CourseDetail) {
   if (type === 'edit') {
     router.push({ name: 'CreateCourse', params: { id } });
   } else if (type === 'view') {
+    if (course?.isActive === 0) {
+      layoutStore.activeCodeDialogVisible = true;
+      return;
+    }
     router.push({ name: 'TeacherCourseDetail', params: { id } });
   }
 }
@@ -210,7 +281,8 @@ function updateCourseState(course: CourseDetail) {
     updateCourseStateService(course.id)
       .then(res => {
         if (res.code === 0) {
-          ElMessage.success(res.msg || state ? '取消发布成功' : '发布成功');
+          const msg = state ? '发布成功' : '取消发布成功';
+          ElMessage.success(msg);
           course.state = Number(!state);
         }
       })
@@ -274,7 +346,7 @@ onMounted(() => {});
     }
 
     &:hover {
-      .time {
+      .time.has-control {
         visibility: hidden;
       }
       .control {

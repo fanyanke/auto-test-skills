@@ -3,6 +3,7 @@ import UrlUtil from '@/utils/UrlUtil';
 import { StorageConst } from '@/utils/Const';
 import { isTeacher, isStudent } from './storage';
 import { enterClazzTrackingService } from '@/api/modules/tracking';
+import { useCourseStore } from '@/stores';
 
 /**
  * 课堂跳转参数接口
@@ -430,6 +431,18 @@ export class ClassUtil {
 
     try {
       const classInfo = JSON.parse(groupInfo[ClassOptionKey.CLASS_INFO]);
+
+      // 检查是否有dirId，如果没有尝试从当前课件信息中读取，如果也没有则忽略
+      if (!classInfo.dirId) {
+        const courseStore = useCourseStore();
+        const bc = courseStore.BCCoursewareList.find(
+          item => item.appId === classInfo.appId && item.catalogId === classInfo.catalogId,
+        );
+        if (bc?.dirId) {
+          classInfo.dirId = bc.dirId;
+        }
+      }
+
       const clazzId = classInfo[ClassOptionKey.CLASS_ID];
       const classNumber = groupInfo[ClassOptionKey.GROUP_ID];
       const fileId = classInfo[ClassOptionKey.FILE_ID] || '';

@@ -52,7 +52,7 @@
       <template #default>
         <div class="course-info flex flex-col gap-5">
           <div class="course-cover w-full h-[536px] rounded-xl overflow-hidden">
-            <img class="size-full" :src="courseInfo.courseCover" alt="" />
+            <img class="size-full" :src="courseInfo.courseCover || DefaultCourseCover" alt="" />
           </div>
           <div class="select-give-class">
             <ElCard>
@@ -61,23 +61,23 @@
               >
                 <div class="flex items-center justify-between title">
                   <span class="text-lg">选择授课班级 </span>
-                  <ElSelect v-model="selectedLevel" class="!w-40 h-9">
+                  <ElSelect v-model="selectedProgress" class="!w-40 h-9">
                     <ElOption
-                      v-for="option in teachingClassList"
-                      :key="option.id"
-                      :label="option.deptName"
-                      :value="option.id"
+                      v-for="option in progressOptions"
+                      :key="option"
+                      :label="option"
+                      :value="option"
                     ></ElOption>
                   </ElSelect>
                 </div>
                 <div class="class-list flex">
                   <ElRadioGroup
-                    v-if="selectLevelClassList.length"
+                    v-if="filteredClassList.length"
                     class="!grid grid-cols-6 gap-y-2 w-full"
                     v-model="selectedClass"
                   >
                     <ElRadio
-                      v-for="classInfo in selectLevelClassList"
+                      v-for="classInfo in filteredClassList"
                       :key="classInfo.id"
                       :label="classInfo.id"
                       :value="classInfo.id"
@@ -113,7 +113,7 @@
             @click="giveLessonDialogVisible = false"
             >取消</ElButton
           >
-          <ElButton class="w-[240px] !h-12 !rounded-xl !text-xl" type="primary" @click="startLesson"
+          <ElButton class="w-[240px] !h-12 !rounded-xl !text-xl" type="primary" :loading="startLessonLoading" @click="startLesson"
             >开始授课</ElButton
           >
         </div>
@@ -139,8 +139,11 @@ import {
 import useUserStore from '@/stores/user';
 import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { isAdmin, isTeacher } from '@/utils';
 import { imService } from '@/utils/IM/IMService';
 import type { ResourceType } from '@/types/modules/department';
+import type { ChildrenType } from '@/types/modules/api/course';
+import DefaultCourseCover from '@/assets/images/course/课程封面@2x.png';
 
 const route = useRoute();
 const router = useRouter();
@@ -151,6 +154,8 @@ const { courseInfo, coursewareInfo, teachingClassList } = storeToRefs(courseStor
 const { personalClassNumber } = storeToRefs(userStore);
 
 const loading = ref(false);
+// 开始授课按钮loading
+const startLessonLoading = ref(false);
 // 授课弹窗
 const giveLessonDialogVisible = ref(false);
 // 课堂号
@@ -159,8 +164,10 @@ const classNumber = ref(personalClassNumber.value);
 const usePersonalClassNumber = ref(true);
 // 选中的班级
 const selectedClass = ref<string>('');
-// 默认选中的等级
-const selectedLevel = ref<string>('');
+// 授课进度筛选：进行中、未开始、已完结
+const selectedProgress = ref('进行中');
+// 进度筛选选项
+const progressOptions = ['进行中', '未开始', '已完结'];
 // 允许举手
 const allowHandUp = ref(true);
 // 学生屏幕锁屏
@@ -168,8 +175,22 @@ const allowScreenLock = ref(false);
 // 当前授课的课件
 const currentCourseware = ref<ResourceType | null>(null);
 
-const selectLevelClassList = computed(() => {
-  return teachingClassList.value?.find(item => item.id === selectedLevel.value)?.children || [];
+// 按课程等级筛选班级，再按 progress 过滤
+const filteredClassList = computed(() => {
+  const allChildren: ChildrenType[] = [];
+  teachingClassList.value?.forEach(item => {
+    if (item.deptName !== courseInfo.value.grade) return;
+    if (item.children?.length) {
+      allChildren.push(...item.children);
+    }
+  });
+  return allChildren.filter(child => child.progress === selectedProgress.value);
+});
+
+// 切换进度筛选时重置选中的班级
+watch(selectedProgress, () => {
+  const firstClass = filteredClassList.value[0];
+  selectedClass.value = firstClass?.id || '';
 });
 
 function getClassNumber() {
@@ -199,24 +220,34 @@ async function startLesson() {
     ElMessage.error('课件格式不支持授课');
     return;
   }
-  // 发起开始授课请求
-  const resp = await startClazzService({
-    classNumber: classNumber.value,
-    courseRefFileId: BCCourseware.id,
-    departId: selectedClass.value,
-    hand: allowHandUp.value,
-    practice: allowScreenLock.value,
-  });
 
-  if (resp.code === 0 && resp.data) {
-    // 成功
-    ElMessage.success('进入课堂中，请稍候');
+  startLessonLoading.value = true;
+  try {
+    // 发起开始授课请求
+    const resp = await startClazzService({
+      classNumber: classNumber.value,
+      courseRefFileId: BCCourseware.id,
+      departId: selectedClass.value,
+      hand: allowHandUp.value,
+      practice: allowScreenLock.value,
+    });
+
+    if (resp.code === 0 && resp.data) {
+      // 成功
+      ElMessage.success('进入课堂中，请稍候');
+      setTimeout(() => {
+        ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
+      }, 1000);
+    } else {
+      // 失败
+      ElMessage.error(resp.msg || '开始授课失败，请稍后重试或联系管理员');
+    }
+  } catch (error) {
+    ElMessage.error('开始授课失败，请稍后重试或联系管理员');
+  } finally {
     setTimeout(() => {
-      ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
-    }, 1000);
-  } else {
-    // 失败
-    ElMessage.error(resp.msg || '开始授课失败，请稍后重试或联系管理员');
+      startLessonLoading.value = false;
+    }, 1500)
   }
 }
 
@@ -240,6 +271,9 @@ function getImGroupMemberList(classNumer: string) {
 }
 
 async function handleGotoGive(courseware: ResourceType) {
+  // 非教师不处理授课
+  if (!isTeacher()) return;
+
   // 检查是否有正在授课
   const resp = await findStartingClazzService();
   if (resp.code === 0 && resp.data) {
@@ -314,14 +348,21 @@ onMounted(() => {
       });
   }
 
-  getTeachingClassListService().then(res => {
-    if (res.code === 0) {
-      if (res.data.length > 0) {
+  // 管理员不需要获取班级列表
+  if (!isAdmin()) {
+    getTeachingClassListService().then(res => {
+      if (res.code === 0 && res.data.length > 0) {
         teachingClassList.value = res.data;
-        selectedLevel.value = res.data[0]?.id || '';
+        // 默认选中第一个进行中的班级
+        nextTick(() => {
+          const firstClass = filteredClassList.value[0];
+          if (firstClass) {
+            selectedClass.value = firstClass.id;
+          }
+        });
       }
-    }
-  });
+    });
+  }
 
   getClassNumber();
 });

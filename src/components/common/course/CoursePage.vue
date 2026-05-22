@@ -42,7 +42,7 @@
                   <div class="collapse-header-content flex justify-between items-center">
                     <span>{{ courseware.coursewareName }}</span>
                     <div class="btns" v-if="!isPreview">
-                      <template v-if="routeNameComputed === 'TeacherCourseDetail'">
+                      <template v-if="routeNameComputed === 'TeacherCourseDetail' && isTeacher()">
                         <ElButton
                           @click="handleGotoPrepare($event, courseware)"
                           class="!bg-white none-bg hover:opacity-80"
@@ -131,6 +131,7 @@ import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
 import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 import type { ResourceType } from '@/types/modules/department';
 import type { CoursewareItem } from '@/types/modules/course';
@@ -155,7 +156,7 @@ const props = withDefaults(
     CourseCover: '',
     courseInfoCardList: () => [
       { icon: CourseTimeIcon, title: '课时数', content: '0' },
-      { icon: CourseCountIcon, title: '课件数', content: '0' },
+      { icon: CourseCountIcon, title: '资源数', content: '0' },
       { icon: CourseParticipantIcon, title: '参与人数', content: '0' },
       { icon: CourseCompletionIcon, title: '完成度', content: '0' },
     ],

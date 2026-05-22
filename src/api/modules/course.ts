@@ -9,11 +9,13 @@ import type {
   FindStartingClazzResponse,
   TeachingRecordParams,
   TeachingRecordResponse,
+  CourseReviewParams,
+  CourseReviewResponse,
 } from '@/types/modules/api/course';
 import type { TeachingRecordDetailType } from '@/types/modules/course';
 
 function getCourseLevelService(): Promise<CourseLevelResponse> {
-  return request.post('/xxkj/api/xxkj/depart/gradeList');
+  return request.post('/xxkj/api/xxkj/depart/grades');
 }
 
 /**
@@ -27,7 +29,14 @@ function saveCourseService(params: any): Promise<BaseResponse<any>> {
  * 获取课程列表
  */
 function getCourseListService(params: CourseListParams): Promise<CourseListResponse> {
-  return request.post('xxkj/api/course/course/paging', params);
+  return request.post('xxkj/api/ai/course/teacherManageCourseList', params);
+}
+
+/**
+ * 获取学生课程列表
+ */
+function getStudentCourseListService(params: CourseListParams): Promise<CourseListResponse> {
+  return request.post('xxkj/api/ai/course/studentCourseList', params);
 }
 
 /**
@@ -172,10 +181,27 @@ function exportUserWorksService(params: {
   return request.post('/xxkj/api/xxkj/depart/exportUserWorks', params);
 }
 
+/**
+ * 课程回顾
+ * @param params CourseReviewParams
+ */
+function getCourseReviewService(params: CourseReviewParams) {
+  return request.post<CourseReviewResponse>('xxkj/api/xxkj/works/pastClazz', params);
+}
+
+/**
+ * 首页课程
+ */
+function getHomeCourseService(): Promise<BaseResponse<CourseDetail>> {
+  return request.post('/xxkj/api/ai/course/studentTeacherCourseDetail');
+}
+
+
 export {
   getCourseLevelService,
   saveCourseService,
   getCourseListService,
+  getStudentCourseListService,
   getCourseDetailService,
   deleteCourseService,
   copyCourseService,
@@ -191,4 +217,6 @@ export {
   getTeachingRecordDetailService,
   deleteTeachingRecordService,
   exportUserWorksService,
+  getCourseReviewService,
+  getHomeCourseService,
 };

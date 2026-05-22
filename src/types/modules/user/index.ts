@@ -140,8 +140,68 @@ interface UserInfo {
   /** 是否已加入学校（1=是，0=否） */
   inSchool: number;
 
+  /** 是否已加入班级（1=是，0=否） */
+  isInTheClass: number;
+
   /** 教师任职学校列表 */
   teacherSchools: TeacherSchool[];
+
+  /** 学习平台是否激活，1-已激活，0-未激活 */
+  isActivateAiStudy: 0 | 1;
+
+  /** 学习平台激活等级册次id */
+  aiStudyGradeValueIds: string[];
 }
 
-export type { LoginParams, UserInfo, CheckLoginVerifyParams, TeacherSchool };
+/**
+ * 激活历史记录项
+ */
+interface IActivateHistoryItem {
+  createTime: string;
+  type: number;
+  roleId: string;
+  accountType: number;
+  state: number;
+  content: string;
+  title: string;
+  expireDateStr: string;
+  createTimeStr: string;
+  gradeValueIds: string[];
+  dayNum: number;
+  codeAllVolumes: number;
+  codeTitle: string;
+  platformId: string;
+  platformName: string;
+}
+
+/**
+ * 激活历史记录项根
+ */
+interface IActivateHistoryRoot {
+  records: IActivateHistoryItem[];
+  total: number;
+  size: number;
+  current: number;
+  pages: number;
+}
+
+/**
+ * 激活内容
+ */
+interface IActivateContentRoot {
+  gradeValueId: string;
+  grade: string;
+  content: string;
+  accountType: number;
+  gradeValue: string;
+}
+
+export type {
+  LoginParams,
+  UserInfo,
+  CheckLoginVerifyParams,
+  TeacherSchool,
+  IActivateHistoryItem,
+  IActivateHistoryRoot,
+  IActivateContentRoot,
+};

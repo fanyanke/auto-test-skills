@@ -15,7 +15,9 @@
     </div>
 
     <!-- 课程 -->
-    <div class="home-content main-center-width">
+    <div class="home-content main-center-width" :class="{
+     '!pb-14': !hasExam && papersList.length === 0
+    }">
       <div class="flex flex-col gap-8 course-layout">
         <div class="flex items-center justify-between title">
           <span class="text-50">课程</span>
@@ -30,53 +32,57 @@
         <Course :CourseCover="CourseCover" :courseInfoCardList="courseInfoCardList" />
       </div>
 
-      <div class="bottom-bg-img-layout">
+      <div v-if="hasExam || papersList.length" class="bottom-bg-img-layout">
         <!-- 渐变分割矩形 -->
         <div class="relative mt-20 rectangle -z-10"></div>
 
         <!-- 考试中心、题库训练 -->
         <div class="exam-question-layout !-mt-40 flex gap-6 main-center-width">
-          <div class="relative p-6 exam-layout">
-            <div class="flex items-center justify-between mb-4 title">
-              <span class="text-50">考试中心</span>
-              <img
-                @click="gotoMoreClickPathFunc('/exam-center')"
-                class="cursor-pointer size-6"
-                :src="MoreIcon"
-                alt=""
-              />
-            </div>
-            <hr class="mb-6" />
-            <div class="content">
-              <img class="mb-5 exam-cover" :src="ExamCover" alt="" />
-              <div class="info">
-                <div class="flex items-center gap-2 mb-4 info-title">
-                  <div class="h-6 px-2 text-sm custom-tag">模拟考试</div>
-                  <div class="text-xl exam-title text-50">人工智能课程模拟考试A</div>
-                </div>
-                <div class="flex flex-col gap-2 info-list">
-                  <div
-                    class="flex items-center gap-2 info-item"
-                    v-for="item in examInfoList"
-                    :key="item.title"
-                  >
-                    <div class="flex items-center gap-2 text-base icon-layout text-200">
-                      <img class="size-4" :src="item.icon" alt="" />
-                      <span class="">{{ item.title + ':' }}</span>
-                      <span>{{ item.content }}</span>
+          <template v-if="hasExam">
+            <div class="relative p-6 exam-layout">
+              <div class="flex items-center justify-between mb-4 title">
+                <span class="text-50">考试中心</span>
+                <img
+                  @click="gotoMoreClickPathFunc('/exam-center')"
+                  class="cursor-pointer size-6"
+                  :src="MoreIcon"
+                  alt=""
+                />
+              </div>
+              <hr class="mb-6" />
+              <div class="content">
+                <img class="mb-5 exam-cover" :src="examData?.examCategory.cover || ExamCover" alt="" />
+                <div class="info">
+                  <div class="flex items-center gap-2 mb-4 info-title">
+                    <div class="h-6 px-2 text-sm custom-tag">
+                      {{ examData?.exam.examType === '1' ? '正式考试' : '模拟考试' }}
+                    </div>
+                    <div class="text-xl exam-title text-50">{{ examData?.exam.title }}</div>
+                  </div>
+                  <div class="flex flex-col gap-2 info-list">
+                    <div
+                      class="flex items-center gap-2 info-item"
+                      v-for="item in examInfoList"
+                      :key="item.title"
+                    >
+                      <div class="flex items-center gap-2 text-base icon-layout text-200">
+                        <img class="size-4" :src="item.icon" alt="" />
+                        <span class="">{{ item.title + ':' }}</span>
+                        <span>{{ item.content }}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
+                <ElButton
+                  @click="gotoMoreClickPathFunc('/exam-center', examData?.exam.id)"
+                  class="absolute h-9 bottom-6 right-6"
+                  type="primary"
+                  >进入考试</ElButton
+                >
               </div>
-              <ElButton
-                @click="gotoMoreClickPathFunc('/exam-center')"
-                class="absolute h-9 bottom-6 right-6"
-                type="primary"
-                >进入考试</ElButton
-              >
             </div>
-          </div>
-          <div class="p-6 question-layout">
+          </template>
+          <div class="p-6 question-layout" :class="{ 'flex-1': !hasExam }">
             <div class="flex items-center justify-between mb-4 title">
               <span class="text-50">题库训练</span>
               <img
@@ -129,7 +135,10 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { getQuestionBankPaging, checkProcess } from '@/api/modules/list';
+import { getQuestionBankPaging, checkProcess, getExamListService } from '@/api/modules/list';
+import type { MyExamItem } from '@/types/modules/api/exam';
+import { getHomeCourseService } from '@/api/modules/course';
+import { useCourseStore } from '@/stores';
 
 import Course from '@/components/common/course/Index.vue';
 
@@ -164,12 +173,14 @@ import QuestionBankTrainingTimeIcon from '@/assets/images/home/icon/icon-创建�
 // 公共Icon图标，【更新时间--考试时长】
 import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
 
+
 const isDev = import.meta.env.DEV;
 
 const router = useRouter();
+const courseStore = useCourseStore();
 
 // 暂时不开放的路由
-const notOpenRouteList = ['/exam-center', '/mistake-book', '/my-learning'];
+const notOpenRouteList = ['/mistake-book', '/my-learning'];
 const state = reactive({
   questionBankParams: {
     current: 1,
@@ -190,10 +201,14 @@ const gotoMoreClickMap = {
     // ElMessage.warning('课程正在开发中，敬请期待');
     // return;
   },
-  '/exam-center': () => {
-    ElMessage.warning('考试中心正在开发中，敬请期待');
+  '/exam-center': (examId?: number | string) => {
+    if (examId) {
+      router.push(`/exam-center?examId=${examId}`);
+    } else {
+      router.push('/exam-center');
+    }
   },
-  '/question-bank-training': (repoId?: number) => {
+  '/question-bank-training': (repoId?: number | string) => {
     if (repoId) {
       router.push(`/question-bank-training?repoId=${repoId}`);
     } else {
@@ -284,25 +299,31 @@ const courseInfoCardList = ref([
   },
 ]);
 
-const examInfoList = ref([
-  {
-    icon: ExamTextIcon,
-    title: '测试周期',
-    content: '2025-11-17 12:00 至 2025-12-17 12:00',
-  },
-  {
-    icon: TimeIcon,
-    title: '考试时长',
-    content: '30分钟',
-  },
-  {
-    icon: ExamAnswerIcon,
-    title: '作答次数',
-    content: 'x次/不限',
-  },
-]);
+const examInfoList = computed(() => {
+  if (!examData.value) return [];
+  const exam = examData.value.exam;
+  return [
+    {
+      icon: ExamTextIcon,
+      title: '测试周期',
+      content: `${exam.startTime} 至 ${exam.endTime}`,
+    },
+    {
+      icon: TimeIcon,
+      title: '考试时长',
+      content: exam.totalTime ? `${exam.totalTime}分钟` : '—',
+    },
+    {
+      icon: ExamAnswerIcon,
+      title: '作答次数',
+      content: exam.chance ? `${exam.chance}次` : '不限',
+    },
+  ];
+});
 const papersList = ref<any[]>([]);
 const trainData = ref();
+const examData = ref<MyExamItem | null>(null);
+const hasExam = computed(() => !!examData.value);
 const getQuestionInfoList = (item: any) => [
   {
     icon: QuestionBankTrainingCountIcon,
@@ -321,7 +342,7 @@ const getQuestionInfoList = (item: any) => [
   },
 ];
 
-function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap, repoId?: number) {
+function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap, repoId?: number | string) {
   gotoMoreClickMap[type]?.(repoId);
 }
 const getQuestionBankFun = () => {
@@ -331,6 +352,39 @@ const getQuestionBankFun = () => {
     }
   });
 };
+
+/**
+ * 获取最近一场考试（正式+模拟）
+ * 根据 startTime 筛选最近且未结束的考试
+ */
+function getExamList() {
+  Promise.all([
+    getExamListService(1),
+    getExamListService(2),
+  ]).then(([formalResp, mockResp]) => {
+    const allExams: MyExamItem[] = [];
+    if (formalResp.code === 0 && formalResp.data?.length) {
+      allExams.push(...formalResp.data);
+    }
+    if (mockResp.code === 0 && mockResp.data?.length) {
+      allExams.push(...mockResp.data);
+    }
+
+    if (!allExams.length) {
+      examData.value = null;
+      return;
+    }
+
+    // 按 startTime 降序排序，取最近一条
+    allExams.sort((a, b) => {
+      const aTime = new Date(a.exam.startTime).getTime();
+      const bTime = new Date(b.exam.startTime).getTime();
+      return bTime - aTime;
+    });
+    examData.value = allExams[0] || null;
+  });
+}
+
 // 获取训练状态
 const getCheckProcess = () => {
   checkProcess().then(resp => {
@@ -339,12 +393,30 @@ const getCheckProcess = () => {
     }
   });
 };
+
 const conTrain = (repoId: number, mode: number) => {
   gotoMoreClickPathFunc('/question-bank-training', repoId);
 };
+
+function getHomeCourse() {
+  getHomeCourseService().then(resp => {
+    const { code, data, msg } = resp;
+    if (code === 0 && data?.id) {
+      const firstCourse = data;
+      if (firstCourse) {
+        courseStore.convertInterfaceToCourseInfo(firstCourse);
+      }
+    } else {
+      console.warn('获取首页课程失败: ', msg)
+    }
+  })
+}
+
+
 onMounted(() => {
+  getExamList();
   getQuestionBankFun();
-  // getCheckProcess()
+  getHomeCourse();
 });
 </script>
 
@@ -419,7 +491,6 @@ onMounted(() => {
 
       .exam-layout,
       .question-layout {
-        width: 788px;
         height: 100%;
         border-radius: 16px;
         backdrop-filter: blur(8px);
@@ -428,6 +499,9 @@ onMounted(() => {
       }
 
       .exam-layout {
+        width: 788px;
+        flex-shrink: 0;
+
         .exam-cover {
           width: 740px;
           height: 417px;
@@ -435,6 +509,12 @@ onMounted(() => {
       }
 
       .question-layout {
+        width: 788px;
+
+        &.flex-1 {
+          width: 100%;
+        }
+
         .question-item {
           height: 182px;
         }

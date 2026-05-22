@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-row gap-5 p-6 content">
+  <div class="flex flex-row gap-5 p-6 content cursor-pointer" @click="handleCourseClick">
     <img class="cover" :src="courseInfo.courseCover || CourseCover" alt="" />
     <div class="flex flex-col justify-between info flex-1">
       <div class="mb-4 text-xl font-medium title text-50">
@@ -27,15 +27,28 @@
         </div>
       </div>
     </div>
+
+    <!-- 课程回顾按钮 -->
+    <div v-if="route.name === 'CourseDetail' && isStudent()" class="review-btn">
+      <ElButton type="primary" plain @click="handleReview">课程回顾</ElButton>
+    </div>
   </div>
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { useCourseStore } from '@/stores';
+import { useCourseStore, useLayoutStore } from '@/stores';
+import useUserStore from '@/stores/user';
 import CourseCover from '@/assets/images/home/课程封面.png';
+import { checkNeedOpenActivationModal } from '@/utils/user';
+import { isAdmin, isStudent } from '@/utils';
+
+const router = useRouter();
+const route = useRoute();
 
 const courseStore = useCourseStore();
-const { courseInfo, coursewareInfo, courseResourceCountComputed } = storeToRefs(courseStore);
+const layoutStore = useLayoutStore();
+const userStore = useUserStore();
+const { courseInfo, coursewareInfo } = storeToRefs(courseStore);
 
 const props = defineProps<{
   courseInfoCardList?: { icon: string; title: string; content: string }[];
@@ -50,9 +63,9 @@ const cardList = computed(() => {
     periods.content = `${courseInfo.value.periods}`;
   }
 
-  const courseCount = list.find(item => item.title === '课件数');
+  const courseCount = list.find(item => item.title === '资源数');
   if (courseCount) {
-    courseCount.content = `${courseResourceCountComputed.value}`;
+    courseCount.content = `${courseInfo.value.resourceCount || 0}`;
   }
 
   const participantCount = list.find(item => item.title === '参与人数');
@@ -62,11 +75,43 @@ const cardList = computed(() => {
 
   const completionRate = list.find(item => item.title === '完成度');
   if (completionRate) {
-    completionRate.content = `${courseInfo.value.completionRate}%`;
+    completionRate.content = `${courseInfo.value.completeRate || 0}%`;
   }
 
   return list;
 });
+
+/**
+ * 课程回顾处理
+ */
+function handleReview() {
+  router.push({
+    name: 'CourseReview',
+    params: {
+      id: route.params.id || ''
+    }
+  })
+}
+
+/** 点击课程卡片跳转详情（仅首页生效） */
+function handleCourseClick() {
+  if (route.name !== 'Home') return;
+  // 管理员默认拥有全部激活权限
+  if (isAdmin()) {
+    router.push({ name: 'CourseDetail', params: { id: courseInfo.value.id || '' } });
+    return;
+  }
+  if (checkNeedOpenActivationModal()) {
+    layoutStore.activeCodeDialogVisible = true;
+    return;
+  }
+  const grade = courseInfo.value.grade;
+  if (grade && !userStore.activatedGradeTitles.includes(grade)) {
+    layoutStore.activeCodeDialogVisible = true;
+    return;
+  }
+  router.push({ name: 'CourseDetail', params: { id: courseInfo.value.id || '' } });
+}
 
 onMounted(() => {});
 </script>

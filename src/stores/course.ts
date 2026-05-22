@@ -5,12 +5,19 @@ import type { Chapter } from '@/types/modules/course';
 import type { BCResource, ResourceType } from '@/types/modules/department';
 import dayjs from 'dayjs';
 import { SysResourceType } from '@/utils/statusMap';
+import { useDepartmentStore } from './department';
 
 type CourseInfo = {
   id?: string;
+  // API 原始数据透传，避免字段丢失
+  rawData: any;
   courseName: string;
+  // 课程等级名称
+  grade: string;
   // 课程等级
   courseLevel: string[];
+  // 课程类别
+  courseCategory: number;
   // 授课形式
   courseType: number;
   // 授课周期
@@ -34,7 +41,9 @@ type CourseInfo = {
   // 参与人数
   participantCount: number;
   // 完成度
-  completionRate: number;
+  completeRate: number;
+  // 课件资源数
+  resourceCount: number;
 };
 
 export const useCourseStore = defineStore(
@@ -45,9 +54,14 @@ export const useCourseStore = defineStore(
 
     // 课程信息
     const courseInfo = reactive<CourseInfo>({
+      rawData: {},
       courseName: '',
+      // 课程等级名称
+      grade: '',
       // 课程等级
       courseLevel: [],
+      // 课程类别
+      courseCategory: 2,
       // 授课形式
       courseType: 0,
       // 授课周期
@@ -57,7 +71,9 @@ export const useCourseStore = defineStore(
       // 参与人数
       participantCount: 0,
       // 完成度
-      completionRate: 0,
+      completeRate: 0,
+      // 课件资源数
+      resourceCount: 0,
       // 课程封面
       courseCover: '',
       // 课程介绍
@@ -96,19 +112,6 @@ export const useCourseStore = defineStore(
     // 授课班级列表
     const teachingClassList = ref<GiveLessonDataType[]>();
 
-    /**
-     * 课程资源数量计算属性
-     */
-    const courseResourceCountComputed = computed(() => {
-      return coursewareInfo.value.reduce((acc, chapter) => {
-        return (
-          acc +
-          chapter.coursewareList.reduce((acc, courseware) => {
-            return acc + courseware.coursewareFile.length;
-          }, 0)
-        );
-      }, 0);
-    });
 
     async function getCourseLevel() {
       getCourseLevelService().then(res => {
@@ -124,86 +127,104 @@ export const useCourseStore = defineStore(
      * 将前端数据结构转为接口所需结构
      */
     function convertCourseInfoToInterface() {
-      let params: any;
+      const raw = courseInfo.rawData || {};
+      const isEdit = !!(courseInfo.id || raw.id);
       const {
-        courseName: title,
+        courseName,
         courseLevel,
-        courseType: isOnlineCourse,
+        courseCategory,
+        courseType,
         courseCycle,
-        courseCover: cover,
-        courseIntroduce: content,
+        courseCover,
+        courseIntroduce,
         selectedTeacher,
         viewPermission,
-        id,
       } = courseInfo;
-      const [courseId = '', gradeId = '', catId = ''] = courseLevel;
-
-      // 授课周期，将日期格式转为字符串（el-picker的数据格式为["2026-03-05T16:00:00.000Z", "2026-03-06T16:00:00.000Z"]），需要转为"2026-03-05"和"2026-03-06"
+      const departmentStore = useDepartmentStore();
+      const platformId = departmentStore.courseFileId;
+      const [gradeId = '', gradeValueId = ''] = courseLevel;
       const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
         item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
       );
 
-      const teacherIds = selectedTeacher.map(item => item.userId);
-
-      const {
-        radioVal: openType,
-        selectedRole: userList,
-        selectedDepartment: deptCodes,
-      } = viewPermission;
-
-      const dirList: { title: string; children: { title: string; fileList: ResourceType[] }[] }[] =
-        [];
-      coursewareInfo.value.forEach(chapter => {
-        const data: { title: string; children: { title: string; fileList: ResourceType[] }[] } = {
-          title: '',
-          children: [],
-        };
-        const { chapterName: title, coursewareList } = chapter;
-
-        data.title = title;
-        coursewareList.forEach(courseware => {
-          const { coursewareName: title, coursewareFile: fileList } = courseware;
-          // 移除id属性，替换为fileId
-          fileList.forEach(file => {
-            file.fileId = file.id;
-            delete file.id;
-          });
-          data.children.push({
-            title,
-            fileList,
-          });
+      // 编辑：透传原始数据，只覆盖前端修改的字段
+      if (isEdit) {
+        const dirList = coursewareInfo.value.map(chapter => {
+          const { chapterName, coursewareList, ...chapterRest } = chapter as any;
+          return {
+            ...chapterRest,
+            title: chapterName,
+            children: (coursewareList || []).map((courseware: any) => {
+              const { coursewareName, coursewareFile, ...coursewareRest } = courseware;
+              return {
+                ...coursewareRest,
+                title: coursewareName,
+                fileList: (coursewareFile || []).map((file: any) => ({
+                  ...file,
+                  fileId: file.id || file.fileId,
+                })),
+              };
+            }),
+          };
         });
-        dirList.push(data);
-      });
 
-      params = {
-        title,
-        catId,
-        content,
-        isOnlineCourse,
+        return {
+          ...raw,
+          title: courseName,
+          content: courseIntroduce,
+          courseCategory,
+          isOnlineCourse: courseType,
+          startTime,
+          endTime,
+          cover: courseCover,
+          teacherIds: selectedTeacher.map(item => item.userId),
+          gradeId,
+          gradeValueId,
+          openType: viewPermission.radioVal,
+          userList: viewPermission.selectedRole,
+          deptCodes: viewPermission.selectedDepartment,
+          courseId: platformId,
+          dirList,
+          gradeArr: [platformId, ...courseLevel],
+          id: courseInfo.id || raw.id,
+        };
+      }
+
+      // 创建：只传前端字段，不展开 API 原始数据
+      const dirList = coursewareInfo.value.map(chapter => ({
+        title: chapter.chapterName,
+        children: (chapter.coursewareList || []).map(courseware => ({
+          title: courseware.coursewareName,
+          fileList: (courseware.coursewareFile || []).map(file => ({
+            ...file,
+            fileId: file.id || file.fileId,
+          })),
+        })),
+      }));
+
+      return {
+        title: courseName,
+        catId: '',
+        content: courseIntroduce,
+        courseCategory,
+        isOnlineCourse: courseType,
         startTime,
         endTime,
-        cover,
-        teacherIds,
+        cover: courseCover,
+        teacherIds: selectedTeacher.map(item => item.userId),
         gradeId,
-        openType,
-        userList,
-        courseId,
+        gradeValueId,
+        openType: viewPermission.radioVal,
+        userList: viewPermission.selectedRole,
+        courseId: platformId,
         dirList,
         state: 0,
-        gradeArr: courseLevel,
-        // 必传参数
+        gradeArr: [platformId, ...courseLevel],
         isMust: false,
         personList: [],
         liveList: [],
-        deptCodes,
+        deptCodes: viewPermission.selectedDepartment,
       };
-
-      if (id) {
-        params.id = id;
-      }
-
-      return params;
     }
 
     /**
@@ -211,6 +232,9 @@ export const useCourseStore = defineStore(
      */
     async function convertInterfaceToCourseInfo(data: CourseDetail) {
       if (!data) return;
+
+      // 透传 API 原始数据，保存时原封不动回传避免字段丢失
+      courseInfo.rawData = { ...data };
 
       const res = await getBCCoursewareDetailService(data.id!);
       if (res.data && res.data.dirList) {
@@ -220,8 +244,10 @@ export const useCourseStore = defineStore(
       // 1. 恢复课程基础信息
       courseInfo.id = data.id || '';
       courseInfo.courseName = data.title || '';
-      courseInfo.courseLevel = data.gradeArr || [data.courseId, data.gradeId, data.catId];
+      courseInfo.grade = data.grade || '';
+      courseInfo.courseLevel = [data.gradeId, data.gradeValueId];
       courseInfo.courseCover = data.cover || '';
+      courseInfo.courseCategory = data.courseCategory;
       courseInfo.courseType = Number(data.isOnlineCourse);
       courseInfo.courseIntroduce = data.contentText || '';
       courseInfo.selectedTeacher =
@@ -250,16 +276,21 @@ export const useCourseStore = defineStore(
         }) || [];
       courseInfo.viewPermission.selectedDepartment = data.deptCodes || [];
       courseInfo.periods = data.periods || 0;
-      courseInfo.participantCount = data.participantCount || 0;
-      courseInfo.completionRate = data.completionRate || 0;
+      courseInfo.resourceCount = data.resourceCount || 0;
+      courseInfo.participantCount = res?.data?.enterCount || 0;
+      courseInfo.completeRate = res?.data?.completeRate || 0;
 
       // 3. 恢复课件/目录信息
       if (data.dirList && Array.isArray(data.dirList)) {
         coursewareInfo.value = data.dirList.map((chapter: any) => {
           return {
+            ...chapter,
+            id: chapter.id || '',
             chapterName: chapter.title || '',
             coursewareList: (chapter.children || []).map((courseware: any) => {
               return {
+                ...courseware,
+                id: courseware.id || '',
                 coursewareName: courseware.title || '',
                 coursewareFile: courseware.fileList || [],
               };
@@ -267,6 +298,7 @@ export const useCourseStore = defineStore(
           };
         });
       }
+
     }
 
     /**
@@ -274,8 +306,11 @@ export const useCourseStore = defineStore(
      */
     function resetCourseInfo() {
       courseInfo.id = '';
+      courseInfo.rawData = {};
       courseInfo.courseName = '';
+      courseInfo.grade = '';
       courseInfo.courseLevel = [];
+      courseInfo.courseCategory = 2;
       courseInfo.courseCover = '';
       courseInfo.courseType = 0;
       courseInfo.courseIntroduce = '';
@@ -286,7 +321,6 @@ export const useCourseStore = defineStore(
       courseInfo.viewPermission.selectedDepartment = [];
       courseInfo.periods = 0;
       courseInfo.participantCount = 0;
-      courseInfo.completionRate = 0;
       coursewareInfo.value = [
         {
           chapterName: '',
@@ -332,8 +366,6 @@ export const useCourseStore = defineStore(
      * @param courseware 课件对象
      */
     function findBCCourseware(courseware: any) {
-      console.log(courseware, 'courseware');
-
       let BC;
       if (courseware.id) {
         BC = BCCoursewareList.value.find(item => item.id === courseware.id);
@@ -363,7 +395,6 @@ export const useCourseStore = defineStore(
       resetCourseInfo,
       findBCCourseware,
 
-      courseResourceCountComputed,
     };
   },
   {

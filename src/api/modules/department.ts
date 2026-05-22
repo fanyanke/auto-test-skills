@@ -36,7 +36,7 @@ function GetDepartmentChildrenService(
  * 根据 dicCode 获取字典列表
  */
 function GetDicValueTreeService(
-  data: { dicCode: string } = { dicCode: 'user_state' },
+  data: { dicCode: string, showAll?: boolean } = { dicCode: 'user_state' },
 ): Promise<UserStateResponse | CourseCatalogResponse> {
   return request.post(`/xxkj/api/sys/dic/value/tree`, data);
 }

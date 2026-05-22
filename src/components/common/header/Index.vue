@@ -45,12 +45,9 @@
             <span class="current-school-name text-sm">{{ localUserInfo.school }}</span>
           </div>
 
-          <ElButton
-            v-if="isTeacher()"
-            type="primary"
-            @click="router.push({ name: isTeacherRoute ? 'Home' : 'TeacherHome' })"
-            >{{ isTeacherRoute ? '学习中心' : '教学管理' }}</ElButton
-          >
+          <ElButton v-if="isTeacher() || isAdmin()" type="primary" @click="handleTeacherEnter">{{
+            isTeacherRoute ? '学习中心' : '教学管理'
+          }}</ElButton>
           <ElDropdown trigger="click" @command="handleCommandFunc">
             <span class="el-dropdown-link cursor-pointer">
               <ElAvatar :src="localUserInfo?.avatar || DefaultAvatar" />
@@ -83,6 +80,10 @@
                 </ElDropdownMenu>
 
                 <ElDropdownMenu>
+                  <ElDropdownItem :command="CommandEnum.ACTIVATE">激活码</ElDropdownItem>
+                </ElDropdownMenu>
+
+                <ElDropdownMenu>
                   <ElDropdownItem :command="CommandEnum.EXIT">退出登录</ElDropdownItem>
                 </ElDropdownMenu>
               </div>
@@ -99,14 +100,18 @@ import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { ref, onMounted, onUnmounted } from 'vue';
 import useRouteStore from '@/stores/route';
+import { useLayoutStore } from '@/stores/index';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import {
   isTeacher,
+  isAdmin,
   isStudent,
   exitLoginFunc,
   storageLoginSuccessInfo,
   getUserInfo,
   getUnifyToken,
+  checkNeedOpenActivationModal,
+  checkStudentActivation,
 } from '@/utils';
 import { changeBandSchoolService, getUserInfoService, enterClazzService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
@@ -117,6 +122,8 @@ import { ClassUtil } from '@/utils/ClassUtil';
 const router = useRouter();
 const routeStore = useRouteStore();
 const { isLoginPage, isHomePage, isTeacherRoute } = storeToRefs(routeStore);
+const layoutStore = useLayoutStore();
+const { activeCodeDialogVisible } = storeToRefs(layoutStore);
 
 // 用户信息统一从 Local 读，用 ref 便于切换学校后更新展示
 const localUserInfo = ref<ReturnType<typeof getUserInfo>>(getUserInfo());
@@ -128,6 +135,7 @@ function syncLocalUserInfo() {
 enum CommandEnum {
   USER = 'user',
   EXIT = 'exit',
+  ACTIVATE = 'activate',
 }
 
 const CommandFuncMap = {
@@ -135,6 +143,9 @@ const CommandFuncMap = {
     router.push('/user');
   },
   [CommandEnum.EXIT]: () => exitLoginFunc(router),
+  [CommandEnum.ACTIVATE]: () => {
+    activeCodeDialogVisible.value = true;
+  },
 };
 
 function handleCommandFunc(command: CommandEnum) {
@@ -146,6 +157,16 @@ const classNumber = ref('');
 
 function handleScroll() {
   isScrolled.value = window.scrollY > 0;
+}
+
+function handleTeacherEnter() {
+  // 检查用户学习平台是否已激活
+  if (checkNeedOpenActivationModal()) {
+    activeCodeDialogVisible.value = true;
+    return;
+  }
+
+  router.push({ name: isTeacherRoute.value ? 'Home' : 'TeacherHome' });
 }
 
 onMounted(() => {
@@ -192,6 +213,8 @@ async function handleEnterClazz() {
     ElMessage.warning('请输入课堂号');
     return;
   }
+  // 检查学生是否已激活
+  if (checkStudentActivation()) return;
   try {
     const res = await enterClazzService({ classNumber: classNumber.value });
     if (res.code === 0 && res.data) {

@@ -29,6 +29,8 @@ import { useCourseStore } from '@/stores';
 import useRouteStore from '@/stores/route';
 import { useDepartmentStore } from '@/stores';
 import { saveCourseService } from '@/api';
+import type { ResourceType } from '@/types/modules/department';
+import { SysResourceType } from '@/utils/statusMap';
 
 const route = useRoute();
 const router = useRouter();
@@ -53,11 +55,46 @@ function nextStep() {
   });
 }
 
+/**
+ * 检测当前课件每一节是否为有效格式（一：资源列表不为空、二：至少有一个编创课件、）
+ */
+function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceType[] }[] }[]) {
+  return dirList.every(dir => {
+    const { children } = dir;
+    if (!children || children.length === 0) {
+      ElMessage.warning('课件资源不能为空');
+      return false;
+    }
+
+    const fileList = children.map(item => item.fileList);
+
+    const hasBCFile = fileList.every(item =>
+      // 检测每一节是否包含至少一个编创课件
+      item.some(item => item.fileType === SysResourceType.BC),
+    );
+
+    if (!hasBCFile) {
+      ElMessage.warning('每一节至少包含一个编创课件');
+      return false;
+    }
+
+    return true;
+  });
+}
+
 function handleSave() {
   props.formRef.validate(valid => {
     if (valid) {
       emit('changeLoading', true);
       const params = courseStore.convertCourseInfoToInterface();
+
+      const hasCreative = checkAllSectionsHasCreative(params.dirList);
+
+      if (!hasCreative) {
+        emit('changeLoading', false);
+        return;
+      }
+
       saveCourseService(params)
         .then(res => {
           if (res.code === 0) {

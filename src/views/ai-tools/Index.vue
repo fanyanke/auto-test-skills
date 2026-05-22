@@ -3,19 +3,19 @@
     <Level></Level>
 
     <!-- ai工具，grid布局、一行四个 -->
-    <div class="ai-tools-list grid pt-5 grid-cols-5 gap-5 overflow-y-auto hide-scrollbar">
+    <div class="ai-tools-list grid pt-5 grid-cols-5 gap-5 content-start overflow-y-auto flex-1 hide-scrollbar">
       <div
         v-if="aiToolsList.length"
         class="ai-tool-item bg-white p-4 rounded-lg mouse-hover-float-shadow flex flex-col gap-3 justify-between"
-        v-for="item in aiToolsList.filter(item => item.isActive)"
+        v-for="item in aiToolsList"
         :key="item.id"
         @click="openAiToolFunc(item)"
       >
         <div class="cover-layout relative">
           <img class="size-full" :src="item.cover" alt="" />
-          <!-- <div class="active-tag absolute top-1 right-2" v-if="!item.isActive">
+          <div class="active-tag absolute top-1 right-2" v-if="!item.isActive">
             <ElTag size="small" round effect="dark" type="info">未激活</ElTag>
-          </div> -->
+          </div>
         </div>
         <div class="title-tag flex flex-col gap-1">
           <span>{{ item.title }}</span>
@@ -37,14 +37,20 @@
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import { useRoute } from 'vue-router';
 import Level from '@/components/common/level/Index.vue';
 import { useListStore } from '@/stores/list';
 import { useLevelStore } from '@/stores/level';
+import { useLayoutStore } from '@/stores/layout';
+import useUserStore from '@/stores/user';
 import { isUrl } from '@/utils';
 import type { AIToolItem } from '@/types/modules/list';
 
+const route = useRoute();
 const levelStore = useLevelStore();
 const listStore = useListStore();
+const layoutStore = useLayoutStore();
+const userStore = useUserStore();
 
 const { selectLevel } = storeToRefs(levelStore);
 
@@ -65,13 +71,20 @@ const aiToolsList = computed(() => {
 
 function openAiToolFunc(item: AIToolItem) {
   if (!item.isActive) {
-    ElMessage.error('工具未激活');
+    ElMessage.warning(item.grade ? `请前往素养平台激活${item.grade}` : '请前往素养平台激活该等级');
     return;
   }
   isUrl(item.subjectModule)
     ? window.open(item.subjectModule)
     : window.open(location.origin + item.subjectModule);
 }
+
+// 监听路由变化，每次进入页面重新加载数据
+watch(() => route.name, (name) => {
+  if (name === 'AITools') {
+    listStore.fetchAiTools();
+  }
+}, { immediate: true });
 
 onMounted(() => {});
 </script>

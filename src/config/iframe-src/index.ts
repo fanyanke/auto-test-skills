@@ -3,7 +3,11 @@ const IFRAME_SRC = {
   TKXL_BASE_URL: '/exam/web/repo',
   TKXL_BASE_URL_DEV: '/exam/web/repo',
 
-  // 题库管理
+  // # 考试中心
+  KSZX_BASE_URL: '/exam/web/index',
+  KSZX_BASE_URL_DEV: '/exam/web/index',
+
+  // # 题库管理
   TKGL_BASE_URL: '/admin/admin/repo/repo',
   // # 开发环境
   TKGL_BASE_URL_DEV: '/admin/admin/repo/repo',
@@ -32,6 +36,30 @@ const IFRAME_SRC = {
   RGGL_BASE_URL: '/admin/admin/sys/role',
   // # 开发环境
   RGGL_BASE_URL_DEV: '/admin/admin/sys/role',
+
+  // # 线下考试
+  XXKS_BASE_URL: '/admin/admin/exam/offline',
+  XXKS_BASE_URL_DEV: '/admin/admin/exam/offline',
+
+  // # 考试编排
+  KSBP_BASE_URL: '/admin/admin/exam/arrangement',
+  KSBP_BASE_URL_DEV: '/admin/admin/exam/arrangement',
+
+  // # 考点考场
+  KDKC_BASE_URL: '/admin/exam/venue',
+  KDKC_BASE_URL_DEV: '/admin/exam/venue',
+
+  // # 阅卷管理
+  YJGL_BASE_URL: '/admin/admin/exam/review',
+  YJGL_BASE_URL_DEV: '/admin/admin/exam/review',
+
+  // # 考试记录
+  KSJL_BASE_URL: '/admin/exam/record',
+  KSJL_BASE_URL_DEV: '/admin/exam/record',
+
+  // # 考试统计
+  KSTJ_BASE_URL: '/admin/admin/exam/stat',
+  KSTJ_BASE_URL_DEV: '/admin/admin/exam/stat',
 };
 
 export default IFRAME_SRC;
