@@ -6,6 +6,7 @@ import type { Router } from 'vue-router';
 import { useImStore } from '@/stores/imStore';
 import useUserStore from '@/stores/user';
 import { useLayoutStore } from '@/stores';
+import { useDepartmentStore } from '@/stores/department';
 import { getUserInfo } from '@/utils';
 import { isStudent, isAdmin } from './storage';
 import { ClassUtil, ClassOptionKey } from './ClassUtil';
@@ -111,8 +112,29 @@ function checkNeedOpenActivationModal(groupInfo?: any): boolean {
       const grade = intro.grade || '';
       if (grade) {
         const userStore = useUserStore();
-        const activated = userStore.activatedGradeTitles;
-        if (!activated.includes(grade)) return true;
+        const activatedTitles = userStore.activatedGradeTitles;
+        // 精确匹配已激活等级标题
+        if (activatedTitles.includes(grade)) return false;
+
+        // 模糊匹配：通过 courseFileList 反向查找 grade 对应等级，再校验 ID
+        const activatedIds = userStore.userInfo?.aiStudyGradeValueIds || [];
+        if (activatedIds.length > 0) {
+          const departmentStore = useDepartmentStore();
+          const matched = departmentStore.courseFileList.some(item => {
+            // grade 匹配 item.title 或其 children 的 title
+            const titleMatch =
+              item.title === grade ||
+              item.children?.some(child => child.title === grade);
+            if (!titleMatch) return false;
+            // 确认该等级下有已激活的册次 ID
+            return item.children?.some(
+              child => activatedIds.includes(child.id),
+            );
+          });
+          if (matched) return false;
+        }
+
+        return true;
       }
     } catch {}
   }
@@ -151,15 +173,31 @@ function showActivationPrompt(groupInfo?: any) {
 }
 
 /**
- * 检查学生激活状态，未激活时弹出提示框询问是否激活，确定后弹出激活码弹窗
+ * 检查学生激活状态，未激活时弹出激活码弹窗
+ * - 已有正在授课且未进入的课堂时：先弹出询问确认弹窗
+ * - 无待处理课堂时：直接弹出激活码弹窗
  * @param groupInfo - IM群组信息，用于激活成功后判断册次并跳转课堂
  */
 function checkStudentActivation(groupInfo?: any) {
-  if (isStudent() && checkNeedOpenActivationModal(groupInfo)) {
-    showActivationPrompt(groupInfo);
-    return true;
+  if (!isStudent()) return false;
+
+  const layoutStore = useLayoutStore();
+  // 优先使用待处理课堂信息校验激活状态，确保等级激活检查不遗漏
+  const checkInfo = layoutStore.pendingClassInfo || groupInfo;
+  if (!checkNeedOpenActivationModal(checkInfo)) return false;
+
+  // 已有正在授课且未进入的课堂，先弹出询问确认弹窗
+  if (layoutStore.pendingClassInfo) {
+    // 新传入的 groupInfo 优先，否则使用已有的待处理课堂信息展示
+    showActivationPrompt(groupInfo || layoutStore.pendingClassInfo);
+  } else {
+    // 无待处理课堂，直接弹出激活码弹窗
+    layoutStore.pendingClassInfo = groupInfo || null;
+    nextTick(() => {
+      layoutStore.activeCodeDialogVisible = true;
+    });
   }
-  return false;
+  return true;
 }
 
 export {

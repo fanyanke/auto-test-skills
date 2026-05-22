@@ -76,7 +76,8 @@
                   class="cursor-pointer left hover:opacity-80"
                   @click="updateCourseState(course)"
                 >
-                  {{ course.state ? '取消发布' : '发布' }}
+                  <!-- 0：发布，1：未发布 -->
+                  {{ course.state === 0 ? '取消发布' : '发布' }}
                 </div>
                 <div class="flex items-center gap-2 text-xl right">
                   <ElTooltip content="复制">
@@ -280,7 +281,7 @@ function updateCourseState(course: CourseDetail) {
     updateCourseStateService(course.id)
       .then(res => {
         if (res.code === 0) {
-          const msg = state ? '取消发布成功' : '发布成功';
+          const msg = state ? '发布成功' : '取消发布成功';
           ElMessage.success(msg);
           course.state = Number(!state);
         }

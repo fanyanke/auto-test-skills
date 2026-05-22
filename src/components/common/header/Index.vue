@@ -45,7 +45,7 @@
             <span class="current-school-name text-sm">{{ localUserInfo.school }}</span>
           </div>
 
-          <ElButton v-if="isTeacher()" type="primary" @click="handleTeacherEnter">{{
+          <ElButton v-if="isTeacher() || isAdmin()" type="primary" @click="handleTeacherEnter">{{
             isTeacherRoute ? '学习中心' : '教学管理'
           }}</ElButton>
           <ElDropdown trigger="click" @command="handleCommandFunc">
@@ -104,12 +104,14 @@ import { useLayoutStore } from '@/stores/index';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import {
   isTeacher,
+  isAdmin,
   isStudent,
   exitLoginFunc,
   storageLoginSuccessInfo,
   getUserInfo,
   getUnifyToken,
   checkNeedOpenActivationModal,
+  checkStudentActivation,
 } from '@/utils';
 import { changeBandSchoolService, getUserInfoService, enterClazzService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
@@ -211,6 +213,8 @@ async function handleEnterClazz() {
     ElMessage.warning('请输入课堂号');
     return;
   }
+  // 检查学生是否已激活
+  if (checkStudentActivation()) return;
   try {
     const res = await enterClazzService({ classNumber: classNumber.value });
     if (res.code === 0 && res.data) {

@@ -160,6 +160,7 @@ const useMenuStore = defineStore(
         title: '角色管理',
         name: 'RoleManage',
         icon: UserManage,
+        roles: ['admin'],
       },
     ]);
 

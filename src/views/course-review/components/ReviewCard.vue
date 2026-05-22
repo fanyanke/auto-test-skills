@@ -51,6 +51,9 @@ const gradedCount = computed(() =>
 );
 
 function handleViewPractice() {
+  // 查看练习需要存储该字段，编创需要
+  sessionStorage.setItem('isViewJob', 'true');
+
   const option = new ClassOption(
     props.item.id,
     undefined,
@@ -66,6 +69,9 @@ function handleViewPractice() {
 }
 
 function handlePreviewCourseware() {
+  // 预览课件不需要存储该字段
+  sessionStorage.removeItem('isViewJob');
+
   const option = new ClassOption(
     undefined,
     undefined,

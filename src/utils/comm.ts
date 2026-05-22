@@ -7,6 +7,7 @@ import type { BCResource, ResourceType } from '@/types/modules/department';
 import { imService } from '@/utils/IM/IMService';
 import { ClassUtil } from './ClassUtil';
 import { useLayoutStore, useImStore } from '@/stores';
+import { useDepartmentStore } from '@/stores/department';
 import { CompleteFileChecker } from './FileTypeChecker';
 
 /**
@@ -297,8 +298,15 @@ async function checkUserIdentity() {
       }
 
       // 有正在授课的课堂时，才检查学生激活状态（传入第一个课堂信息用于册次比较）
-      if (groupListDetail.length > 0 && checkStudentActivation(groupListDetail[0])) {
-        return;
+      // 确保等级数据已加载，否则 activatedGradeTitles 为空会导致误判未激活
+      if (groupListDetail.length > 0) {
+        const departmentStore = useDepartmentStore();
+        if (departmentStore.courseFileList.length === 0) {
+          await departmentStore.getCourseFileList();
+        }
+        if (checkStudentActivation(groupListDetail[0])) {
+          return;
+        }
       }
       if (groupListDetail.length > 1) {
         // 有多个正在授课的分组，需要用户手动选择

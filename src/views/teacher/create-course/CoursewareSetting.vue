@@ -433,7 +433,6 @@ function onExceed() {
  * 上传自定义资源前
  */
 function beforeUpload(file: UploadRawFile) {
-  uploadLoading.value = true;
   // 是否通过
   if (!CompleteFileChecker.isSupportedFileType(file.type)) {
     ElMessage.warning('不支持的文件类型！');
@@ -446,15 +445,15 @@ function beforeUpload(file: UploadRawFile) {
     return false;
   }
 
+  uploadLoading.value = true;
+  totalFileCount.value++;
   return true;
 }
 
 /**
  * 选择文件变化
  */
-function handleChange(_file: UploadFile, fileList: UploadFiles) {
-  totalFileCount.value = fileList.length;
-}
+function handleChange(_file: UploadFile, _fileList: UploadFiles) {}
 
 /**
  * 上传成功
@@ -485,9 +484,13 @@ async function onSuccess(response: any, file: UploadFile) {
     gradeArr: courseInfo.value.courseLevel,
   };
 
-  const saveFileResp = await GetFileInfoService(temp);
-  if (saveFileResp.code === 0 && saveFileResp.data) {
-    currentCourseware.value?.coursewareFile.unshift(saveFileResp.data);
+  try {
+    const saveFileResp = await GetFileInfoService(temp);
+    if (saveFileResp.code === 0 && saveFileResp.data) {
+      currentCourseware.value?.coursewareFile.unshift(saveFileResp.data);
+    }
+  } catch {
+    // GetFileInfoService 异常时仍需走完 finish 检查
   }
 
   const uploadFinished =

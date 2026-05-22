@@ -36,7 +36,8 @@ router.beforeEach((to, _from, next) => {
   // 检查要前往的路由是否为教师专属路由
   if ((to.meta.roles as string[])?.includes('teacher')) {
     // 检查当前用户身份
-    if (!isTeacher()) {
+    if (!isTeacher() && !isAdmin()) {
+      // 如果不是教师或管理员，跳转到首页
       next({ name: 'Home' });
       return;
     }
@@ -49,6 +50,7 @@ router.beforeEach((to, _from, next) => {
 
     // 检查用户是否激活
     if (!getUserLearnActiveState()) {
+      // 如果未激活，跳转到首页
       next({ name: 'Home' });
       return;
     }
