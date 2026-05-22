@@ -10,7 +10,8 @@ const useRouteStore = defineStore(
     const isHomePage = ref(false);
 
     const isTeacherRoute = computed(() => {
-      return (router.currentRoute.value.meta?.roles as string[])?.includes('teacher');
+      const roles = router.currentRoute.value.meta?.roles as string[] | undefined;
+      return roles?.includes('teacher') || roles?.includes('admin');
     });
 
     const isInternalRoute = computed(() => {
