@@ -9,6 +9,8 @@ import { useDepartmentStore } from './department';
 
 type CourseInfo = {
   id?: string;
+  // API 原始数据透传，避免字段丢失
+  rawData: any;
   courseName: string;
   // 课程等级名称
   grade: string;
@@ -52,6 +54,7 @@ export const useCourseStore = defineStore(
 
     // 课程信息
     const courseInfo = reactive<CourseInfo>({
+      rawData: {},
       courseName: '',
       // 课程等级名称
       grade: '',
@@ -124,91 +127,68 @@ export const useCourseStore = defineStore(
      * 将前端数据结构转为接口所需结构
      */
     function convertCourseInfoToInterface() {
-      let params: any;
+      // 透传 API 原始数据，只覆盖前端修改的字段
+      const raw = courseInfo.rawData || {};
       const {
-        courseName: title,
+        courseName,
         courseLevel,
         courseCategory,
-        courseType: isOnlineCourse,
+        courseType,
         courseCycle,
-        courseCover: cover,
-        courseIntroduce: content,
+        courseCover,
+        courseIntroduce,
         selectedTeacher,
         viewPermission,
-        id,
       } = courseInfo;
       const departmentStore = useDepartmentStore();
       const courseId = departmentStore.courseFileId;
       const [gradeId = '', gradeValueId = ''] = courseLevel;
-
-      // 授课周期，将日期格式转为字符串（el-picker的数据格式为["2026-03-05T16:00:00.000Z", "2026-03-06T16:00:00.000Z"]），需要转为"2026-03-05"和"2026-03-06"
       const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
         item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
       );
 
-      const teacherIds = selectedTeacher.map(item => item.userId);
-
-      const {
-        radioVal: openType,
-        selectedRole: userList,
-        selectedDepartment: deptCodes,
-      } = viewPermission;
-
-      const dirList: { title: string; children: { title: string; fileList: ResourceType[] }[] }[] =
-        [];
-      coursewareInfo.value.forEach(chapter => {
-        const data: { title: string; children: { title: string; fileList: ResourceType[] }[] } = {
-          title: '',
-          children: [],
+      // 构建 dirList：从 store 的 coursewareInfo 出发，保留原始字段，只覆盖前端映射字段
+      const dirList = coursewareInfo.value.map(chapter => {
+        const { chapterName, coursewareList, ...chapterRest } = chapter as any;
+        return {
+          ...chapterRest,
+          title: chapterName,
+          children: (coursewareList || []).map((courseware: any) => {
+            const { coursewareName, coursewareFile, ...coursewareRest } = courseware;
+            return {
+              ...coursewareRest,
+              title: coursewareName,
+              fileList: (coursewareFile || []).map((file: any) => ({
+                ...file,
+                fileId: file.id || file.fileId,
+              })),
+            };
+          }),
         };
-        const { chapterName: title, coursewareList } = chapter;
-
-        data.title = title;
-        coursewareList.forEach(courseware => {
-          const { coursewareName: title, coursewareFile: fileList } = courseware;
-          // 移除id属性，替换为fileId
-          fileList.forEach(file => {
-            file.fileId = file.id;
-            delete file.id;
-          });
-          data.children.push({
-            title,
-            fileList,
-          });
-        });
-        dirList.push(data);
       });
 
-      params = {
-        title,
-        catId: '',
-        content,
+      return {
+        // 透传原始数据中前端未修改的字段
+        ...raw,
+        // 覆盖前端修改的字段
+        title: courseName,
+        content: courseIntroduce,
         courseCategory,
-        isOnlineCourse,
+        isOnlineCourse: courseType,
         startTime,
         endTime,
-        cover,
-        teacherIds,
+        cover: courseCover,
+        teacherIds: selectedTeacher.map(item => item.userId),
         gradeId,
         gradeValueId,
-        openType,
-        userList,
+        openType: viewPermission.radioVal,
+        userList: viewPermission.selectedRole,
+        deptCodes: viewPermission.selectedDepartment,
         courseId,
         dirList,
-        state: 0,
         gradeArr: [courseId, ...courseLevel],
-        // 必传参数
-        isMust: false,
-        personList: [],
-        liveList: [],
-        deptCodes,
+        id: courseInfo.id || raw.id,
       };
-
-      if (id) {
-        params.id = id;
-      }
-
-      return params;
     }
 
     /**
@@ -216,6 +196,9 @@ export const useCourseStore = defineStore(
      */
     async function convertInterfaceToCourseInfo(data: CourseDetail) {
       if (!data) return;
+
+      // 透传 API 原始数据，保存时原封不动回传避免字段丢失
+      courseInfo.rawData = { ...data };
 
       const res = await getBCCoursewareDetailService(data.id!);
       if (res.data && res.data.dirList) {
@@ -264,9 +247,13 @@ export const useCourseStore = defineStore(
       if (data.dirList && Array.isArray(data.dirList)) {
         coursewareInfo.value = data.dirList.map((chapter: any) => {
           return {
+            ...chapter,
+            id: chapter.id || '',
             chapterName: chapter.title || '',
             coursewareList: (chapter.children || []).map((courseware: any) => {
               return {
+                ...courseware,
+                id: courseware.id || '',
                 coursewareName: courseware.title || '',
                 coursewareFile: courseware.fileList || [],
               };
@@ -274,6 +261,7 @@ export const useCourseStore = defineStore(
           };
         });
       }
+
     }
 
     /**
@@ -281,6 +269,7 @@ export const useCourseStore = defineStore(
      */
     function resetCourseInfo() {
       courseInfo.id = '';
+      courseInfo.rawData = {};
       courseInfo.courseName = '';
       courseInfo.grade = '';
       courseInfo.courseLevel = [];
@@ -340,8 +329,6 @@ export const useCourseStore = defineStore(
      * @param courseware 课件对象
      */
     function findBCCourseware(courseware: any) {
-      console.log(courseware, 'courseware');
-
       let BC;
       if (courseware.id) {
         BC = BCCoursewareList.value.find(item => item.id === courseware.id);
