@@ -193,13 +193,7 @@ const state = reactive({
 });
 const gotoMoreClickMap = {
   '/course': () => {
-    if (isDev) {
-      router.push('/course');
-    } else {
-      ElMessage.warning('课程正在开发中，敬请期待');
-    }
-    // ElMessage.warning('课程正在开发中，敬请期待');
-    // return;
+    router.push('/course');
   },
   '/exam-center': (examId?: number | string) => {
     if (examId) {
