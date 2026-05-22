@@ -33,36 +33,46 @@ router.beforeEach((to, _from, next) => {
     }
   }
 
-  // 检查要前往的路由是否为教师专属路由
-  if ((to.meta.roles as string[])?.includes('teacher')) {
-    // 检查当前用户身份
+  // 角色权限检查
+  const roles = (to.meta.roles as string[]) || [];
+  const hasTeacher = roles.includes('teacher');
+  const hasAdmin = roles.includes('admin');
+
+  if (hasTeacher || hasAdmin) {
+    // 非教师且非管理员 → 无权限
     if (!isTeacher() && !isAdmin()) {
-      // 如果不是教师或管理员，跳转到首页
       next({ name: 'Home' });
       return;
     }
 
-    // 检查是否为管理员专属路由
-    if ((to.meta.roles as string[])?.includes('admin') && !isAdmin()) {
+    // 仅教师角色（无 admin）→ 管理员不可访问
+    if (hasTeacher && !hasAdmin && isAdmin() && !isTeacher()) {
       next({ name: 'Home' });
       return;
     }
 
-    // 检查用户是否激活
-    if (!getUserLearnActiveState()) {
-      // 如果未激活，跳转到首页
+    // 仅管理员角色（无 teacher）→ 非管理员不可访问
+    if (hasAdmin && !hasTeacher && !isAdmin()) {
       next({ name: 'Home' });
       return;
     }
 
-    // 检测要前往的页面是否为课件设置页
-    const { name } = to;
-    if (name === 'CoursewareSetting') {
-      // 该路由只能从创建课程以及课程详情页面跳转，其他页面跳转到课程管理页面
-      const { name: fromName } = _from;
-      if (fromName !== 'CreateCourse' && fromName !== 'TeacherCourseDetail') {
-        next({ name: 'CourseManage' });
+    // 管理员跳过激活检查
+    if (!isAdmin()) {
+      // 检查用户是否激活
+      if (!getUserLearnActiveState()) {
+        next({ name: 'Home' });
         return;
+      }
+
+      // 检测要前往的页面是否为课件设置页
+      const { name } = to;
+      if (name === 'CoursewareSetting') {
+        const { name: fromName } = _from;
+        if (fromName !== 'CreateCourse' && fromName !== 'TeacherCourseDetail') {
+          next({ name: 'CourseManage' });
+          return;
+        }
       }
     }
   }

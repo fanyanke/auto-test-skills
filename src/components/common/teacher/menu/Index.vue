@@ -31,7 +31,7 @@
 import { useRoute, useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useMenuStore } from '@/stores';
-import { isAdmin } from '@/utils';
+import { isAdmin, isTeacher } from '@/utils';
 import type { MenuItemRegistered } from 'element-plus';
 import type { MenuItem } from '@/types/modules/menu';
 
@@ -52,10 +52,23 @@ const emit = defineEmits<{}>();
 
 const menuList = computed(() => {
   const rawList = props.menuList ?? storeMenuList.value;
-  return rawList.filter(item => {
-    if (item.roles?.includes('admin') && !isAdmin()) return false;
-    return true;
-  });
+  return rawList
+    .filter(item => {
+      if (item.roles?.includes('admin') && !isAdmin()) return false;
+      if (item.roles?.includes('teacher') && !isTeacher()) return false;
+      return true;
+    })
+    .map(item => {
+      if (!item.children?.length) return item;
+      return {
+        ...item,
+        children: item.children.filter(child => {
+          if (child.roles?.includes('admin') && !isAdmin()) return false;
+          if (child.roles?.includes('teacher') && !isTeacher()) return false;
+          return true;
+        }),
+      };
+    });
 });
 
 const defaultActive = computed(() => {
