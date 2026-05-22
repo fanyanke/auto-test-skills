@@ -120,7 +120,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/teacher/home/Index.vue'),
     meta: {
       title: '教学管理首页',
-      roles: ['teacher'],
+      roles: ['teacher', 'admin'],
     },
     children: [
       {
@@ -129,7 +129,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/question-manage/Index.vue'),
         meta: {
           title: '题库管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'question-manage',
         },
       },
@@ -139,7 +139,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/question-group/Index.vue'),
         meta: {
           title: '试题管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'question-group',
         },
       },
@@ -149,7 +149,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/question-paper/Index.vue'),
         meta: {
           title: '试题管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'question-paper',
         },
       },
@@ -160,7 +160,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/courseware-manage/Index.vue'),
         meta: {
           title: '课件管理',
-          roles: ['teacher', 'admin'],
+          roles: ['admin'],
           menuActiveIndex: 'courseware-manage',
         },
       },
@@ -171,7 +171,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/subject-tool-manage/Index.vue'),
         meta: {
           title: '学科工具',
-          roles: ['teacher', 'admin'],
+          roles: ['admin'],
           menuActiveIndex: 'subject-tool-manage',
         },
       },
@@ -182,7 +182,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/course-manage/Index.vue'),
         meta: {
           title: '课程管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           // 是否内部路由组件
           internal: true,
           // 用于菜单激活状态匹配
@@ -195,7 +195,7 @@ export const routes: RouteRecordRaw[] = [
             component: () => import('@/views/teacher/create-course/Index.vue'),
             meta: {
               title: '创建课程',
-              roles: ['teacher'],
+              roles: ['teacher', 'admin'],
               // 是否内部路由组件
               internal: true,
               menuActiveIndex: 'course-manage',
@@ -207,7 +207,7 @@ export const routes: RouteRecordRaw[] = [
             component: () => import('@/views/teacher/create-course/CoursewareSetting.vue'),
             meta: {
               title: '课件设置',
-              roles: ['teacher'],
+              roles: ['teacher', 'admin'],
               // 是否内部路由组件
               internal: true,
               menuActiveIndex: 'course-manage',
@@ -219,7 +219,7 @@ export const routes: RouteRecordRaw[] = [
             component: () => import('@/views/teacher/course-detail/Index.vue'),
             meta: {
               title: '课程详情',
-              roles: ['teacher'],
+              roles: ['teacher', 'admin'],
               // 是否内部路由组件
               internal: true,
               menuActiveIndex: 'course-manage',
@@ -309,7 +309,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/offline-exam/Index.vue'),
         meta: {
           title: '线下考试',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'offline-exam',
         },
       },
@@ -319,7 +319,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/exam-arrange/Index.vue'),
         meta: {
           title: '考试编排',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'exam-arrange',
         },
       },
@@ -329,7 +329,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/exam-site/Index.vue'),
         meta: {
           title: '考点考场',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'exam-site',
         },
       },
@@ -339,7 +339,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/marking-manage/Index.vue'),
         meta: {
           title: '阅卷管理',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'marking-manage',
         },
       },
@@ -349,7 +349,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/exam-record/Index.vue'),
         meta: {
           title: '考试记录',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'exam-record',
         },
       },
@@ -359,7 +359,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/exam-statistics/Index.vue'),
         meta: {
           title: '考试统计',
-          roles: ['teacher'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'exam-statistics',
         },
       },
@@ -369,7 +369,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/role-manage/Index.vue'),
         meta: {
           title: '角色管理',
-          roles: ['teacher', 'admin'],
+          roles: ['admin'],
           menuActiveIndex: 'role-manage',
         },
       },

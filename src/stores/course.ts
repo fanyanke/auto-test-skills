@@ -127,8 +127,8 @@ export const useCourseStore = defineStore(
      * 将前端数据结构转为接口所需结构
      */
     function convertCourseInfoToInterface() {
-      // 透传 API 原始数据，只覆盖前端修改的字段
       const raw = courseInfo.rawData || {};
+      const isEdit = !!(courseInfo.id || raw.id);
       const {
         courseName,
         courseLevel,
@@ -141,37 +141,70 @@ export const useCourseStore = defineStore(
         viewPermission,
       } = courseInfo;
       const departmentStore = useDepartmentStore();
-      const courseId = departmentStore.courseFileId;
+      const platformId = departmentStore.courseFileId;
       const [gradeId = '', gradeValueId = ''] = courseLevel;
       const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
         item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
       );
 
-      // 构建 dirList：从 store 的 coursewareInfo 出发，保留原始字段，只覆盖前端映射字段
-      const dirList = coursewareInfo.value.map(chapter => {
-        const { chapterName, coursewareList, ...chapterRest } = chapter as any;
+      // 编辑：透传原始数据，只覆盖前端修改的字段
+      if (isEdit) {
+        const dirList = coursewareInfo.value.map(chapter => {
+          const { chapterName, coursewareList, ...chapterRest } = chapter as any;
+          return {
+            ...chapterRest,
+            title: chapterName,
+            children: (coursewareList || []).map((courseware: any) => {
+              const { coursewareName, coursewareFile, ...coursewareRest } = courseware;
+              return {
+                ...coursewareRest,
+                title: coursewareName,
+                fileList: (coursewareFile || []).map((file: any) => ({
+                  ...file,
+                  fileId: file.id || file.fileId,
+                })),
+              };
+            }),
+          };
+        });
+
         return {
-          ...chapterRest,
-          title: chapterName,
-          children: (coursewareList || []).map((courseware: any) => {
-            const { coursewareName, coursewareFile, ...coursewareRest } = courseware;
-            return {
-              ...coursewareRest,
-              title: coursewareName,
-              fileList: (coursewareFile || []).map((file: any) => ({
-                ...file,
-                fileId: file.id || file.fileId,
-              })),
-            };
-          }),
+          ...raw,
+          title: courseName,
+          content: courseIntroduce,
+          courseCategory,
+          isOnlineCourse: courseType,
+          startTime,
+          endTime,
+          cover: courseCover,
+          teacherIds: selectedTeacher.map(item => item.userId),
+          gradeId,
+          gradeValueId,
+          openType: viewPermission.radioVal,
+          userList: viewPermission.selectedRole,
+          deptCodes: viewPermission.selectedDepartment,
+          courseId: platformId,
+          dirList,
+          gradeArr: [platformId, ...courseLevel],
+          id: courseInfo.id || raw.id,
         };
-      });
+      }
+
+      // 创建：只传前端字段，不展开 API 原始数据
+      const dirList = coursewareInfo.value.map(chapter => ({
+        title: chapter.chapterName,
+        children: (chapter.coursewareList || []).map(courseware => ({
+          title: courseware.coursewareName,
+          fileList: (courseware.coursewareFile || []).map(file => ({
+            ...file,
+            fileId: file.id || file.fileId,
+          })),
+        })),
+      }));
 
       return {
-        // 透传原始数据中前端未修改的字段
-        ...raw,
-        // 覆盖前端修改的字段
         title: courseName,
+        catId: '',
         content: courseIntroduce,
         courseCategory,
         isOnlineCourse: courseType,
@@ -183,11 +216,14 @@ export const useCourseStore = defineStore(
         gradeValueId,
         openType: viewPermission.radioVal,
         userList: viewPermission.selectedRole,
-        deptCodes: viewPermission.selectedDepartment,
-        courseId,
+        courseId: platformId,
         dirList,
-        gradeArr: [courseId, ...courseLevel],
-        id: courseInfo.id || raw.id,
+        state: 0,
+        gradeArr: [platformId, ...courseLevel],
+        isMust: false,
+        personList: [],
+        liveList: [],
+        deptCodes: viewPermission.selectedDepartment,
       };
     }
 

@@ -85,6 +85,7 @@ const useMenuStore = defineStore(
             title: '授课记录',
             name: 'CourseRecord',
             icon: '',
+            roles: ['teacher'],
           },
           {
             id: uniqueId('menu-'),
@@ -92,6 +93,7 @@ const useMenuStore = defineStore(
             title: '课堂练习',
             name: 'ClassPractice',
             icon: '',
+            roles: ['teacher'],
           },
         ],
       },
