@@ -156,7 +156,7 @@ const props = withDefaults(
     CourseCover: '',
     courseInfoCardList: () => [
       { icon: CourseTimeIcon, title: '课时数', content: '0' },
-      { icon: CourseCountIcon, title: '课件数', content: '0' },
+      { icon: CourseCountIcon, title: '资源数', content: '0' },
       { icon: CourseParticipantIcon, title: '参与人数', content: '0' },
       { icon: CourseCompletionIcon, title: '完成度', content: '0' },
     ],
