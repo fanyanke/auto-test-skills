@@ -240,6 +240,7 @@ export const useCourseStore = defineStore(
         }) || [];
       courseInfo.viewPermission.selectedDepartment = data.deptCodes || [];
       courseInfo.periods = data.periods || 0;
+      courseInfo.resourceCount = data.resourceCount || 0;
       courseInfo.participantCount = res?.data?.enterCount || 0;
       courseInfo.completeRate = res?.data?.completeRate || 0;
 
