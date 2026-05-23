@@ -278,7 +278,7 @@ const courseInfoCardList = ref([
   },
   {
     icon: CourseCountIcon,
-    title: '课件数',
+    title: '资源数',
     content: '30',
   },
   {
