@@ -110,10 +110,10 @@
                       </div>
                     </div>
                     <div class="right">
-                      <div class="score size-14">
+                      <div v-if="work.state === 0 || work.score" class="score size-14">
                         <img
                           class="size-full"
-                          :src="SCORE_TEXT_TO_IMAGE[work.score || '未提交']"
+                          :src="SCORE_TEXT_TO_IMAGE[work.state === 0 ? '未提交' : work.score!]"
                           alt=""
                         />
                       </div>
@@ -299,7 +299,7 @@ function getStudentPractice(levelValue: string) {
 function handleShowHomework(work: StudentWorkItemType) {
   if (!work.id) return;
 
-  if (!work.score) {
+  if (work.state === 0) {
     ElMessage.error('该同学未提交作业!');
     return;
   }
