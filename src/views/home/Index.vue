@@ -364,18 +364,20 @@ function getExamList() {
       allExams.push(...mockResp.data);
     }
 
-    if (!allExams.length) {
+    // 过滤掉已完成的考试（examStatus === 0 表示已考完）
+    const unfinished = allExams.filter(e => e.examStatus !== 0);
+    if (!unfinished.length) {
       examData.value = null;
       return;
     }
 
     // 按 startTime 降序排序，取最近一条
-    allExams.sort((a, b) => {
+    unfinished.sort((a, b) => {
       const aTime = new Date(a.exam.startTime).getTime();
       const bTime = new Date(b.exam.startTime).getTime();
       return bTime - aTime;
     });
-    examData.value = allExams[0] || null;
+    examData.value = unfinished[0] || null;
   });
 }
 

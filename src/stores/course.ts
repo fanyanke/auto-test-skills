@@ -366,19 +366,22 @@ export const useCourseStore = defineStore(
      * @param courseware 课件对象
      */
     function findBCCourseware(courseware: any) {
-      let BC;
-      if (courseware.id) {
-        BC = BCCoursewareList.value.find(item => item.id === courseware.id);
-      }
-
-      return (
-        BC ||
-        BCCoursewareList.value.find(
-          item =>
-            courseware?.coursewareFile?.find(
+      // 确定编创课件资源：可能是单个文件资源，也可能是包含 coursewareFile 的课件容器
+      const bcFile: any =
+        courseware?.fileType === SysResourceType.BC
+          ? courseware
+          : courseware?.coursewareFile?.find(
               (item: ResourceType) => item.fileType === SysResourceType.BC,
-            )?.id === item.id,
-        )
+            );
+
+      if (!bcFile) return undefined;
+
+      // BCCoursewareList 为空时（如创建课程预览），直接返回找到的编创课件
+      if (!BCCoursewareList.value.length) return bcFile;
+
+      // 在 BCCoursewareList 中查找匹配的编创课件（含更完整的数据）
+      return (
+        BCCoursewareList.value.find(item => item.id === bcFile.id) || bcFile
       );
     }
 

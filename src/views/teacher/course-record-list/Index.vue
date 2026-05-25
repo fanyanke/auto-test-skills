@@ -1,5 +1,6 @@
 <template>
   <div
+    v-loading="loading"
     class="course-record-list-layout flex flex-col flex-1 p-6 bg-white hide-scrollbar rounded-2xl overflow-auto"
   >
     <!-- 筛选条件 -->
@@ -149,10 +150,15 @@ import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
 import correctIcon from '@/assets/images/course/批改.svg';
 import submitIcon from '@/assets/images/course/提交.svg';
 
+import { getUserInfo } from '@/utils';
+import useSchoolSwitchStore from '@/stores/schoolSwitch';
+
 import dayjs from 'dayjs';
 
 const router = useRouter();
+const schoolSwitchStore = useSchoolSwitchStore();
 
+/** 接口请求参数：分页 + 筛选条件 */
 const params = reactive({
   current: 1,
   size: 10,
@@ -163,17 +169,56 @@ const params = reactive({
   },
   t: new Date().getTime(),
 });
+/** 列表加载状态 */
+const loading = ref(false);
+/** 数据总数（分页用） */
 const total = ref(0);
 
+/** 可筛选的等级列表 */
 const levelList = ref<GiveLessonDataType[]>([]);
+/** 授课记录列表 */
 const teachingRecordList = ref<TeachingRecordItem[]>([]);
+
+/**
+ * 学校切换后重置筛选条件并刷新授课记录列表
+ * 监听 schoolSwitchStore.switchTick，切换后重新获取新学校的 departId 和等级
+ */
+watch(() => schoolSwitchStore.switchTick, () => {
+  params.params.departId = getDepartId();
+  params.current = 1;
+
+  getTeachingClassListService().then(res => {
+    levelList.value = res.data;
+    params.params.grade = res.data[0]?.deptName || '';
+  });
+
+  getTeachingRecordList();
+});
 
 const teachingRecordListComputed = computed<TeachingRecordItem[]>(() => {
   return teachingRecordList.value;
 });
 
 /**
- * 等级切换
+ * 根据用户当前 deptCode 从任职学校列表中匹配对应学校的 id 作为 departId
+ * 从 localStorage 实时读取用户信息（非响应式），在 teacherSchools 中
+ * 查找 deptCode 匹配的学校，返回其 id 作为接口 departId 参数
+ * @returns 匹配学校的 id，无匹配时返回空字符串
+ */
+function getDepartId() {
+  const userInfo = getUserInfo();
+  // 用户无 deptCode 或任职学校列表为空时跳过
+  if (!userInfo?.deptCode || !userInfo?.teacherSchools?.length) return '';
+  // 在任职学校中查找 deptCode 匹配的学校
+  const school = userInfo.teacherSchools.find(
+    (s: { deptCode: string; id: string }) => s.deptCode === userInfo.deptCode,
+  );
+  return school?.id || '';
+}
+
+/**
+ * 等级筛选切换，点击相同等级取消筛选，切换后重置分页并刷新列表
+ * @param grade - 筛选的等级名称
  */
 function handleLevelChange(grade: string) {
   if (params.params.grade === grade) {
@@ -186,7 +231,10 @@ function handleLevelChange(grade: string) {
 }
 
 /**
- * 计算授课时长
+ * 计算授课时长，将起止时间字符串转为可读的时长文本
+ * @param start - 开始时间字符串
+ * @param finish - 结束时间字符串
+ * @returns 格式化后的时长，如 "1小时30分钟"，无有效时间时返回 "--"
  */
 function calculateDuration(start: string, finish: string) {
   if (!start || !finish) return '--';
@@ -203,21 +251,27 @@ function calculateDuration(start: string, finish: string) {
 }
 
 /**
- * 获取列表数据
+ * 获取授课记录列表，请求前显示 loading，完成后关闭
  */
 function getTeachingRecordList() {
-  getTeachingRecordService(params).then(res => {
-    if (res.code === 0) {
-      teachingRecordList.value = res.data.records || [];
-      params.current = res.data.current;
-      params.size = res.data.size;
-      total.value = res.data.total;
-    }
-  });
+  loading.value = true;
+  getTeachingRecordService(params)
+    .then(res => {
+      if (res.code === 0) {
+        teachingRecordList.value = res.data.records || [];
+        params.current = res.data.current;
+        params.size = res.data.size;
+        total.value = res.data.total;
+      }
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 
 /**
- * 跳转详情
+ * 跳转到授课记录详情页
+ * @param work - 授课记录项，需包含 id
  */
 function goDetail(work: any) {
   router.push({
@@ -226,17 +280,29 @@ function goDetail(work: any) {
   });
 }
 
+/**
+ * 分页页码切换，更新当前页后重新请求列表
+ * @param page - 目标页码
+ */
 function handlePageChange(page: number) {
   params.current = page;
   getTeachingRecordList();
 }
 
+/**
+ * 分页每页条数切换，重置到第一页后重新请求列表
+ * @param size - 每页条数
+ */
 function handleSizeChange(size: number) {
   params.size = size;
   params.current = 1;
   getTeachingRecordList();
 }
 
+/**
+ * 删除授课记录，弹出二次确认框，确认后调用删除接口并刷新列表
+ * @param item - 待删除的授课记录项
+ */
 function handleDelete(item: TeachingRecordItem) {
   if (item.id) {
     ElMessageBox.confirm('此操作将永久删除该授课记录，是否继续？', '提示', {
@@ -254,6 +320,8 @@ function handleDelete(item: TeachingRecordItem) {
 }
 
 onMounted(() => {
+  params.params.departId = getDepartId();
+
   getTeachingClassListService().then(res => {
     levelList.value = res.data;
     // 默认选中第一个

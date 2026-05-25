@@ -140,12 +140,16 @@ class IMService {
       this.chat
         .getGroupProfile({ groupID: firstMsg.to })
         .then((res: any) => {
+          const groupInfo = res.data.group;
+          // 校验课堂归属平台 host 是否与当前域名一致，不一致则忽略
+          if (!ClassUtil.isPlatformMatch(groupInfo)) return;
+
           // 确认有授课课堂后，检查学生激活状态
-          if (checkStudentActivation(res.data.group)) {
+          if (checkStudentActivation(groupInfo)) {
             return;
           }
           // 调用 ClassUtil 的抽象逻辑，执行解析、埋点和跳转
-          ClassUtil.enterClassByGroupInfo(res.data.group);
+          ClassUtil.enterClassByGroupInfo(groupInfo);
         })
         .catch((err: any) => {
           console.error('[IMService] 实时入课获取群详情失败:', err);

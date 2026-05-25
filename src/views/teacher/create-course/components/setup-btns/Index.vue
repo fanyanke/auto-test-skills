@@ -115,26 +115,30 @@ function handleSave() {
 }
 
 function previewCourse() {
-  // 跳转前先给当前面包屑添加一个当前路由的信息用于回退
-  const matched = route.matched.filter(record => record.name !== 'TeacherHome');
-  const currentItem = matched[matched.length - 1];
+  props.formRef.validate(valid => {
+    if (!valid) return;
 
-  if (currentItem) {
-    routeStore.setExtraBreadcrumbs([
-      {
-        name: currentItem.meta?.title as string,
-        path: currentItem.path,
-        clickable: true,
-      },
-    ]);
-  }
+    // 跳转前先给当前面包屑添加一个当前路由的信息用于回退
+    const matched = route.matched.filter(record => record.name !== 'TeacherHome');
+    const currentItem = matched[matched.length - 1];
 
-  // 如果courseStore.courseInfo.id存在，说明是更新课程，直接传递id
-  // 如果courseStore.courseInfo.id不存在，说明是新增课程，传递createId标识
-  router.push({
-    name: 'TeacherCourseDetail',
-    params: { id: courseStore.courseInfo.id || 'createId' },
-    query: { preview: '1' },
+    if (currentItem) {
+      routeStore.setExtraBreadcrumbs([
+        {
+          name: currentItem.meta?.title as string,
+          path: currentItem.path,
+          clickable: true,
+        },
+      ]);
+    }
+
+    // 如果courseStore.courseInfo.id存在，说明是更新课程，直接传递id
+    // 如果courseStore.courseInfo.id不存在，说明是新增课程，传递createId标识
+    router.push({
+      name: 'TeacherCourseDetail',
+      params: { id: courseStore.courseInfo.id || 'createId' },
+      query: { preview: '1' },
+    });
   });
 }
 

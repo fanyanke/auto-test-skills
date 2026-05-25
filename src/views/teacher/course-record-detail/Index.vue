@@ -46,8 +46,11 @@
           <div
             v-for="student in group.clazzUserWorksList"
             :key="student.id"
-            @click="handleShowHomework(student.id)"
-            class="student-card mouse-hover-float-shadow cursor-pointer flex items-center justify-between p-3 bg-[#f0f9f9] rounded-[4px] border-l-4 w-[180px] h-[68px] relative overflow-hidden"
+            @click="handleShowHomework(student)"
+            :class="[
+              'student-card mouse-hover-float-shadow cursor-pointer flex items-center justify-between p-3 rounded-[4px] border-l-4 w-[180px] h-[68px] relative overflow-hidden',
+              student.state === 0 ? 'student-card--unsubmitted' : 'student-card--submitted',
+            ]"
           >
             <div class="student-info">
               <div class="student-name text-sm mb-1 font-bold">
@@ -57,8 +60,8 @@
                 {{ formatTime(student.createTime) }}
               </div>
             </div>
-            <div v-if="student.score" class="score-seal">
-              <img class="size-full" :src="SCORE_TEXT_TO_IMAGE[student.score]" alt="" />
+            <div class="score-seal">
+              <img class="size-full" :src="SCORE_TEXT_TO_IMAGE[student.state === 0 ? '未提交' : student.score]" alt="" />
             </div>
           </div>
         </div>
@@ -164,9 +167,15 @@ function handleFilterChange(value: string) {
   studentFilter.value = value;
 }
 
-function handleShowHomework(id: string) {
-  if (!id) return;
-  getStudentPracticeHomeworkService(id).then(res => {
+function handleShowHomework(student: { id: string; state: number }) {
+  if (!student?.id) return;
+
+  if (student.state === 0) {
+    ElMessage.error('该同学未提交作业!');
+    return;
+  }
+
+  getStudentPracticeHomeworkService(student.id).then(res => {
     if (res.code === 0 && res.data) {
       homework.value = res.data;
       nextTick(() => {
@@ -177,21 +186,19 @@ function handleShowHomework(id: string) {
 }
 
 function handleNextStudent() {
-  // 根据当前homework查找下一个
-  const currentIndex = flatStudentList.value.findIndex(
-    student => student.id === homework.value?.id,
-  );
-  if (currentIndex !== -1 && currentIndex < flatStudentList.value.length - 1) {
-    // 检查是否有下一个
-    const nextStudent = flatStudentList.value[currentIndex + 1];
-    if (nextStudent) {
-      handleShowHomework(nextStudent.id);
-    } else {
-      ElMessage.warning('没有更多学生了!');
+  const list = flatStudentList.value;
+  const currentIndex = list.findIndex(student => student.id === homework.value?.id);
+  if (currentIndex === -1) return;
+
+  // 跳过未提交的学生，查找下一个已提交的
+  for (let i = currentIndex + 1; i < list.length; i++) {
+    if (list[i]!.state !== 0) {
+      handleShowHomework(list[i]!);
+      return;
     }
-  } else {
-    ElMessage.warning('没有更多学生了!');
   }
+
+  ElMessage.warning('没有更多学生了!');
 }
 
 function handleRefresh() {
@@ -219,6 +226,15 @@ onMounted(() => {
 
   .student-name {
     color: var(--el-color-primary);
+  }
+
+  &--submitted {
+    background-color: #f0f9f9;
+  }
+
+  &--unsubmitted {
+    background-color: #fef2f2;
+    border-color: #ef4444;
   }
 }
 
