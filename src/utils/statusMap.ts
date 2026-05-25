@@ -20,7 +20,7 @@ import ScoreUnSubmit from '@/assets/images/course/未提交.svg';
 import ClassUnassigned from '@/assets/images/course/未分班.svg';
 import ClassInProgress from '@/assets/images/course/进行中.svg';
 import ClassNotStarted from '@/assets/images/course/未开始.svg';
-// import ClassCompleted from '@/assets/images/course/已完结.svg';
+import ClassCompleted from '@/assets/images/course/已完结.svg';
 
 /**
  * 系统资源类型映射
@@ -151,8 +151,7 @@ const CLASS_PROGRESS_BG_COLOR = {
     bg: '#4c96ff',
   },
   已完结: {
-    // icon: ClassCompleted,
-    icon: '',
+    icon: ClassCompleted,
     bg: '#bdbdbd',
   },
 };
