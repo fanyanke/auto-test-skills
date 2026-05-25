@@ -319,6 +319,14 @@ function deleteCourse(id: string) {
 }
 
 onMounted(() => {});
+
+// 激活成功后刷新课程列表
+watch(() => layoutStore.activationSuccess, val => {
+  if (val) {
+    getList();
+    layoutStore.activationSuccess = false;
+  }
+});
 </script>
 <style scoped lang="scss">
 .teacher-course-manage-layout {
