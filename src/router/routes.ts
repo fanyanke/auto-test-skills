@@ -175,6 +175,16 @@ export const routes: RouteRecordRaw[] = [
           menuActiveIndex: 'subject-tool-manage',
         },
       },
+      {
+        path: 'experimental-form',
+        name: 'ExperimentalForm',
+        component: () => import('@/views/teacher/experimental-form/Index.vue'),
+        meta: {
+          title: '实验任务单',
+          roles: ['admin'],
+          menuActiveIndex: 'experimental-form',
+        },
+      },
 
       {
         path: 'course-manage',

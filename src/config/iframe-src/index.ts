@@ -32,6 +32,11 @@ const IFRAME_SRC = {
   // # 开发环境
   XKGL_BASE_URL_DEV: '/admin/admin/course/subjet',
 
+  // # 实验任务单
+  SYRW_BASE_URL: '/admin/admin/course/experimentalForm',
+  // # 开发环境
+  SYRW_BASE_URL_DEV: '/admin/admin/course/experimentalForm',
+
   // # 角色管理
   RGGL_BASE_URL: '/admin/admin/sys/role',
   // # 开发环境

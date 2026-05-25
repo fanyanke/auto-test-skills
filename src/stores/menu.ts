@@ -35,6 +35,13 @@ const useMenuStore = defineStore(
             name: 'SubjectToolManage',
             icon: '',
           },
+          {
+            id: uniqueId('menu-'),
+            title: '实验任务单',
+            index: 'experimental-form',
+            name: 'ExperimentalForm',
+            icon: '',
+          },
         ],
       },
       {
