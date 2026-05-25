@@ -149,9 +149,21 @@ import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
 import correctIcon from '@/assets/images/course/批改.svg';
 import submitIcon from '@/assets/images/course/提交.svg';
 
+import { getUserInfo } from '@/utils';
+
 import dayjs from 'dayjs';
 
 const router = useRouter();
+
+// 根据用户 deptCode 从任职学校中查找 departId
+const departId = computed(() => {
+  const userInfo = getUserInfo();
+  if (!userInfo?.deptCode || !userInfo?.teacherSchools?.length) return '';
+  const school = userInfo.teacherSchools.find(
+    (s: { deptCode: string; id: string }) => s.deptCode === userInfo.deptCode,
+  );
+  return school?.id || '';
+});
 
 const params = reactive({
   current: 1,
@@ -206,6 +218,7 @@ function calculateDuration(start: string, finish: string) {
  * 获取列表数据
  */
 function getTeachingRecordList() {
+
   getTeachingRecordService(params).then(res => {
     if (res.code === 0) {
       teachingRecordList.value = res.data.records || [];
@@ -254,6 +267,8 @@ function handleDelete(item: TeachingRecordItem) {
 }
 
 onMounted(() => {
+  params.params.departId = departId.value;
+
   getTeachingClassListService().then(res => {
     levelList.value = res.data;
     // 默认选中第一个
