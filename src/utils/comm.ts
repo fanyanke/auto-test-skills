@@ -282,12 +282,15 @@ async function checkUserIdentity() {
         );
       }
 
-      // 页面加载时校验：如果存在待处理课堂，检查其群组是否仍在列表中
+      // 过滤掉 platformHost 与当前域名不一致的群组
+      groupListDetail = groupListDetail.filter(group => ClassUtil.isPlatformMatch(group));
+
+      // 页面加载时校验：如果存在待处理课堂，检查其群组是否仍在列表中、host 是否匹配
       const layoutStore = useLayoutStore();
       const pendingInfo = layoutStore.pendingClassInfo;
       if (pendingInfo?.groupID) {
         const stillActive = groupListRes?.some((g: any) => g.groupID === pendingInfo.groupID);
-        if (!stillActive) {
+        if (!stillActive || !ClassUtil.isPlatformMatch(pendingInfo)) {
           layoutStore.pendingClassInfo = null;
         }
       }

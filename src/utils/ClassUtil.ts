@@ -420,6 +420,28 @@ export class ClassUtil {
     this.gotoClass(option);
   }
 
+
+  /**
+   * 校验课堂归属平台 host 是否与当前域名一致
+   * @param introduction - groupInfo 对象（含 introduction 字符串）或已解析的 intro 对象
+   * @returns true 表示匹配或本地开发环境，可继续；false 表示不匹配应忽略
+   */
+  static isPlatformMatch(introduction: any): boolean {
+    try {
+      const intro =
+        typeof introduction?.introduction === 'string'
+          ? JSON.parse(introduction.introduction)
+          : introduction;
+      const { platformHost } = intro || {};
+      if (!platformHost) return true;
+      const { hostname } = location;
+      if (hostname === 'localhost' || hostname.startsWith('127.') || hostname.startsWith('192.168')) return true;
+      return hostname === platformHost;
+    } catch {
+      return true;
+    }
+  }
+
   /**
    * 根据群组信息解析并自动进入课堂
    * 封装了 JSON 解析、埋点和跳转的完整业务流程
@@ -431,6 +453,8 @@ export class ClassUtil {
 
     try {
       const classInfo = JSON.parse(groupInfo[ClassOptionKey.CLASS_INFO]);
+
+      if (!ClassUtil.isPlatformMatch(classInfo)) return;
 
       // 检查是否有dirId，如果没有尝试从当前课件信息中读取，如果也没有则忽略
       if (!classInfo.dirId) {
