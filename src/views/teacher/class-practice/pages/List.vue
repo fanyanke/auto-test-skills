@@ -40,12 +40,6 @@
                 <span class="text-lg font-bold text-[#333] truncate max-w-[140px]">{{
                   item.deptName
                 }}</span>
-                <ElIcon
-                  v-if="item.isSelfCreate"
-                  class="text-gray-400 hover:text-primary cursor-pointer transition-colors"
-                  :size="16"
-                  ><EditPen
-                /></ElIcon>
               </div>
             </div>
 
