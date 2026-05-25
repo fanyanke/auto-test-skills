@@ -72,17 +72,30 @@ import { getClassLevelManageListService } from '@/api/modules/class';
 import type { ClassLevelType, ClassChildrenType } from '@/types/modules/class';
 import { Plus, Notebook, EditPen, UserFilled, Delete } from '@element-plus/icons-vue';
 import { useRouter } from 'vue-router';
+import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import { CLASS_PROGRESS_BG_COLOR } from '@/utils/statusMap';
 import UserCountIcon from '@/assets/images/course/人数.svg';
 import GroupCountIcon from '@/assets/images/course/分组.svg';
 
 const router = useRouter();
+const schoolSwitchStore = useSchoolSwitchStore();
+
+/** 年级班级列表 */
 const classLevelList = ref<ClassLevelType[]>([]);
+/** 折叠面板当前展开项 */
 const activeNames = ref<string[]>([]);
+/** 列表加载状态 */
 const loading = ref(false);
 
 /**
- * 获取年级班级列表
+ * 学校切换后重新获取班级列表
+ */
+watch(() => schoolSwitchStore.switchTick, () => {
+  getManageList();
+});
+
+/**
+ * 获取年级班级列表，请求前显示 loading，完成后关闭，默认展开所有年级
  */
 function getManageList() {
   loading.value = true;
@@ -100,13 +113,14 @@ function getManageList() {
 }
 
 /**
- * 跳转到详情页
+ * 跳转到班级详情页，通过 router state 传递班级信息避免路径参数过长
+ * @param levelName - 年级名称
+ * @param item - 班级信息对象
  */
 function toDetail(levelName: string, item: ClassChildrenType) {
   router.push({
     name: 'ClassPracticeDetail',
     params: { id: item.id },
-    // 通过state传递参数，避免路径参数过长
     state: {
       levelName,
       name: item.deptName,
@@ -118,6 +132,11 @@ function toDetail(levelName: string, item: ClassChildrenType) {
   });
 }
 
+/**
+ * 跳转到学生练习页面
+ * @param levelName - 年级名称
+ * @param item - 班级信息对象
+ */
 function gotoPractice(levelName: string, item: ClassChildrenType) {
   router.push({
     name: 'StudentPractice',
