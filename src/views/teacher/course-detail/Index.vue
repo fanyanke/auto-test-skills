@@ -323,11 +323,13 @@ async function handleGotoGive(courseware: ResourceType) {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   loading.value = true;
   // 优先检查courseInfo中的id是否与路由中params的id一致
   if (courseInfo.value.id === route.params.id || route.params.id === 'createId') {
     loading.value = false;
+    // 如果当前课程和路由 id 一致 或路由 id 为 createId，说明是预览，不再请求课程详情
+    return;
   } else {
     if (!route.params.id) {
       // 没有参数调回课程列表
@@ -335,31 +337,21 @@ onMounted(() => {
       return;
     }
     const id = route.params.id as string;
-    getCourseDetailService({ id })
-      .then(res => {
-        if (res.code === 0) {
-          if (res.data) {
-            courseStore.convertInterfaceToCourseInfo(res.data);
-          }
-        }
-      })
-      .finally(() => {
-        loading.value = false;
-      });
+    try {
+      const res = await getCourseDetailService({ id });
+      if (res.code === 0 && res.data) {
+        await courseStore.convertInterfaceToCourseInfo(res.data);
+      }
+    } finally {
+      loading.value = false;
+    }
   }
 
-  // 管理员不需要获取班级列表
+  // 课程详情加载完成后获取班级列表（依赖 courseInfo.grade 做过滤）
   if (!isAdmin()) {
     getTeachingClassListService().then(res => {
       if (res.code === 0 && res.data.length > 0) {
         teachingClassList.value = res.data;
-        // 默认选中第一个进行中的班级
-        nextTick(() => {
-          const firstClass = filteredClassList.value[0];
-          if (firstClass) {
-            selectedClass.value = firstClass.id;
-          }
-        });
       }
     });
   }
