@@ -64,7 +64,7 @@ const SYS_RESOURCE_TYPE = {
   },
   '140': {
     name: '实验任务单',
-    cover: Cover22,
+    cover: Cover00,
   },
 };
 
@@ -112,6 +112,7 @@ const RESOURCE_TYPE_SMALL_ICON = {
   '44': CoverResourceSmall,
   '100': CoverResourceSmall,
   '33': CoverResourceSmall,
+  '140': Cover00Small,
 };
 
 /**

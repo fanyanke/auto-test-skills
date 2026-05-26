@@ -244,7 +244,10 @@ function getFileViewUrl(file: ResourceType): string {
 
     case SysResourceType.EXPERIMENTAL_FORM:
       Url = IFRAME_SRC.SYRWD_BASE_URL(file.fileId!);
+      break;
 
+    case SysResourceType.EXERCISE:
+      Url = IFRAME_SRC.LXT_BASE_URL(file.fileId!);
       break;
 
     default:

@@ -115,12 +115,12 @@
                     @click="selectSystemResource(courseware, SysResourceType.SUBJECT_TOOL)"
                     >添加学科工具</ElButton
                   >
-                  <!-- <ElButton
+                  <ElButton
                     plain
                     class="select-system-resource-btn"
                     @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
                     >添加练习</ElButton
-                  > -->
+                  >
 
                   <ElButton
                     plain

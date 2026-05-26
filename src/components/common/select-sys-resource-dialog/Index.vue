@@ -104,6 +104,7 @@ import CommonPagination from '../pagination/Index.vue';
 import type { ResourceListParamsType, ResourceList } from '@/types/modules/api/department';
 import CourseFileCategoryTree from '@/components/common/course-file-category-tree/Index.vue';
 import { getSysResourceListService } from '@/api/modules/sysResource';
+import { SysResourceType } from '@/utils/statusMap.ts';
 
 const departmentStore = useDepartmentStore();
 const {
@@ -152,7 +153,7 @@ const systemResourceListParams = ref<ResourceListParamsType>({
     fileType: props.sysResourceType || '',
     includeFileTypes: [],
     platformName: '',
-    queryTmpl: 0,
+    queryTmpl: props.sysResourceType === SysResourceType.EXERCISE ? 2 : 0,
   },
 });
 

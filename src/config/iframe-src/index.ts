@@ -66,9 +66,14 @@ const IFRAME_SRC = {
   KSTJ_BASE_URL: '/admin/admin/exam/stat',
   KSTJ_BASE_URL_DEV: '/admin/admin/exam/stat',
 
-  // # 实验任务单详情
+  // # 实验任务单
   SYRWD_BASE_URL: (fileId: string) => {
     return `/form/#/${fileId}?isShow=false&platform=ai`;
+  },
+
+  // # 习题
+  LXT_BASE_URL: (exerciseId: string) => {
+    return `/admin/examPage/${exerciseId}/11`;
   },
 };
 
