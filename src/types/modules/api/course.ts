@@ -329,3 +329,44 @@ export interface CourseReviewParams extends PageParamsType<{
 export interface CourseReviewResponse extends BaseResponse {
   data: RecordsType<CourseReviewItem[]>;
 }
+
+/**
+ * 实验任务单详情
+ */
+export interface ExperimentTaskListDetailDataType {
+  id: string;
+  gradeId: string;
+  catId: string;
+  title: string;
+  fileUrl: string;
+  fileType: string;
+  viewUrl: string;
+  fileSize: string;
+  uploadPptDate: string;
+  duration: number;
+  deptCode: string;
+  createTime: string;
+  updateTime: string;
+  createBy: string;
+  updateBy: string;
+  dataFlag: number;
+  resourceType: number;
+  cover: string;
+  grade: string;
+  gradeValue: string;
+  experimentalData: string;
+  isFree: number;
+  source: string;
+  sectionName: string;
+  isButtonOpen: number;
+  isGeneral: number;
+  isShow: number;
+  sort: number;
+  isSingle: number;
+  isHot: number;
+}
+
+/**
+ * 实验任务单详情
+ */
+export interface ExperimentTaskListDetailType extends BaseResponse<ExperimentTaskListDetailDataType> {}

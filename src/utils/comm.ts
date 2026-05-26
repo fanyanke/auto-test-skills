@@ -9,6 +9,7 @@ import { ClassUtil } from './ClassUtil';
 import { useLayoutStore, useImStore } from '@/stores';
 import { useDepartmentStore } from '@/stores/department';
 import { CompleteFileChecker } from './FileTypeChecker';
+import IFRAME_SRC from '@/config/iframe-src';
 
 /**
  * 获取系统资源映射关系
@@ -97,12 +98,12 @@ function removeFieldsRecursive<T extends { children?: T[] } & Record<string, any
   // 如果数据不是数组或为空，直接返回
   if (!Array.isArray(data)) return [];
 
-  return data.map(item => {
+  return data.map((item) => {
     // 1. 浅拷贝当前对象，避免直接修改原数据（保持纯函数特性）
     const newItem = { ...item };
 
     // 2. 遍历并删除指定的 key
-    keysToExclude.forEach(key => {
+    keysToExclude.forEach((key) => {
       if (key in newItem) {
         delete newItem[key];
       }
@@ -191,7 +192,7 @@ function asyncPriority(
 
   return Promise.race([
     ...task,
-    new Promise(resolve => setTimeout(() => resolve(defaultResult), timeout)),
+    new Promise((resolve) => setTimeout(() => resolve(defaultResult), timeout)),
   ]);
 }
 
@@ -241,6 +242,11 @@ function getFileViewUrl(file: ResourceType): string {
       Url = formatUrl(subjectModule);
       break;
 
+    case SysResourceType.EXPERIMENTAL_FORM:
+      Url = IFRAME_SRC.SYRWD_BASE_URL(file.fileId!);
+
+      break;
+
     default:
       // 其他类型（PDF, Audio, Video, Image, Office 等）统由 viewUrl 或 fileUrl 处理
       Url = formatUrl(viewUrl || fileUrl);
@@ -258,76 +264,76 @@ async function checkUserIdentity() {
   if (isCheckingIdentity) return;
   isCheckingIdentity = true;
   try {
-  const userInfo = getUserInfo();
-  if (userInfo && isStudent()) {
-    if (imService.chat) {
-      // 获取加入的分组
-      const groupList = await imService.chat.getGroupList();
-      const { groupList: groupListRes } = groupList?.data || {};
+    const userInfo = getUserInfo();
+    if (userInfo && isStudent()) {
+      if (imService.chat) {
+        // 获取加入的分组
+        const groupList = await imService.chat.getGroupList();
+        const { groupList: groupListRes } = groupList?.data || {};
 
-      let groupListDetail: any[] = [];
-      if (groupListRes?.length) {
-        // 获取正在授课的分组
-        await Promise.all(
-          groupListRes.map((item: any) => {
-            return imService.chat
-              .getGroupProfile({ groupID: item.groupID })
-              .then((res: any) => {
-                groupListDetail.push(res.data.group);
-              })
-              .catch((err: any) => {
-                console.error('[checkUserIdentity] 获取群组详情失败:', err);
-              });
-          }),
-        );
-      }
-
-      // 过滤掉 platformHost 与当前域名不一致的群组
-      groupListDetail = groupListDetail.filter(group => ClassUtil.isPlatformMatch(group));
-
-      // 页面加载时校验：如果存在待处理课堂，检查其群组是否仍在列表中、host 是否匹配
-      const layoutStore = useLayoutStore();
-      const pendingInfo = layoutStore.pendingClassInfo;
-      if (pendingInfo?.groupID) {
-        const stillActive = groupListRes?.some((g: any) => g.groupID === pendingInfo.groupID);
-        if (!stillActive || !ClassUtil.isPlatformMatch(pendingInfo)) {
-          layoutStore.pendingClassInfo = null;
+        let groupListDetail: any[] = [];
+        if (groupListRes?.length) {
+          // 获取正在授课的分组
+          await Promise.all(
+            groupListRes.map((item: any) => {
+              return imService.chat
+                .getGroupProfile({ groupID: item.groupID })
+                .then((res: any) => {
+                  groupListDetail.push(res.data.group);
+                })
+                .catch((err: any) => {
+                  console.error('[checkUserIdentity] 获取群组详情失败:', err);
+                });
+            }),
+          );
         }
-      }
 
-      // 已有悬浮按钮（用户曾取消激活），不重复弹窗也不自动进课堂
-      if (layoutStore.pendingClassInfo) {
-        return;
-      }
+        // 过滤掉 platformHost 与当前域名不一致的群组
+        groupListDetail = groupListDetail.filter((group) => ClassUtil.isPlatformMatch(group));
 
-      // 有正在授课的课堂时，才检查学生激活状态（传入第一个课堂信息用于册次比较）
-      // 确保等级数据已加载，否则 activatedGradeTitles 为空会导致误判未激活
-      if (groupListDetail.length > 0) {
-        const departmentStore = useDepartmentStore();
-        if (departmentStore.courseFileList.length === 0) {
-          await departmentStore.getCourseFileList();
+        // 页面加载时校验：如果存在待处理课堂，检查其群组是否仍在列表中、host 是否匹配
+        const layoutStore = useLayoutStore();
+        const pendingInfo = layoutStore.pendingClassInfo;
+        if (pendingInfo?.groupID) {
+          const stillActive = groupListRes?.some((g: any) => g.groupID === pendingInfo.groupID);
+          if (!stillActive || !ClassUtil.isPlatformMatch(pendingInfo)) {
+            layoutStore.pendingClassInfo = null;
+          }
         }
-        if (checkStudentActivation(groupListDetail[0])) {
+
+        // 已有悬浮按钮（用户曾取消激活），不重复弹窗也不自动进课堂
+        if (layoutStore.pendingClassInfo) {
           return;
         }
-      }
-      if (groupListDetail.length > 1) {
-        // 有多个正在授课的分组，需要用户手动选择
-        const layoutStore = useLayoutStore();
-        const imStore = useImStore();
 
-        // 显隐控制在 layoutStore
-        layoutStore.setSelectEnterClassDialogVisible(true);
-        // 业务数据存放在 imStore
-        imStore.setSelectEnterClassDialogData(groupListDetail);
-      } else if (groupListDetail.length === 1) {
-        // 有一个正在授课的分组，自动进入课堂
-        ClassUtil.enterClassByGroupInfo(groupListDetail[0]);
+        // 有正在授课的课堂时，才检查学生激活状态（传入第一个课堂信息用于册次比较）
+        // 确保等级数据已加载，否则 activatedGradeTitles 为空会导致误判未激活
+        if (groupListDetail.length > 0) {
+          const departmentStore = useDepartmentStore();
+          if (departmentStore.courseFileList.length === 0) {
+            await departmentStore.getCourseFileList();
+          }
+          if (checkStudentActivation(groupListDetail[0])) {
+            return;
+          }
+        }
+        if (groupListDetail.length > 1) {
+          // 有多个正在授课的分组，需要用户手动选择
+          const layoutStore = useLayoutStore();
+          const imStore = useImStore();
+
+          // 显隐控制在 layoutStore
+          layoutStore.setSelectEnterClassDialogVisible(true);
+          // 业务数据存放在 imStore
+          imStore.setSelectEnterClassDialogData(groupListDetail);
+        } else if (groupListDetail.length === 1) {
+          // 有一个正在授课的分组，自动进入课堂
+          ClassUtil.enterClassByGroupInfo(groupListDetail[0]);
+        }
+      } else {
+        console.error('[checkUserIdentity] IM服务异常');
       }
-    } else {
-      console.error('[checkUserIdentity] IM服务异常');
     }
-  }
   } finally {
     isCheckingIdentity = false;
   }
