@@ -5,6 +5,5 @@
   "tabWidth": 2,
   "trailingComma": "all",
   "endOfLine": "auto",
-  "arrowParens": "avoid",
   "bracketSpacing": true
 }

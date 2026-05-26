@@ -11,6 +11,7 @@ import type {
   TeachingRecordResponse,
   CourseReviewParams,
   CourseReviewResponse,
+  ExperimentTaskListDetailType,
 } from '@/types/modules/api/course';
 import type { TeachingRecordDetailType } from '@/types/modules/course';
 
@@ -196,6 +197,12 @@ function getHomeCourseService(): Promise<BaseResponse<CourseDetail>> {
   return request.post('/xxkj/api/ai/course/studentTeacherCourseDetail');
 }
 
+/**
+ * 获取实验任务单详情
+ */
+function getExperimentTaskListDetail(fileId: string): Promise<ExperimentTaskListDetailType> {
+  return request.post(`/xxkj/api/xxkj/course/findCourseFileById?fileId=${fileId}`);
+}
 
 export {
   getCourseLevelService,
@@ -219,4 +226,5 @@ export {
   exportUserWorksService,
   getCourseReviewService,
   getHomeCourseService,
+  getExperimentTaskListDetail,
 };

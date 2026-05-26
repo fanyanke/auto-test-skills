@@ -121,6 +121,14 @@
                     @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
                     >添加练习</ElButton
                   > -->
+
+                  <ElButton
+                    plain
+                    class="select-system-resource-btn"
+                    @click="selectSystemResource(courseware, SysResourceType.EXPERIMENTAL_FORM)"
+                    >添加实验任务单</ElButton
+                  >
+
                   <ElUpload
                     class="ml-3"
                     :show-file-list="false"

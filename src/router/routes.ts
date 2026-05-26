@@ -181,7 +181,7 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/teacher/experimental-form/Index.vue'),
         meta: {
           title: '实验任务单',
-          roles: ['admin'],
+          roles: ['teacher', 'admin'],
           menuActiveIndex: 'experimental-form',
         },
       },

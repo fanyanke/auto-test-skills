@@ -35,18 +35,19 @@
   </div>
 </template>
 <script setup lang="ts">
-import { type WatchStopHandle } from 'vue';
+import { ref, watch } from 'vue';
 
 import { useIframeLoading } from '@/composables/useIframeLoading';
 import fullscreen from '@/utils/fullscreen';
-import { CompleteFileChecker }  from '@/utils/FileTypeChecker.ts';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker.ts';
 import type { ResourceType } from '@/types/modules/department';
-import {  getFileViewUrl } from '@/utils/comm';
+import { getFileViewUrl } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { useCourseStore } from '@/stores';
 import { SysResourceType } from '@/utils/statusMap';
 import FullScreen from '@/assets/images/comm/全屏.svg';
 import ExitFullScreen from '@/assets/images/comm/缩小.svg';
+import { useExperimentForm } from '@/composables/useExperimentForm';
 
 const courseStore = useCourseStore();
 
@@ -63,45 +64,80 @@ const emit = defineEmits<{}>();
 
 /**---------- ref引用 ----------*/
 const containerRef = ref<HTMLElement | null>(null);
+const iframeRef = ref<HTMLIFrameElement | null>(null);
 
 /**---------- ref状态 ----------*/
 const { loading, onLoad } = useIframeLoading(1000);
 const isFullScreen = ref(false);
 
-/**---------- 监听器 ----------*/
-let urlWatch: WatchStopHandle | undefined;
+/**
+ * 实验任务单通信实例
+ * autoManage=false 由组件手动管理生命周期，因为 fileId 随 selectResourceItem 变化
+ */
+let experimentForm = useExperimentForm({
+  fileId: '',
+  preview: true,
+  iframeRef,
+  autoManage: false,
+});
 
-const fileType = computed(() => {
-  let type;
-  type = CompleteFileChecker.getFileCategory(props.selectResourceItem?.fileType, props.selectResourceItem?.viewUrl || props.selectResourceItem?.fileUrl || '');
-  return type;
-})
+/**---------- 计算属性 ----------*/
+const fileType = computed(() =>
+  CompleteFileChecker.getFileCategory(
+    props.selectResourceItem?.fileType,
+    props.selectResourceItem?.viewUrl || props.selectResourceItem?.fileUrl || '',
+  ),
+);
 
-const url = computed(() => {
-  if (props.selectResourceItem?.fileType === SysResourceType.BC) {
-    const BCCourseware = courseStore.findBCCourseware(props.selectResourceItem);
-    // iframe 嵌入预览模式：使用 ClassUtil 生成最小参数集 URL，并追加 closeResource=true 屏蔽底部工具栏
-    return ClassUtil.getBCPreviewUrl(BCCourseware);
-  }
-  return getFileViewUrl(props.selectResourceItem)
-})
+const url = ref('');
 
+/**---------- 方法 ----------*/
+/** 全屏切换 */
 function handleFullScreen() {
   fullscreen.toggleViewportFullScreen(containerRef.value!, isFullScreen);
 }
 
-onMounted(() => {
-  urlWatch = watch(
-    () => props.selectResourceItem,
-    newUrl => {
-      loading.value = true;
-    },
-  );
-});
+/** BC 编创课件 URL */
+function resolveBCUrl(item: ResourceType) {
+  const BCCourseware = courseStore.findBCCourseware(item);
+  url.value = ClassUtil.getBCPreviewUrl(BCCourseware);
+}
 
-onUnmounted(() => {
-  urlWatch?.();
-});
+/** 实验任务单：重建通信实例并设置 iframe src */
+function resolveExperimentUrl(item: ResourceType) {
+  experimentForm.destroy();
+  experimentForm = useExperimentForm({
+    fileId: item.fileId!,
+    preview: true,
+    iframeRef,
+    autoManage: false,
+  });
+  experimentForm.init();
+  url.value = experimentForm.iframeSrc.value;
+}
+
+/** 通用资源 URL */
+async function resolveGenericUrl(item: ResourceType) {
+  url.value = await getFileViewUrl(item);
+}
+
+/**
+ * 根据资源类型解析对应的展示 URL
+ * 切换资源前开启 loading，等 iframe @load 后自动关闭
+ */
+async function resolveUrl(item: ResourceType | null) {
+  if (!item) {
+    url.value = '';
+    return;
+  }
+  loading.value = true;
+  if (item.fileType === SysResourceType.BC) return resolveBCUrl(item);
+  if (item.fileType === SysResourceType.EXPERIMENTAL_FORM) return resolveExperimentUrl(item);
+  await resolveGenericUrl(item);
+}
+
+/**---------- 侦听器 ----------*/
+watch(() => props.selectResourceItem, resolveUrl, { immediate: true });
 </script>
 <style scoped lang="scss">
 .not-iframe-layout {

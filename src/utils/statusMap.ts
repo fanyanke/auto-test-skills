@@ -62,6 +62,10 @@ const SYS_RESOURCE_TYPE = {
     name: 'PDF',
     cover: Cover22,
   },
+  '140': {
+    name: '实验任务单',
+    cover: Cover22,
+  },
 };
 
 /**
@@ -76,6 +80,8 @@ enum SysResourceType {
   IMAGE = '44',
   AUDIO = '100',
   VIDEO = '33',
+  // 实验任务单
+  EXPERIMENTAL_FORM = '140',
 }
 
 /**
