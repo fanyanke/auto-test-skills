@@ -33,8 +33,9 @@
       </ElFormItem>
       <ElFormItem label="授课形式：" prop="courseType">
         <ElRadioGroup v-model="formState.courseType">
-          <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
-          <ElRadio label="2" :value="0">面授课程</ElRadio>
+          <ElRadio :value="0">面授课程</ElRadio>
+
+          <ElRadio v-if="isAdmin()" :value=1>录播课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="授课周期：" prop="courseCycle">

@@ -98,6 +98,13 @@ export const useCourseStore = defineStore(
           {
             coursewareName: '',
             coursewareFile: [],
+            pseudoLiveConfig: {
+              startTime: '',
+              endTime: '',
+              videoUrl: '',
+              videoFileId: '',
+              markers: [],
+            },
           },
         ],
       },
@@ -328,6 +335,13 @@ export const useCourseStore = defineStore(
             {
               coursewareName: '',
               coursewareFile: [],
+              pseudoLiveConfig: {
+                startTime: '',
+                endTime: '',
+                videoUrl: '',
+                videoFileId: '',
+                markers: [],
+              },
             },
           ],
         },

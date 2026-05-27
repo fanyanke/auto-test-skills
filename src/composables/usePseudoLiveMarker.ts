@@ -1,0 +1,210 @@
+import { ref, computed } from 'vue';
+import { uniqueId } from 'lodash-es';
+import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration';
+import type { PseudoLiveMarker, PseudoLiveConfig, MarkerContentType } from '@/types/modules/course/pseudoLive';
+
+dayjs.extend(duration);
+
+/**
+ * 伪直播互动标记点管理 Composable
+ * 封装 HH:MM:SS 时间转换、Marker CRUD、视频跳转控制
+ *
+ * @param config - 伪直播配置 ref，直接修改其 markers 数组
+ * @param videoRef - 视频元素 ref，用于播放跳转
+ */
+export function usePseudoLiveMarker(
+  config: Ref<PseudoLiveConfig>,
+  videoRef: Ref<HTMLVideoElement | null>,
+) {
+  /** 当前正在编辑的标记点（null 表示新建模式、有值表示编辑模式） */
+  const editingMarker = ref<PseudoLiveMarker | null>(null);
+
+  /** 配置卡片是否显示 */
+  const showConfigCard = ref(false);
+
+  /** 新建标记的临时表单数据 */
+  const formData = ref({
+    time: '00:00:00',
+    title: '',
+    duration: 1,
+    contentType: 'tool' as MarkerContentType,
+    contentId: undefined as string | undefined,
+    contentName: undefined as string | undefined,
+  });
+
+  /** 是否处于编辑已有标记模式 */
+  const isEditing = computed(() => !!editingMarker.value);
+
+  /**
+   * HH:MM:SS 格式转为总秒数
+   */
+  function timeToSeconds(time: string): number {
+    const [h, m, s] = time.split(':').map(Number);
+    return dayjs.duration({ hours: h || 0, minutes: m || 0, seconds: s || 0 }).asSeconds();
+  }
+
+  /**
+   * 总秒数转为 HH:MM:SS 格式
+   */
+  function secondsToTime(totalSeconds: number): string {
+    return dayjs.duration(totalSeconds, 'seconds').format('HH:mm:ss');
+  }
+
+  /**
+   * 视频跳转到指定秒数
+   * @param seconds 目标秒数
+   * @param autoPlay 是否自动播放，默认 true
+   */
+  function seekTo(seconds: number, autoPlay = true) {
+    if (!videoRef.value) return;
+    videoRef.value.currentTime = seconds;
+    if (autoPlay) {
+      videoRef.value.play();
+      return;
+    }
+    // 如果没有自动播放，需要 pause
+    videoRef.value.pause();
+  }
+
+  /**
+   * 打开新建标记配置卡片，默认在视频开头打点
+   */
+  function openNewMarker() {
+    editingMarker.value = null;
+    formData.value = {
+      time: '00:00:00',
+      title: '',
+      duration: 1,
+      contentType: 'tool',
+      contentId: undefined,
+      contentName: undefined,
+    };
+    showConfigCard.value = true;
+  }
+
+  /**
+   * 打开编辑标记配置卡片，回填已有数据
+   */
+  function openEditMarker(marker: PseudoLiveMarker) {
+    editingMarker.value = marker;
+    formData.value = {
+      time: marker.time,
+      title: marker.title,
+      duration: marker.duration,
+      contentType: marker.contentType,
+      contentId: marker.contentId,
+      contentName: marker.contentName,
+    };
+    showConfigCard.value = true;
+  }
+
+  /**
+   * 设置关联内容（由外部系统资源选择弹窗回调触发）
+   */
+  function setContent(id: string, name: string) {
+    formData.value.contentId = id;
+    formData.value.contentName = name;
+  }
+
+  /**
+   * 确认保存标记（新建或更新）
+   * @returns 校验不通过返回 false，保存成功返回 true
+   */
+  function confirmMarker(): boolean {
+    if (!formData.value.time || timeToSeconds(formData.value.time) <= 0) {
+      ElMessage.warning('请设置节点时间');
+      return false;
+    }
+    if (!formData.value.title.trim()) {
+      ElMessage.warning('请输入节点标题');
+      return false;
+    }
+    if (!formData.value.contentId) {
+      ElMessage.warning('请选择关联内容');
+      return false;
+    }
+
+    const timeSeconds = timeToSeconds(formData.value.time);
+    const marker: PseudoLiveMarker = {
+      id: editingMarker.value?.id || uniqueId('marker-'),
+      time: formData.value.time,
+      timeSeconds,
+      title: formData.value.title,
+      duration: formData.value.duration,
+      contentType: formData.value.contentType,
+      contentId: formData.value.contentId,
+      contentName: formData.value.contentName,
+    };
+
+    if (editingMarker.value) {
+      // 编辑模式：替换原有标记
+      const idx = config.value.markers.findIndex(m => m.id === editingMarker.value!.id);
+      if (idx !== -1) {
+        config.value.markers[idx] = marker;
+      }
+    } else {
+      // 新建模式：追加并按时间排序
+      config.value.markers.push(marker);
+      config.value.markers.sort((a, b) => a.timeSeconds - b.timeSeconds);
+    }
+
+    // 视频跳转到打点位置
+    seekTo(timeSeconds);
+    showConfigCard.value = false;
+    return true;
+  }
+
+  /**
+   * 取消配置，关闭卡片
+   */
+  function cancelMarker() {
+    showConfigCard.value = false;
+    editingMarker.value = null;
+  }
+
+  /**
+   * 删除标记点
+   */
+  function deleteMarker(marker: PseudoLiveMarker) {
+    config.value.markers = config.value.markers.filter(m => m.id !== marker.id);
+    if (editingMarker.value?.id === marker.id) {
+      cancelMarker();
+    }
+  }
+
+  /**
+   * 点击互动列表项：视频跳转到打点位置播放
+   */
+  function playMarker(marker: PseudoLiveMarker) {
+    seekTo(marker.timeSeconds);
+  }
+
+  return {
+    /** 配置卡片显隐 */
+    showConfigCard,
+    /** 是否编辑模式 */
+    isEditing,
+    /** 临时表单数据 */
+    formData,
+    /** 视频跳转并播放 */
+    seekTo,
+    /** 打开新建标记卡片 */
+    openNewMarker,
+    /** 打开编辑标记卡片 */
+    openEditMarker,
+    /** 设置关联内容 */
+    setContent,
+    /** 确认保存 */
+    confirmMarker,
+    /** 取消配置 */
+    cancelMarker,
+    /** 删除标记 */
+    deleteMarker,
+    /** 播放标记位置 */
+    playMarker,
+    /** 时间格式转换 */
+    timeToSeconds,
+    secondsToTime,
+  };
+}

@@ -39,7 +39,7 @@
                   v-model="chapter.chapterName"
                   placeholder="请输入章名称，50个字以内"
                   maxlength="50"
-                  class="max-w-[80%]"
+                  class="max-w-[80%] custom-input"
                 />
                 <div class="absolute z-10 flex flex-row items-center gap-4 right-4 item-btns">
                   <div class="add" @click="addCourseware(chapter)">
@@ -75,14 +75,34 @@
                   :prop="`chapters.${chapterIndex}.coursewareList.${index}.coursewareName`"
                   :rules="formRules.coursewareName"
                 >
-                  <div class="flex items-center w-full courseware-name">
+                  <div class="flex items-center w-full gap-4 courseware-name">
                     <ElInput
                       v-model="courseware.coursewareName"
                       placeholder="请输入节名称，50个字以内"
                       maxlength="50"
-                      class="max-w-[80%]"
+                      class="flex-1 custom-input"
                     />
-                    <div class="absolute z-10 flex flex-row items-center gap-4 right-4 item-btns">
+                    <div class="flex flex-row items-center gap-4 ml-auto pr-4">
+                      <!-- 录播课程：开课时间范围 -->
+                      <ElDatePicker
+                        v-if="courseInfo.courseType === 1"
+                        :model-value="courseware.pseudoLiveConfig?.startTime && courseware.pseudoLiveConfig?.endTime
+                          ? [courseware.pseudoLiveConfig.startTime, courseware.pseudoLiveConfig.endTime]
+                          : []"
+                        @update:model-value="(val: string[]) => {
+                          if (courseware.pseudoLiveConfig) {
+                            courseware.pseudoLiveConfig.startTime = val?.[0] || '';
+                            courseware.pseudoLiveConfig.endTime = val?.[1] || '';
+                          }
+                        }"
+                        type="datetimerange"
+                        range-separator="至"
+                        start-placeholder="开始时间"
+                        end-placeholder="结束时间"
+                        format="YYYY-MM-DD HH:mm:ss"
+                        value-format="YYYY-MM-DD HH:mm:ss"
+                        class="max-w-[240px]"
+                      />
                       <!-- 上移 -->
                       <div class="up" @click="sortCourseware(chapterIndex, index, 'up')">
                         <ElIcon> <SortUp /> </ElIcon>
@@ -102,106 +122,118 @@
                   </div>
                 </ElFormItem>
 
-                <ElFormItem class="ml-[68px]">
-                  <ElButton
-                    plain
-                    class="select-system-resource-btn"
-                    @click="selectSystemResource(courseware, SysResourceType.BC)"
-                    >添加课件</ElButton
-                  >
-                  <ElButton
-                    plain
-                    class="select-system-resource-btn"
-                    @click="selectSystemResource(courseware, SysResourceType.SUBJECT_TOOL)"
-                    >添加学科工具</ElButton
-                  >
-                  <ElButton
-                    plain
-                    class="select-system-resource-btn"
-                    @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
-                    >添加练习</ElButton
-                  >
-
-                  <ElButton
-                    plain
-                    class="select-system-resource-btn"
-                    @click="selectSystemResource(courseware, SysResourceType.EXPERIMENTAL_FORM)"
-                    >添加实验任务单</ElButton
-                  >
-
-                  <ElUpload
-                    class="ml-3"
-                    :show-file-list="false"
-                    v-bind="uploadConfig"
-                    :accept="CompleteFileChecker.getFileExts('', 'accept') as string"
-                  >
+                <!-- 面授课程：按钮 + 资源列表 -->
+                <template v-if="courseInfo.courseType === 0">
+                  <ElFormItem class="ml-[68px]">
                     <ElButton
-                      @click="
-                        () => {
-                          currentCourseware = courseware;
-                        }
-                      "
                       plain
                       class="select-system-resource-btn"
-                      >上传资源</ElButton
+                      @click="selectSystemResource(courseware, SysResourceType.BC)"
+                      >添加课件</ElButton
                     >
-                  </ElUpload>
-                </ElFormItem>
+                    <ElButton
+                      plain
+                      class="select-system-resource-btn"
+                      @click="selectSystemResource(courseware, SysResourceType.SUBJECT_TOOL)"
+                      >添加学科工具</ElButton
+                    >
+                    <ElButton
+                      plain
+                      class="select-system-resource-btn"
+                      @click="selectSystemResource(courseware, SysResourceType.EXERCISE)"
+                      >添加练习</ElButton
+                    >
 
-                <ElFormItem class="">
-                  <div class="flex flex-col w-full gap-4 file-list-layout">
-                    <div
-                      v-for="(file, fileIndex) in courseware.coursewareFile"
-                      :key="file.id"
-                      class="flex ml-[68px] items-center justify-between h-12 pr-4 courseware-info-min"
+                    <ElButton
+                      plain
+                      class="select-system-resource-btn"
+                      @click="selectSystemResource(courseware, SysResourceType.EXPERIMENTAL_FORM)"
+                      >添加实验任务单</ElButton
                     >
-                      <div class="flex items-center w-[80%] gap-2 courseware-info pl-4">
-                        <ElTag size="large" class="!h-8 !pl-1 !pr-3">
-                          <div class="flex items-center gap-1 tag-content">
-                            <img
-                              class="w-6 h-6 p-1 rounded bg-white"
-                              :src="getFileTypeIcon(file.fileType)"
-                              alt=""
-                            />
-                            <span>
-                              {{ file.fileType_dictText }}
-                            </span>
-                          </div>
-                        </ElTag>
-                        <ElInput
-                          v-model="file.title"
-                          placeholder="请输入资源名称，50 个字以内"
-                          maxlength="50"
-                          class="w-[80%]"
-                        />
-                      </div>
-                      <div class="flex actions">
-                        <ElDropdown
-                          :teleported="false"
-                          @command="
-                            e =>
-                              handleCommand(
-                                e,
-                                chapterIndex,
-                                chapter.coursewareList.indexOf(courseware),
-                                fileIndex,
-                              )
-                          "
-                        >
-                          <span>操作</span>
-                          <template #dropdown>
-                            <ElDropdownMenu>
-                              <ElDropdownItem command="up">上移</ElDropdownItem>
-                              <ElDropdownItem command="down">下移</ElDropdownItem>
-                              <ElDropdownItem command="preview">预览</ElDropdownItem>
-                              <ElDropdownItem command="delete">删除</ElDropdownItem>
-                            </ElDropdownMenu>
-                          </template>
-                        </ElDropdown>
+
+                    <ElUpload
+                      class="ml-3"
+                      :show-file-list="false"
+                      v-bind="uploadConfig"
+                      :accept="CompleteFileChecker.getFileExts('', 'accept') as string"
+                    >
+                      <ElButton
+                        @click="
+                          () => {
+                            currentCourseware = courseware;
+                          }
+                        "
+                        plain
+                        class="select-system-resource-btn"
+                        >上传资源</ElButton
+                      >
+                    </ElUpload>
+                  </ElFormItem>
+
+                  <ElFormItem v-show="courseware.coursewareFile.length" class="">
+                    <div class="flex flex-col w-full gap-4 file-list-layout">
+                      <div
+                        v-for="(file, fileIndex) in courseware.coursewareFile"
+                        :key="file.id"
+                        class="flex ml-[68px] items-center justify-between h-12 pr-4 courseware-info-min"
+                      >
+                        <div class="flex items-center w-[80%] gap-2 courseware-info pl-4">
+                          <ElTag size="large" class="!h-8 !pl-1 !pr-3">
+                            <div class="flex items-center gap-1 tag-content">
+                              <img
+                                class="w-6 h-6 p-1 rounded bg-white"
+                                :src="getFileTypeIcon(file.fileType)"
+                                alt=""
+                              />
+                              <span>
+                                {{ file.fileType_dictText }}
+                              </span>
+                            </div>
+                          </ElTag>
+                          <ElInput
+                            v-model="file.title"
+                            placeholder="请输入资源名称，50 个字以内"
+                            maxlength="50"
+                            class="w-[80%] custom-input"
+                          />
+                        </div>
+                        <div class="flex actions">
+                          <ElDropdown
+                            :teleported="false"
+                            @command="
+                              e =>
+                                handleCommand(
+                                  e,
+                                  chapterIndex,
+                                  chapter.coursewareList.indexOf(courseware),
+                                  fileIndex,
+                                )
+                            "
+                          >
+                            <span>操作</span>
+                            <template #dropdown>
+                              <ElDropdownMenu>
+                                <ElDropdownItem command="up">上移</ElDropdownItem>
+                                <ElDropdownItem command="down">下移</ElDropdownItem>
+                                <ElDropdownItem command="preview">预览</ElDropdownItem>
+                                <ElDropdownItem command="delete">删除</ElDropdownItem>
+                              </ElDropdownMenu>
+                            </template>
+                          </ElDropdown>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </ElFormItem>
+                  </ElFormItem>
+                </template>
+
+                <!-- 录播课程：伪直播配置 -->
+                <template v-else>
+                  <PseudoLiveSection
+                    :config="courseware.pseudoLiveConfig!"
+                    :upload-config="uploadConfig"
+                    :courseware="courseware"
+                  />
+                </template>
               </div>
             </div>
           </ElForm>
@@ -241,7 +273,9 @@ import type { FormInstance, UploadFile, UploadFiles, UploadRawFile } from 'eleme
 import { storeToRefs } from 'pinia';
 import { cloneDeep, uniqueId } from 'lodash-es';
 import SetupBtns from './components/setup-btns/Index.vue';
+import PseudoLiveSection from './components/PseudoLiveSection.vue';
 import { useCourseStore } from '@/stores/course';
+import type { PseudoLiveConfig } from '@/types/modules/course/pseudoLive.ts';
 import SelectSysResourceDialog from '@/components/common/select-sys-resource-dialog/Index.vue';
 import { getSysResourceType } from '@/utils/comm';
 import { useDepartmentStore } from '@/stores';
@@ -299,6 +333,13 @@ function addChapter() {
       {
         coursewareName: '',
         coursewareFile: [],
+        pseudoLiveConfig: {
+          startTime: '',
+          endTime: '',
+          videoUrl: '',
+          videoFileId: '',
+          markers: [],
+        },
       },
     ],
   });
@@ -342,6 +383,13 @@ function addCourseware(chapter: Chapter) {
   chapter.coursewareList.unshift({
     coursewareName: '',
     coursewareFile: [],
+    pseudoLiveConfig: {
+      startTime: '',
+      endTime: '',
+      videoUrl: '',
+      videoFileId: '',
+      markers: [],
+    },
   });
 }
 
@@ -618,6 +666,16 @@ $color: #fff;
         }
       }
 
+      .courseware-item {
+        padding: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+
+        + .courseware-item {
+          margin-top: 16px;
+        }
+      }
+
       .courseware-info-min {
         background-color: $bg-color;
       }
@@ -659,7 +717,7 @@ $color: #fff;
     }
   }
 
-  :deep(.el-input) {
+  :deep(.custom-input) {
     .el-input__wrapper {
       box-shadow: none;
       background-color: transparent;

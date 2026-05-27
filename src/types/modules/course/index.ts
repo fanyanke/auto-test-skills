@@ -5,6 +5,7 @@ import type {
   CustomResource,
 } from '@/types/modules/department';
 import { SCORE_TEXT_TO_IMAGE } from '@/utils/statusMap';
+import type { PseudoLiveConfig } from './pseudoLive';
 
 export interface CoursewareItem {
   id?: string;
@@ -12,6 +13,8 @@ export interface CoursewareItem {
   coursewareFile: Array<
     BCResource | SubjectToolResourceInfo | PracticeResourceInfo | CustomResource
   >;
+  /** 伪直播课程配置 */
+  pseudoLiveConfig?: PseudoLiveConfig;
 }
 
 export interface Chapter {
