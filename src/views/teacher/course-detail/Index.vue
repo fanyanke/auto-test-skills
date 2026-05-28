@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full p-6 bg-white teacher-course-detail-layout rounded-2xl">
+  <div v-loading="loading" class="w-full p-6 bg-white teacher-course-detail-layout rounded-2xl">
     <CoursePage @goto-give="handleGotoGive"> </CoursePage>
 
     <ElDialog
