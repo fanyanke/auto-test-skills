@@ -28,7 +28,6 @@
       <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory" required>
         <ElRadioGroup v-model="formState.courseCategory">
           <ElRadio :value="1">官方课程</ElRadio>
-          <ElRadio :value="2">个人课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="授课形式：" prop="courseType">
@@ -254,6 +253,11 @@ function handlePersonClose(person: { userId: string; realName: string }) {
 }
 
 onMounted(async () => {
+  // 管理员默认选中官方课程
+  if (isAdmin() && !route.params.id) {
+    formState.value.courseCategory = 1;
+  }
+
   // 确保课程等级数据已加载
   if (courseFileList.value.length === 0) {
     await departmentStore.getCourseFileList();

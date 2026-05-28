@@ -61,7 +61,13 @@
               </div>
             </div>
             <div class="score-seal">
-              <img class="size-full" :src="SCORE_TEXT_TO_IMAGE[student.state === 0 ? '未提交' : student.score]" alt="" />
+              <!-- 只有学生已提交且有分数或者未提交才展示图片 -->
+              <img
+                v-if="student.state === 0 || (student.state !== 0 && student.score)"
+                class="size-full"
+                :src="SCORE_TEXT_TO_IMAGE[student.state === 0 ? '未提交' : student.score]"
+                alt=""
+              />
             </div>
           </div>
         </div>
@@ -131,9 +137,9 @@ const filteredDepartList = computed(() => {
   if (studentFilter.value === 'all') return teachingRecordDetail.value.departList;
 
   return teachingRecordDetail.value.departList
-    .map(depart => {
+    .map((depart) => {
       // 深度拷贝或解构，避免修改原数据
-      const filteredWorks = depart.clazzUserWorksList.filter(student => {
+      const filteredWorks = depart.clazzUserWorksList.filter((student) => {
         switch (studentFilter.value) {
           case '0': // 未提交
             return student.state === 0;
@@ -152,7 +158,7 @@ const filteredDepartList = computed(() => {
         clazzUserWorksList: filteredWorks,
       };
     })
-    .filter(depart => depart.clazzUserWorksList.length > 0); // 过滤掉空分组
+    .filter((depart) => depart.clazzUserWorksList.length > 0); // 过滤掉空分组
 });
 
 /**
@@ -160,7 +166,7 @@ const filteredDepartList = computed(() => {
  */
 const flatStudentList = computed(() => {
   if (!filteredDepartList.value) return [];
-  return filteredDepartList.value.flatMap(depart => depart.clazzUserWorksList);
+  return filteredDepartList.value.flatMap((depart) => depart.clazzUserWorksList);
 });
 
 function handleFilterChange(value: string) {
@@ -175,7 +181,7 @@ function handleShowHomework(student: { id: string; state: number }) {
     return;
   }
 
-  getStudentPracticeHomeworkService(student.id).then(res => {
+  getStudentPracticeHomeworkService(student.id).then((res) => {
     if (res.code === 0 && res.data) {
       homework.value = res.data;
       nextTick(() => {
@@ -187,7 +193,7 @@ function handleShowHomework(student: { id: string; state: number }) {
 
 function handleNextStudent() {
   const list = flatStudentList.value;
-  const currentIndex = list.findIndex(student => student.id === homework.value?.id);
+  const currentIndex = list.findIndex((student) => student.id === homework.value?.id);
   if (currentIndex === -1) return;
 
   // 跳过未提交的学生，查找下一个已提交的
