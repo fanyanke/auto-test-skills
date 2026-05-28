@@ -61,10 +61,45 @@
                         > -->
                       </template>
                     </div>
+                    <!-- 录播课状态按钮 -->
+                    <div v-if="isPseudoLive && courseware.pseudoLiveConfig?.startTime" class="btns">
+                      <ElButton
+                        v-if="getPseudoLiveStatus(courseware) === 'ended'"
+                        type="primary"
+                        plain
+                        class="replay-btn"
+                        @click.stop
+                        >观看回放</ElButton
+                      >
+                      <ElButton
+                        v-else-if="getPseudoLiveStatus(courseware) === 'live'"
+                        type="primary"
+                        @click.stop
+                        >进入课堂</ElButton
+                      >
+                      <ElButton v-else class="!border-none !bg-[#f5f5f5]" plain @click.stop
+                        >未开始</ElButton
+                      >
+                    </div>
                   </div>
                 </template>
-                <div class="flex flex-1 course-info-layout">
-                  <!-- 资源列表 -->
+                <!-- 录播课预览：视频占满内容区 -->
+                <div
+                  v-if="isPseudoLivePreview"
+                  class="flex flex-1 course-info-layout max-h-[650px]"
+                >
+                  <div class="flex-1 p-5 course-resource-info overflow-y-auto hide-scrollbar">
+                    <VideoPlayer
+                      v-if="activeName === courseware.coursewareName"
+                      :src="courseware.pseudoLiveConfig?.videoUrl || ''"
+                      :markers="courseware.pseudoLiveConfig?.markers || []"
+                      :name="courseware.coursewareName"
+                      class="w-full h-[860px]"
+                    />
+                  </div>
+                </div>
+                <!-- 面授课/非预览：资源列表 + 资源内容 -->
+                <div v-else class="flex flex-1 course-info-layout">
                   <div
                     class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px] bg-[#fafafa]"
                   >
@@ -86,15 +121,15 @@
                         />
                       </div>
                       <div class="resource-info max-w-[85%] overflow-hidden">
-                        <div class="mb-1 text-2xl truncate name">{{ resource.title }}</div>
-                        <!-- <div class="type">{{ resource.type }}</div> -->
+                        <div class="mb-1 text-2xl truncate name">
+                          {{ resource.title }}
+                        </div>
                         <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
                           resource.fileType_dictText
                         }}</ElTag>
                       </div>
                     </div>
                   </div>
-                  <!-- 资源内容 -->
                   <div class="flex-1 p-5 course-resource-info relative">
                     <CourseViewIframe
                       v-if="activeName === courseware.coursewareName"
@@ -120,9 +155,11 @@
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { type CollapseModelValue } from 'element-plus';
+import dayjs from 'dayjs';
 import { Search } from '@element-plus/icons-vue';
 import Course from '@/components/common/course/Index.vue';
 import CourseViewIframe from '@/components/common/course-view-iframe/Index.vue';
+import VideoPlayer from '@/components/common/video-player/Index.vue';
 
 import CourseCountIcon from '@/assets/images/home/icon/课件数.svg';
 import CourseTimeIcon from '@/assets/images/home/icon/课时数.svg';
@@ -173,8 +210,10 @@ const selectResourceIndex = ref(0);
 const searchKey = ref('');
 
 const hasData = computed(() => {
-  return coursewareInfo.value.some(chapter =>
-    chapter.coursewareList?.some(cw => cw.coursewareFile?.length > 0),
+  return coursewareInfo.value.some((chapter) =>
+    chapter.coursewareList?.some(
+      (cw) => cw.coursewareFile?.length > 0 || cw.pseudoLiveConfig?.videoUrl,
+    ),
   );
 });
 
@@ -182,9 +221,9 @@ const hasData = computed(() => {
  * 展平后的课件列表 (所有的节)
  */
 const flatCoursewareList = computed(() => {
-  const list = coursewareInfo.value.flatMap(chapter => chapter.coursewareList);
+  const list = coursewareInfo.value.flatMap((chapter) => chapter.coursewareList);
   if (!searchKey.value) return list;
-  return list.filter(cw =>
+  return list.filter((cw) =>
     cw.coursewareName.toLowerCase().includes(searchKey.value.toLowerCase().trim()),
   );
 });
@@ -194,7 +233,7 @@ const selectResourceItem = computed<ResourceType | undefined>(() => {
   if (!activeName.value) return undefined;
 
   // 找到当前选中的课件
-  const courseware = flatCoursewareList.value.find(cw => cw.coursewareName === activeName.value);
+  const courseware = flatCoursewareList.value.find((cw) => cw.coursewareName === activeName.value);
   if (courseware) {
     // 确保索引在有效范围内
     if (
@@ -210,7 +249,7 @@ const selectResourceItem = computed<ResourceType | undefined>(() => {
 
 watch(
   () => coursewareInfo.value,
-  newCoursewareInfo => {
+  (newCoursewareInfo) => {
     let coursewareList = newCoursewareInfo[0]?.coursewareList;
     if (coursewareList && coursewareList[0]) {
       activeName.value = coursewareList[0].coursewareName;
@@ -222,6 +261,27 @@ watch(
 const routeNameComputed = computed(() => route.name);
 
 const isPreview = computed(() => route.query.preview === '1');
+
+/** 是否录播课 */
+const isPseudoLive = computed(() => courseInfo.value.courseType === 1);
+
+/** 是否录播课预览模式 */
+const isPseudoLivePreview = computed(() => isPreview.value && isPseudoLive.value);
+
+type PseudoLiveStatus = 'live' | 'ended' | 'upcoming';
+
+/**
+ * 获取录播课当前节的状态
+ */
+function getPseudoLiveStatus(courseware: CoursewareItem): PseudoLiveStatus {
+  const now = dayjs();
+  const start = dayjs(courseware.pseudoLiveConfig?.startTime);
+  const end = dayjs(courseware.pseudoLiveConfig?.endTime);
+  if (!start.isValid() || !end.isValid()) return 'upcoming';
+  if (now.isAfter(end)) return 'ended';
+  if (now.isAfter(start) && now.isBefore(end)) return 'live';
+  return 'upcoming';
+}
 
 function handleSearch() {
   if (searchKey.value) {
@@ -251,7 +311,7 @@ function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
   const bcCourseware = courseStore.findBCCourseware(courseware);
 
   // 检查当前找到的编创课件是否在BCCoursewareList中
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+  const isBCCourseware = BCCoursewareList.value.find((item) => item.id === bcCourseware?.id);
 
   if (!isBCCourseware) {
     ElMessage.warning('当前章节中缺少必要的编创课件，无法进行备课');
@@ -274,7 +334,7 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
   const bcCourseware = courseStore.findBCCourseware(courseware);
 
   // 检查当前找到的编创课件是否在BCCoursewareList中
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+  const isBCCourseware = BCCoursewareList.value.find((item) => item.id === bcCourseware?.id);
 
   if (!isBCCourseware) {
     ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
@@ -299,6 +359,10 @@ function handleGotoHomework(courseware: CoursewareItem) {}
 onMounted(() => {});
 </script>
 <style scoped lang="scss">
+.replay-btn {
+  border: 1px solid var(--el-color-primary) !important;
+}
+
 .course-page-layout {
   :deep(.content) {
     padding: 0;

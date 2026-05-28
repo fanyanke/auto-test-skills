@@ -29,8 +29,7 @@ export function usePseudoLiveMarker(
     title: '',
     duration: 1,
     contentType: 'tool' as MarkerContentType,
-    contentId: undefined as string | undefined,
-    contentName: undefined as string | undefined,
+    content: undefined as Record<string, any> | undefined,
   });
 
   /** 是否处于编辑已有标记模式 */
@@ -77,8 +76,7 @@ export function usePseudoLiveMarker(
       title: '',
       duration: 1,
       contentType: 'tool',
-      contentId: undefined,
-      contentName: undefined,
+      content: undefined,
     };
     showConfigCard.value = true;
   }
@@ -93,8 +91,7 @@ export function usePseudoLiveMarker(
       title: marker.title,
       duration: marker.duration,
       contentType: marker.contentType,
-      contentId: marker.contentId,
-      contentName: marker.contentName,
+      content: marker.content,
     };
     showConfigCard.value = true;
   }
@@ -102,9 +99,8 @@ export function usePseudoLiveMarker(
   /**
    * 设置关联内容（由外部系统资源选择弹窗回调触发）
    */
-  function setContent(id: string, name: string) {
-    formData.value.contentId = id;
-    formData.value.contentName = name;
+  function setContent(resource: Record<string, any>) {
+    formData.value.content = resource;
   }
 
   /**
@@ -120,12 +116,21 @@ export function usePseudoLiveMarker(
       ElMessage.warning('请输入节点标题');
       return false;
     }
-    if (!formData.value.contentId) {
+    if (!formData.value.content) {
       ElMessage.warning('请选择关联内容');
       return false;
     }
 
     const timeSeconds = timeToSeconds(formData.value.time);
+
+    // 检查时间点是否重复（编辑模式排除自身）
+    const isDuplicate = config.value.markers.some(
+      m => m.timeSeconds === timeSeconds && m.id !== editingMarker.value?.id,
+    );
+    if (isDuplicate) {
+      ElMessage.warning('已存在相同时间点的节点');
+      return false;
+    }
     const marker: PseudoLiveMarker = {
       id: editingMarker.value?.id || uniqueId('marker-'),
       time: formData.value.time,
@@ -133,8 +138,7 @@ export function usePseudoLiveMarker(
       title: formData.value.title,
       duration: formData.value.duration,
       contentType: formData.value.contentType,
-      contentId: formData.value.contentId,
-      contentName: formData.value.contentName,
+      content: formData.value.content,
     };
 
     if (editingMarker.value) {

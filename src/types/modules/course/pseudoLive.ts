@@ -15,10 +15,8 @@ export interface PseudoLiveMarker {
   duration: number;
   /** 关联内容类型（互斥单选） */
   contentType: MarkerContentType;
-  /** 关联的具体资源 id */
-  contentId?: string;
-  /** 关联资源名称 */
-  contentName?: string;
+  /** 关联的完整资源数据 */
+  content?: Record<string, any>;
 }
 
 /** 伪直播课程节配置 */

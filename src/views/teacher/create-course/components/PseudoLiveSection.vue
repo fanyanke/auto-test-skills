@@ -107,10 +107,10 @@
                   {{ opt.label }}
                 </ElButton>
               </div>
-              <div v-if="formData.contentName" class="flex items-center justify-between gap-2 h-8 mt-2">
+              <div v-if="formData.content" class="flex items-center justify-between gap-2 h-8 mt-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <img class="w-8 h-8 shrink-0" :src="contentIcon" alt="" />
-                  <span class="text-sm truncate">{{ formData.contentName }}</span>
+                  <span class="text-sm truncate">{{ formData.content.title }}</span>
                 </div>
                 <ElButton size="small" text type="danger" :icon="Delete" @click="clearContent" />
               </div>
@@ -240,6 +240,8 @@ const { selectedResource: storeSelectedResource } = storeToRefs(departmentStore)
 const selectResourceDialogRef = ref<InstanceType<typeof SelectSysResourceDialog> | null>(null);
 /** 当前选择的资源类型（用于弹窗标题和筛选） */
 const currentResourceType = ref('');
+/** 当前是否正在选择资源（防止其他实例消费） */
+const isSelectingResource = ref(false);
 
 /** 关联内容类型 → 系统资源类型映射 */
 const contentTypeToSysType: Record<MarkerContentType, string> = {
@@ -373,8 +375,7 @@ function handleMarkerClick(marker: PseudoLiveMarker) {
 
 /** 清除已选的关联内容 */
 function clearContent() {
-  formData.value.contentId = undefined;
-  formData.value.contentName = undefined;
+  formData.value.content = undefined;
 }
 
 /**
@@ -384,6 +385,7 @@ function clearContent() {
 function handleSelectResourceByType(type: MarkerContentType) {
   formData.value.contentType = type;
   currentResourceType.value = contentTypeToSysType[type];
+  isSelectingResource.value = true;
   nextTick(() => {
     selectResourceDialogRef.value?.changeDialogVisible(true);
   });
@@ -402,9 +404,10 @@ onMounted(() => {
 watch(
   () => storeSelectedResource.value,
   selected => {
-    if (selected?.length) {
+    if (selected?.length && isSelectingResource.value) {
       const resource = selected[0]!;
-      setContent(resource.id, (resource as any).title || '');
+      setContent(resource);
+      isSelectingResource.value = false;
       // 清空 store 中的选中项
       storeSelectedResource.value = [];
     }
