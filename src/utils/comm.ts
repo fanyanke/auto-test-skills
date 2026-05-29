@@ -316,7 +316,7 @@ async function checkUserIdentity() {
           if (departmentStore.courseFileList.length === 0) {
             await departmentStore.getCourseFileList();
           }
-          if (checkStudentActivation(groupListDetail[0])) {
+          if (checkStudentActivation(groupListDetail[0], true)) {
             return;
           }
         }
