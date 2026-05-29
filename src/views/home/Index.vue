@@ -15,9 +15,12 @@
     </div>
 
     <!-- 课程 -->
-    <div class="home-content main-center-width" :class="{
-     '!pb-14': !hasExam && papersList.length === 0
-    }">
+    <div
+      class="home-content main-center-width"
+      :class="{
+        '!pb-14': !hasExam && papersList.length === 0,
+      }"
+    >
       <div class="flex flex-col gap-8 course-layout">
         <div class="flex items-center justify-between title">
           <span class="text-50">课程</span>
@@ -51,7 +54,11 @@
               </div>
               <hr class="mb-6" />
               <div class="content">
-                <img class="mb-5 exam-cover" :src="examData?.examCategory.cover || ExamCover" alt="" />
+                <img
+                  class="mb-5 exam-cover"
+                  :src="examData?.examCategory.cover || ExamCover"
+                  alt=""
+                />
                 <div class="info">
                   <div class="flex items-center gap-2 mb-4 info-title">
                     <div class="h-6 px-2 text-sm custom-tag">
@@ -135,6 +142,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
+import { getUnifyToken } from '@/utils/storage';
 import { getQuestionBankPaging, checkProcess, getExamListService } from '@/api/modules/list';
 import type { MyExamItem } from '@/types/modules/api/exam';
 import { getHomeCourseService } from '@/api/modules/course';
@@ -172,7 +180,6 @@ import QuestionBankTrainingTimeIcon from '@/assets/images/home/icon/icon-创建�
 
 // 公共Icon图标，【更新时间--考试时长】
 import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
-
 
 const isDev = import.meta.env.DEV;
 
@@ -222,7 +229,13 @@ const gotoMoreClickMap = {
     ElMessage.warning('我的学习正在开发中，敬请期待');
   },
   '/moral-education': () => {
-    const url = import.meta.env.VITE_AIQP_BASE_URL;
+    // const token = getUnifyToken();
+    let url = import.meta.env.VITE_AIQP_BASE_URL;
+    // let url = 'http://localhost:288/aiqp/auth';
+    // if (token) {
+    //   const separator = url.includes('?') ? '&' : '?';
+    //   url = `${url}${separator}token=${token}`;
+    // }
     window.open(url);
   },
 };
@@ -340,7 +353,7 @@ function gotoMoreClickPathFunc(type: keyof typeof gotoMoreClickMap, repoId?: num
   gotoMoreClickMap[type]?.(repoId);
 }
 const getQuestionBankFun = () => {
-  getQuestionBankPaging(state.questionBankParams).then(resp => {
+  getQuestionBankPaging(state.questionBankParams).then((resp) => {
     if (resp.code === 0 && resp.data && resp.data.records) {
       papersList.value = resp.data.records;
     }
@@ -352,10 +365,7 @@ const getQuestionBankFun = () => {
  * 根据 startTime 筛选最近且未结束的考试
  */
 function getExamList() {
-  Promise.all([
-    getExamListService(1),
-    getExamListService(2),
-  ]).then(([formalResp, mockResp]) => {
+  Promise.all([getExamListService(1), getExamListService(2)]).then(([formalResp, mockResp]) => {
     const allExams: MyExamItem[] = [];
     if (formalResp.code === 0 && formalResp.data?.length) {
       allExams.push(...formalResp.data);
@@ -365,7 +375,7 @@ function getExamList() {
     }
 
     // 过滤掉已完成的考试（examStatus === 0 表示已考完）
-    const unfinished = allExams.filter(e => e.examStatus !== 0);
+    const unfinished = allExams.filter((e) => e.examStatus !== 0);
     if (!unfinished.length) {
       examData.value = null;
       return;
@@ -383,7 +393,7 @@ function getExamList() {
 
 // 获取训练状态
 const getCheckProcess = () => {
-  checkProcess().then(resp => {
+  checkProcess().then((resp) => {
     if (resp.code === 0 && resp.data) {
       trainData.value = resp.data;
     }
@@ -395,7 +405,7 @@ const conTrain = (repoId: number, mode: number) => {
 };
 
 function getHomeCourse() {
-  getHomeCourseService().then(resp => {
+  getHomeCourseService().then((resp) => {
     const { code, data, msg } = resp;
     if (code === 0 && data?.id) {
       const firstCourse = data;
@@ -403,11 +413,10 @@ function getHomeCourse() {
         courseStore.convertInterfaceToCourseInfo(firstCourse);
       }
     } else {
-      console.warn('获取首页课程失败: ', msg)
+      console.warn('获取首页课程失败: ', msg);
     }
-  })
+  });
 }
-
 
 onMounted(() => {
   getExamList();
