@@ -177,8 +177,9 @@ function showActivationPrompt(groupInfo?: any) {
  * - 已有正在授课且未进入的课堂时：先弹出询问确认弹窗
  * - 无待处理课堂时：直接弹出激活码弹窗
  * @param groupInfo - IM群组信息，用于激活成功后判断册次并跳转课堂
+ * @param skipDialog - 仅设置待进入课堂按钮，不弹激活码弹窗
  */
-function checkStudentActivation(groupInfo?: any) {
+function checkStudentActivation(groupInfo?: any, skipDialog = false) {
   if (!isStudent()) return false;
 
   const layoutStore = useLayoutStore();
@@ -188,14 +189,17 @@ function checkStudentActivation(groupInfo?: any) {
 
   // 已有正在授课且未进入的课堂，先弹出询问确认弹窗
   if (layoutStore.pendingClassInfo) {
+    if (skipDialog) return true;
     // 新传入的 groupInfo 优先，否则使用已有的待处理课堂信息展示
     showActivationPrompt(groupInfo || layoutStore.pendingClassInfo);
   } else {
-    // 无待处理课堂，直接弹出激活码弹窗
+    // 无待处理课堂，设置待进入课堂按钮
     layoutStore.pendingClassInfo = groupInfo || null;
-    nextTick(() => {
-      layoutStore.activeCodeDialogVisible = true;
-    });
+    if (!skipDialog) {
+      nextTick(() => {
+        layoutStore.activeCodeDialogVisible = true;
+      });
+    }
   }
   return true;
 }
