@@ -147,6 +147,7 @@ import { getQuestionBankPaging, checkProcess, getExamListService } from '@/api/m
 import type { MyExamItem } from '@/types/modules/api/exam';
 import { getHomeCourseService } from '@/api/modules/course';
 import { useCourseStore } from '@/stores';
+import useUserStore from '@/stores/user';
 
 import Course from '@/components/common/course/Index.vue';
 
@@ -185,6 +186,7 @@ const isDev = import.meta.env.DEV;
 
 const router = useRouter();
 const courseStore = useCourseStore();
+const userStore = useUserStore();
 
 // 暂时不开放的路由
 const notOpenRouteList = ['/mistake-book', '/my-learning'];
@@ -229,13 +231,14 @@ const gotoMoreClickMap = {
     ElMessage.warning('我的学习正在开发中，敬请期待');
   },
   '/moral-education': () => {
-    // const token = getUnifyToken();
+    const token = getUnifyToken();
+    const userSig = userStore.userInfo?.userSig;
     let url = import.meta.env.VITE_AIQP_BASE_URL;
     // let url = 'http://localhost:288/aiqp/auth';
-    // if (token) {
-    //   const separator = url.includes('?') ? '&' : '?';
-    //   url = `${url}${separator}token=${token}`;
-    // }
+    if (token && userSig) {
+      const separator = url.includes('?') ? '&' : '?';
+      url = `${url}${separator}token=${token}&userSig=${userSig}`;
+    }
     window.open(url);
   },
 };
