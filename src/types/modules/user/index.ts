@@ -151,6 +151,9 @@ interface UserInfo {
 
   /** 学习平台激活等级册次id */
   aiStudyGradeValueIds: string[];
+
+  /** 所有等级班级名称列表 */
+  finallyNameList: string[];
 }
 
 /**
