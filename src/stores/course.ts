@@ -218,7 +218,7 @@ export const useCourseStore = defineStore(
         userList: viewPermission.selectedRole,
         courseId: platformId,
         dirList,
-        state: 0,
+        state: 1,
         gradeArr: [platformId, ...courseLevel],
         isMust: false,
         personList: [],
