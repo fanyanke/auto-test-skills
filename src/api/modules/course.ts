@@ -49,7 +49,7 @@ function getCourseDetailService({
 }: {
   id: string;
 }): Promise<BaseResponse<CourseDetail | null>> {
-  return request.post('/xxkj/api/course/course/admin/detail', { id });
+  return request.post('/xxkj/api/course/course/study/detail', { id });
 }
 
 /**

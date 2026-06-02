@@ -31,6 +31,7 @@ import { useDepartmentStore } from '@/stores';
 import { saveCourseService } from '@/api';
 import type { ResourceType } from '@/types/modules/department';
 import { SysResourceType } from '@/utils/statusMap';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 
 const route = useRoute();
 const router = useRouter();
@@ -56,7 +57,7 @@ function nextStep() {
 }
 
 /**
- * 检测当前课件每一节是否为有效格式（一：资源列表不为空、二：至少有一个编创课件、）
+ * 检测当前课件每一节是否为有效格式（一：资源列表不为空、二：至少有一个编创课件或 PPT 课件）
  */
 function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceType[] }[] }[]) {
   return dirList.every(dir => {
@@ -68,13 +69,16 @@ function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceTy
 
     const fileList = children.map(item => item.fileList);
 
-    const hasBCFile = fileList.every(item =>
-      // 检测每一节是否包含至少一个编创课件
-      item.some(item => item.fileType === SysResourceType.BC),
+    const hasValidFile = fileList.every(item =>
+      // 检测每一节是否包含至少一个编创课件或 PPT 课件
+      item.some(
+        item =>
+          item.fileType === SysResourceType.BC || CompleteFileChecker.isPPTFile(item),
+      ),
     );
 
-    if (!hasBCFile) {
-      ElMessage.warning('每一节至少包含一个编创课件');
+    if (!hasValidFile) {
+      ElMessage.warning('每一节至少包含一个编创课件或PPT课件');
       return false;
     }
 

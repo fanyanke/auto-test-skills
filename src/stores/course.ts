@@ -5,6 +5,7 @@ import type { Chapter } from '@/types/modules/course';
 import type { BCResource, ResourceType } from '@/types/modules/department';
 import dayjs from 'dayjs';
 import { SysResourceType } from '@/utils/statusMap';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import { useDepartmentStore } from './department';
 
 type CourseInfo = {
@@ -396,6 +397,23 @@ export const useCourseStore = defineStore(
       );
     }
 
+    /**
+     * 查找当前课件中的 PPT 课件
+     * @param courseware 课件对象
+     */
+    function findPPTCourseware(courseware: any) {
+      // 确定 PPT 课件资源：可能是单个文件资源，也可能是包含 coursewareFile 的课件容器
+      // 需要同时判断 fileType 为 OFFICE 且文件扩展名为 ppt/pptx
+      const pptFile: any =
+        CompleteFileChecker.isPPTFile(courseware)
+          ? courseware
+          : courseware?.coursewareFile?.find(
+              (item: ResourceType) => CompleteFileChecker.isPPTFile(item),
+            );
+
+      return pptFile || undefined;
+    }
+
     return {
       courseList,
       courseInfo,
@@ -408,7 +426,7 @@ export const useCourseStore = defineStore(
       convertInterfaceToCourseInfo,
       resetCourseInfo,
       findBCCourseware,
-
+      findPPTCourseware,
     };
   },
   {

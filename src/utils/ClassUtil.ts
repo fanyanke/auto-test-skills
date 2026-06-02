@@ -381,6 +381,29 @@ export class ClassUtil {
   }
 
   /**
+   * 跳转到 PPT 课件备课模式
+   *
+   * @param resource - PPT 资源对象，包含 `dirId`、`fileId`、`fileUrl`
+   */
+  static gotoPPTPrepare(resource: any): void {
+    if (!resource?.fileId) {
+      ElMessage.warning('当前章节中缺少必要的PPT课件，无法进行备课');
+      return;
+    }
+
+    const params = new URLSearchParams();
+    if (resource.dirId) params.set('dirId', resource.dirId);
+    params.set('fileId', resource.fileId);
+    if (resource.fileUrl) params.set('fileUrl', resource.viewUrl);
+    params.set('viewType', ClassStatusEnum.PREPARE_CLASS);
+    params.set('showRes', '1');
+    params.set('ai', '1');
+
+    sessionStorage.setItem(StorageConst.XK_REDIRECT_URL_KEY, location.href);
+    location.href = `${location.origin}/view/ppt?${params.toString()}`;
+  }
+
+  /**
    * 跳转到编创课件（BC）授课模式
    * 业务层在获取新课堂信息后提供给此方法即可。
    *
@@ -418,6 +441,38 @@ export class ClassUtil {
     );
 
     this.gotoClass(option);
+  }
+
+  /**
+   * 跳转到 PPT 课件授课模式
+   *
+   * @param resource - PPT 资源对象，包含 `dirId`、`fileId`、`viewUrl`
+   * @param clazzId - 课堂 ID
+   * @param classNumber - 课堂号
+   */
+  static gotoPPTGiveClass(resource: any, clazzId: string, classNumber: string): void {
+    if (!resource?.fileId) {
+      if (isTeacher()) {
+        ElMessage.warning('当前章节中缺少必要的PPT课件，无法进行授课');
+      }
+      if (isStudent()) {
+        ElMessage.warning('进入课堂失败，请联系老师');
+      }
+      return;
+    }
+
+    const params = new URLSearchParams();
+    params.set('clazzId', clazzId);
+    params.set('classNumber', classNumber);
+    if (resource.dirId) params.set('dirId', resource.dirId);
+    params.set('fileId', resource.fileId);
+    if (resource.viewUrl) params.set('fileUrl', resource.viewUrl);
+    params.set('viewType', ClassStatusEnum.GIVE_CLASS);
+    params.set('showRes', '1');
+    params.set('ai', '1');
+
+    sessionStorage.setItem(StorageConst.XK_REDIRECT_URL_KEY, location.href);
+    location.href = `${location.origin}/view/ppt?${params.toString()}`;
   }
 
 
