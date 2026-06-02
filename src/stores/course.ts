@@ -159,10 +159,17 @@ export const useCourseStore = defineStore(
               return {
                 ...coursewareRest,
                 title: coursewareName,
-                fileList: (coursewareFile || []).map((file: any) => ({
-                  ...file,
-                  fileId: file.id || file.fileId,
-                })),
+                fileList: (coursewareFile || []).map((file: any) => {
+                  // 已有资源有 fileId，直接传递原数据
+                  if (file.fileId) return file;
+
+                  // 新增资源没有 fileId，用 id 作为 fileId，然后删除 id
+                  const { id, ...fileRest } = file;
+                  return {
+                    ...fileRest,
+                    ...(id ? { fileId: id } : {}),
+                  };
+                }),
               };
             }),
           };
@@ -195,10 +202,14 @@ export const useCourseStore = defineStore(
         title: chapter.chapterName,
         children: (chapter.coursewareList || []).map(courseware => ({
           title: courseware.coursewareName,
-          fileList: (courseware.coursewareFile || []).map(file => ({
-            ...file,
-            fileId: file.id || file.fileId,
-          })),
+          fileList: (courseware.coursewareFile || []).map(file => {
+            // 创建时没有 fileId，用 id 作为 fileId，然后删除 id
+            const { id, ...fileRest } = file;
+            return {
+              ...fileRest,
+              ...(id ? { fileId: id } : {}),
+            };
+          }),
         })),
       }));
 
@@ -218,7 +229,7 @@ export const useCourseStore = defineStore(
         userList: viewPermission.selectedRole,
         courseId: platformId,
         dirList,
-        state: 1,
+        state: 0,
         gradeArr: [platformId, ...courseLevel],
         isMust: false,
         personList: [],

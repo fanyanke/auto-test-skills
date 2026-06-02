@@ -254,10 +254,81 @@ import {
 } from '@/utils/statusMap';
 import { getUploadConfig, formatSize } from '@/utils/comm';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
-import { GetFileInfoService } from '@/api';
+import { GetFileInfoService, uploadCoursePPTService } from '@/api';
 import type { CustomResource } from '@/types/modules/department';
 
 const uploadConfig = getUploadConfig(onSuccess, onError, onExceed, beforeUpload, handleChange);
+
+/**
+ * 判断是否为 PPT 文件
+ */
+function isPPTFile(file: File): boolean {
+  const ext = CompleteFileChecker.getFileType(file.name).toLowerCase();
+  return ext === 'ppt' || ext === 'pptx';
+}
+
+/**
+ * 上传自定义资源前
+ */
+async function beforeUpload(file: UploadRawFile) {
+  // 是否通过
+  if (!CompleteFileChecker.isSupportedFileType(file.type)) {
+    ElMessage.warning('不支持的文件类型！');
+    return false;
+  }
+
+  // 检查文件大小，超出10M的文件不允许上传
+  if (file.size > 10 * 1024 * 1024) {
+    ElMessage.warning('文件大小超出限制，单文件最大为10M！');
+    return false;
+  }
+
+  // PPT 文件使用专用上传接口，阻止默认上传
+  if (isPPTFile(file)) {
+    uploadLoading.value = true;
+    totalFileCount.value++;
+    try {
+      const [gradeId = '', gradeValueId = ''] = courseInfo.value.courseLevel;
+      const res = await uploadCoursePPTService({
+        title: file.name,
+        file,
+        gradeId,
+        gradeValueId,
+      });
+      if (res.code === 0) {
+        currentCourseware.value?.coursewareFile.unshift({ id: null, ...res.data });
+        uploadSuccessCount.value++;
+      } else {
+        uploadFailedCount.value++;
+        ElMessage.error(res.msg || '上传失败');
+      }
+    } catch (err) {
+      uploadFailedCount.value++;
+      ElMessage.error('上传失败');
+    }
+    checkUploadFinished();
+    return false; // 阻止默认上传
+  }
+
+  uploadLoading.value = true;
+  totalFileCount.value++;
+  return true;
+}
+
+/**
+ * 检查上传是否全部完成，完成后重置 loading 状态
+ */
+function checkUploadFinished() {
+  const uploadFinished =
+    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
+  if (uploadFinished) {
+    ElMessage.success('上传成功！');
+    uploadLoading.value = false;
+    uploadSuccessCount.value = 0;
+    uploadFailedCount.value = 0;
+    totalFileCount.value = 0;
+  }
+}
 
 const departmentStore = useDepartmentStore();
 const { selectedResource: storeSelectedResource } = storeToRefs(departmentStore);
@@ -438,27 +509,6 @@ function onExceed() {
 }
 
 /**
- * 上传自定义资源前
- */
-function beforeUpload(file: UploadRawFile) {
-  // 是否通过
-  if (!CompleteFileChecker.isSupportedFileType(file.type)) {
-    ElMessage.warning('不支持的文件类型！');
-    return false;
-  }
-
-  // 检查文件大小，超出10M的文件不允许上传
-  if (file.size > 10 * 1024 * 1024) {
-    ElMessage.warning('文件大小超出限制，单文件最大为10M！');
-    return false;
-  }
-
-  uploadLoading.value = true;
-  totalFileCount.value++;
-  return true;
-}
-
-/**
  * 选择文件变化
  */
 function handleChange(_file: UploadFile, _fileList: UploadFiles) {}
@@ -501,17 +551,7 @@ async function onSuccess(response: any, file: UploadFile) {
     // GetFileInfoService 异常时仍需走完 finish 检查
   }
 
-  const uploadFinished =
-    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
-  // 如果全部上传成功 或 上传成功数量+失败数量=总数量 说明上传动作已结束
-  if (uploadFinished) {
-    ElMessage.success('上传成功！');
-    uploadLoading.value = false;
-    // 重置上传数量
-    uploadSuccessCount.value = 0;
-    uploadFailedCount.value = 0;
-    totalFileCount.value = 0;
-  }
+  checkUploadFinished();
 }
 
 /**
@@ -521,15 +561,7 @@ async function onSuccess(response: any, file: UploadFile) {
 function onError(error: any, file: UploadFile) {
   uploadFailedCount.value++;
   ElMessage.error(`${file.name} ${error || '上传失败'}`);
-  const uploadFinished =
-    uploadSuccessCount.value + uploadFailedCount.value === totalFileCount.value;
-  if (uploadFinished) {
-    uploadLoading.value = false;
-    // 重置上传数量
-    uploadSuccessCount.value = 0;
-    uploadFailedCount.value = 0;
-    totalFileCount.value = 0;
-  }
+  checkUploadFinished();
 }
 
 /**
