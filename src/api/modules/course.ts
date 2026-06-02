@@ -198,6 +198,17 @@ function getHomeCourseService(): Promise<BaseResponse<CourseDetail>> {
 }
 
 /**
+ * 分享课程给其他教师
+ * @param params { courseId, teacherAccounts }
+ */
+function shareCourseService(params: {
+  courseId: string;
+  teacherAccounts: string[];
+}): Promise<BaseResponse<null>> {
+  return request.post('/xxkj/api/course/course/share', params);
+}
+
+/**
  * 获取实验任务单详情
  */
 function getExperimentTaskListDetail(fileId: string): Promise<ExperimentTaskListDetailType> {
@@ -227,4 +238,5 @@ export {
   getCourseReviewService,
   getHomeCourseService,
   getExperimentTaskListDetail,
+  shareCourseService,
 };

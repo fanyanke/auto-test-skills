@@ -110,7 +110,7 @@
         <div class="flex flex-col w-full gap-4 view-permission-layout">
           <ElRadioGroup v-model="formState.viewPermission.radioVal">
             <ElRadio :value="1">完全公开</ElRadio>
-            <!-- <ElRadio :value="3">部分学员</ElRadio> -->
+            <ElRadio :value="3">部分学员</ElRadio>
           </ElRadioGroup>
 
           <DepartmentRoleSelector v-show="formState.viewPermission.radioVal === 3" />
@@ -266,7 +266,7 @@ onMounted(async () => {
   if (route.params.id) {
     const id = route.params.id as string;
     getCourseDetailService({ id })
-      .then(res => {
+      .then((res) => {
         if (res.code === 0) {
           if (res.data) {
             courseStore.convertInterfaceToCourseInfo(res.data);
