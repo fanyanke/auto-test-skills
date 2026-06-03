@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { StoreConst } from '@/utils/Const';
 import { getAiToolsService } from '@/api/modules/list';
 import type { AIToolItem } from '@/types/modules/list';
+import dayjs from 'dayjs';
 
 const useListStore = defineStore(StoreConst.PREFIX + 'list', () => {
   /**
@@ -14,15 +15,12 @@ const useListStore = defineStore(StoreConst.PREFIX + 'list', () => {
   }
 
   function fetchAiTools() {
-    getAiToolsService().then(resp => {
-      if (resp.code === 0 && resp.data && resp.data.subjectTools) {
-        setAiToolsList(resp.data.subjectTools);
+    getAiToolsService(dayjs().valueOf().toString()).then((resp) => {
+      if (resp.code === 0 && resp.data && resp.data.records) {
+        setAiToolsList(resp.data.records);
       }
     });
   }
-
-  // 初始化加载
-  fetchAiTools();
 
   return {
     aiToolsList,

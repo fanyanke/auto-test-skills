@@ -28,7 +28,6 @@
       <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory" required>
         <ElRadioGroup v-model="formState.courseCategory">
           <ElRadio :value="1">官方课程</ElRadio>
-          <ElRadio :value="2">个人课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="授课形式：" prop="courseType">
@@ -112,7 +111,7 @@
         <div class="flex flex-col w-full gap-4 view-permission-layout">
           <ElRadioGroup v-model="formState.viewPermission.radioVal">
             <ElRadio :value="1">完全公开</ElRadio>
-            <!-- <ElRadio :value="3">部分学员</ElRadio> -->
+            <ElRadio :value="3">部分学员</ElRadio>
           </ElRadioGroup>
 
           <DepartmentRoleSelector v-show="formState.viewPermission.radioVal === 3" />
@@ -255,6 +254,11 @@ function handlePersonClose(person: { userId: string; realName: string }) {
 }
 
 onMounted(async () => {
+  // 管理员默认选中官方课程
+  if (isAdmin() && !route.params.id) {
+    formState.value.courseCategory = 1;
+  }
+
   // 确保课程等级数据已加载
   if (courseFileList.value.length === 0) {
     await departmentStore.getCourseFileList();
@@ -263,7 +267,7 @@ onMounted(async () => {
   if (route.params.id) {
     const id = route.params.id as string;
     getCourseDetailService({ id })
-      .then(res => {
+      .then((res) => {
         if (res.code === 0) {
           if (res.data) {
             courseStore.convertInterfaceToCourseInfo(res.data);

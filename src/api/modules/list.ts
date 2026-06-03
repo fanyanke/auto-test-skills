@@ -7,8 +7,16 @@ import { request } from '../request';
 /**
  * 获取ai工具列表
  */
-function getAiToolsService() {
-  return request.post('/xxkj/api/ai/subjectTool/list', {});
+function getAiToolsService(t: string) {
+  return request.post('/xxkj/api/course/file/subjectToolPaging', {
+    current: 1,
+    size: 500,
+    params: {
+      catId: '',
+      fileType: '66',
+    },
+    t,
+  });
 }
 
 // 获取题库训练列表

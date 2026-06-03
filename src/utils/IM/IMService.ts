@@ -118,22 +118,33 @@ class IMService {
 
     const firstMsg = data[0];
 
-    if (
-      firstMsg &&
-      firstMsg.to &&
-      firstMsg.conversationType === this.TIM.TYPES.CONV_GROUP
-    ) {
+    if (firstMsg && firstMsg.to && firstMsg.conversationType === this.TIM.TYPES.CONV_GROUP) {
+      const layoutStore = useLayoutStore();
+
       // 检测下课消息：payload.text 中 type 为 "下课"
       try {
         const payload = JSON.parse(firstMsg.payload?.text || '{}');
         if (payload.type === '下课') {
           // 下课消息，清除待处理课堂信息并隐藏悬浮按钮
-          const layoutStore = useLayoutStore();
           layoutStore.pendingClassInfo = null;
           return;
         }
       } catch {
         // 非 JSON 或无 payload，忽略
+      }
+
+      // 学生已有待进入课堂，无需再次校验弹窗
+      if (layoutStore.pendingClassInfo) return;
+
+      // 随堂练消息不触发入课弹窗
+      try {
+        const introStr = firstMsg.payload?.newGroupProfile?.introduction;
+        if (introStr) {
+          const introduction = JSON.parse(introStr);
+          if (introduction.msgType === '随堂练') return;
+        }
+      } catch {
+        // 解析失败，忽略
       }
 
       // 收到消息代表老师发起授课，自动尝试获取群详情并跳转

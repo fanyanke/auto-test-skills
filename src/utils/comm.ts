@@ -250,6 +250,21 @@ function getFileViewUrl(file: ResourceType): string {
       Url = IFRAME_SRC.LXT_BASE_URL(file.fileId!);
       break;
 
+    case SysResourceType.OFFICE:
+      // 仅 PPT 文件使用专用预览地址，其他 OFFICE 文件使用默认地址
+      if (CompleteFileChecker.isPPTFile(file)) {
+        const pptParams = new URLSearchParams();
+        const fileWithDirId = file as any;
+        if (fileWithDirId.dirId) pptParams.set('dirId', fileWithDirId.dirId);
+        if (file.fileId) pptParams.set('fileId', file.fileId);
+        if (fileUrl) pptParams.set('fileUrl', viewUrl);
+        pptParams.set('viewType', 'prepareClass');
+        pptParams.set('closeResource', 'true');
+        Url = `/view/ppt?${pptParams.toString()}`;
+      } else {
+        Url = formatUrl(viewUrl || fileUrl);
+      }
+      break;
     default:
       // 其他类型（PDF, Audio, Video, Image, Office 等）统由 viewUrl 或 fileUrl 处理
       Url = formatUrl(viewUrl || fileUrl);
@@ -316,7 +331,7 @@ async function checkUserIdentity() {
           if (departmentStore.courseFileList.length === 0) {
             await departmentStore.getCourseFileList();
           }
-          if (checkStudentActivation(groupListDetail[0])) {
+          if (checkStudentActivation(groupListDetail[0], true)) {
             return;
           }
         }

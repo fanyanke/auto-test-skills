@@ -49,7 +49,7 @@ function getCourseDetailService({
 }: {
   id: string;
 }): Promise<BaseResponse<CourseDetail | null>> {
-  return request.post('/xxkj/api/course/course/admin/detail', { id });
+  return request.post('/xxkj/api/course/course/study/detail', { id });
 }
 
 /**
@@ -198,10 +198,36 @@ function getHomeCourseService(): Promise<BaseResponse<CourseDetail>> {
 }
 
 /**
+ * 分享课程给其他教师
+ * @param params { courseId, teacherAccounts }
+ */
+function shareCourseService(params: {
+  courseId: string;
+  teacherAccounts: string[];
+}): Promise<BaseResponse<null>> {
+  return request.post('/xxkj/api/course/course/share', params);
+}
+
+/**
  * 获取实验任务单详情
  */
 function getExperimentTaskListDetail(fileId: string): Promise<ExperimentTaskListDetailType> {
   return request.post(`/xxkj/api/xxkj/course/findCourseFileById?fileId=${fileId}`);
+}
+
+/**
+ * 课程管理上传 ppt
+ * @param params { title, file, gradeId, gradeValueId }
+ */
+function uploadCoursePPTService(params: {
+  title: string;
+  file: File;
+  gradeId: string;
+  gradeValueId: string;
+}): Promise<BaseResponse<any>> {
+  return request.post('/xxkj/api/xxkj/course/uploadCourse/ppt', params, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
 }
 
 export {
@@ -227,4 +253,6 @@ export {
   getCourseReviewService,
   getHomeCourseService,
   getExperimentTaskListDetail,
+  shareCourseService,
+  uploadCoursePPTService,
 };

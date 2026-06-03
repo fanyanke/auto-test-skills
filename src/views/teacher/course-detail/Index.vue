@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full p-6 bg-white teacher-course-detail-layout rounded-2xl">
+  <div v-loading="loading" class="w-full p-6 bg-white teacher-course-detail-layout rounded-2xl">
     <CoursePage @goto-give="handleGotoGive"> </CoursePage>
 
     <ElDialog
@@ -215,18 +215,22 @@ async function startLesson() {
     return;
   }
 
+  // 判断是否为 PPT 课件
+  const pptCourseware = courseStore.findPPTCourseware(currentCourseware.value);
   const BCCourseware = courseStore.findBCCourseware(currentCourseware.value);
-  if (!BCCourseware) {
+
+  if (!pptCourseware && !BCCourseware) {
     ElMessage.error('课件格式不支持授课');
     return;
   }
 
   startLessonLoading.value = true;
   try {
-    // 发起开始授课请求
+    // 发起开始授课请求，使用 BC 课件或 PPT 课件的 ID
+    const coursewareId = BCCourseware?.id || pptCourseware?.id;
     const resp = await startClazzService({
       classNumber: classNumber.value,
-      courseRefFileId: BCCourseware.id,
+      courseRefFileId: coursewareId,
       departId: selectedClass.value,
       hand: allowHandUp.value,
       practice: allowScreenLock.value,
@@ -236,7 +240,11 @@ async function startLesson() {
       // 成功
       ElMessage.success('进入课堂中，请稍候');
       setTimeout(() => {
-        ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
+        if (pptCourseware) {
+          ClassUtil.gotoPPTGiveClass(pptCourseware, resp.data as string, classNumber.value ?? '');
+        } else {
+          ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
+        }
       }, 1000);
     } else {
       // 失败
@@ -313,7 +321,13 @@ async function handleGotoGive(courseware: ResourceType) {
       .catch((action: 'close' | 'cancel') => {
         // 点击取消按钮回到课堂
         if (action === 'cancel') {
-          ClassUtil.gotoBCGiveClass(resp.data, resp.data?.id, resp.data?.classNumber ?? '');
+          // 判断是否为 PPT 课件
+          const pptCourseware = courseStore.findPPTCourseware(courseware);
+          if (pptCourseware) {
+            ClassUtil.gotoPPTGiveClass(resp.data, resp.data?.id, resp.data?.classNumber ?? '');
+          } else {
+            ClassUtil.gotoBCGiveClass(resp.data, resp.data?.id, resp.data?.classNumber ?? '');
+          }
         }
       });
   } else {

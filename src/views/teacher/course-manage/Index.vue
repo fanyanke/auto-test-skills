@@ -12,12 +12,7 @@
             <span>创建课程</span>
           </ElButton>
           <div class="filter-layout flex gap-4">
-            <ElSelect
-              clearable
-              class="!w-40 !h-8"
-              v-model="levelFilter"
-              placeholder="等级筛选"
-            >
+            <ElSelect clearable class="!w-40 !h-8" v-model="levelFilter" placeholder="等级筛选">
               <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.title">
                 {{ level.title }}
               </ElOption>
@@ -61,12 +56,20 @@
             </div>
             <div class="relative flex flex-col gap-2 info-layout">
               <div class="flex gap-2 title-layout">
-                <ElTag class="!border-0 !rounded-md" :style="{ backgroundColor: 'var(--bg-tagBg)' }">
+                <ElTag
+                  class="!border-0 !rounded-md"
+                  :style="{ backgroundColor: 'var(--bg-tagBg)' }"
+                >
                   {{ course.periods || 0 }}课时
                 </ElTag>
                 <span class="title">{{ course.title }}</span>
               </div>
-              <div class="time text-200" :class="{ 'has-control': course.courseCategory !== 1 || isAdmin() }">更新时间：{{ course.updateTime }}</div>
+              <div
+                class="time text-200"
+                :class="{ 'has-control': course.courseCategory !== 1 || isAdmin() }"
+              >
+                更新时间：{{ course.updateTime }}
+              </div>
 
               <div
                 v-if="course.courseCategory !== 1 || isAdmin()"
@@ -80,19 +83,24 @@
                   {{ course.state === 0 ? '取消发布' : '发布' }}
                 </div>
                 <div class="flex items-center gap-2 text-xl right">
+                  <ElTooltip content="编辑">
+                    <span class="cursor-pointer" @click="getCourseDetail(course.id!, 'edit')"
+                      ><ElIcon> <Edit /> </ElIcon
+                    ></span>
+                  </ElTooltip>
                   <ElTooltip content="复制">
                     <span class="cursor-pointer" @click="copyCourse(course.id!)"
                       ><ElIcon> <CopyDocument /> </ElIcon
                     ></span>
                   </ElTooltip>
+                  <ElTooltip content="分享">
+                    <span class="cursor-pointer" @click="openShareDialog(course)"
+                      ><ElIcon> <Share /> </ElIcon
+                    ></span>
+                  </ElTooltip>
                   <ElTooltip content="删除">
                     <span class="cursor-pointer" @click="deleteCourse(course.id!)"
                       ><ElIcon> <Delete /> </ElIcon
-                    ></span>
-                  </ElTooltip>
-                  <ElTooltip content="编辑">
-                    <span class="cursor-pointer" @click="getCourseDetail(course.id!, 'edit')"
-                      ><ElIcon> <Edit /> </ElIcon
                     ></span>
                   </ElTooltip>
                 </div>
@@ -116,12 +124,34 @@
       </div>
       <RouterView v-else />
     </div>
+
+    <!-- 分享课程弹窗 -->
+    <ElDialog
+      v-model="shareDialogVisible"
+      title="分享课程"
+      width="480px"
+      align-center
+      :close-on-click-modal="false"
+      class="share-dialog"
+    >
+      <ElForm ref="shareFormRef" :model="shareForm" :rules="shareFormRules" label-position="top">
+        <ElFormItem label="教师账号" prop="teacherAccount" required>
+          <ElInput v-model="shareForm.teacherAccount" placeholder="请输入教师账号，多个以逗号分隔" clearable />
+        </ElFormItem>
+      </ElForm>
+      <template #footer>
+        <ElButton @click="shareDialogVisible = false">取消</ElButton>
+        <ElButton type="primary" :loading="shareLoading" @click="handleShareCourse">
+          确定分享
+        </ElButton>
+      </template>
+    </ElDialog>
   </div>
 </template>
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { useRoute, useRouter } from 'vue-router';
-import { CopyDocument, Delete, Edit, Lock, Unlock } from '@element-plus/icons-vue';
+import { CopyDocument, Delete, Edit, Lock, Share, Unlock } from '@element-plus/icons-vue';
 import TeacherRouteBreadcrumb from '@/components/common/teacher-route-breadcrumb/Index.vue';
 import {
   getCourseListService,
@@ -129,6 +159,7 @@ import {
   copyCourseService,
   deleteCourseService,
   updateCourseStateService,
+  shareCourseService,
 } from '@/api';
 import { useCourseStore, useLayoutStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
@@ -144,9 +175,8 @@ const courseCategoryOptions = [
   {
     id: 1,
     title: '官方课程',
-  }
+  },
 ];
-
 
 const courseStore = useCourseStore();
 const layoutStore = useLayoutStore();
@@ -179,12 +209,12 @@ const courseListComputed = computed(() => {
 
   // 按等级筛选
   if (levelFilter.value) {
-    list = list.filter(course => course.grade === levelFilter.value);
+    list = list.filter((course) => course.grade === levelFilter.value);
   }
 
   // 按分类筛选
   if (courseCategory.value) {
-    list = list.filter(course => course.courseCategory === courseCategory.value);
+    list = list.filter((course) => course.courseCategory === courseCategory.value);
   }
 
   return list;
@@ -193,7 +223,7 @@ const courseListComputed = computed(() => {
 // 监听路由变化
 watch(
   () => route.name,
-  newName => {
+  (newName) => {
     // 当路由回到课程管理主页时，重新获取列表
     if (newName === 'CourseManage') {
       getList();
@@ -213,7 +243,7 @@ function handleCreateCourse() {
 function getList() {
   loading.value = true;
   getCourseListService(params)
-    .then(res => {
+    .then((res) => {
       if (res.code === 0) {
         courseList.value = res.data?.records || [];
         total.value = res.data?.total || 0;
@@ -256,7 +286,7 @@ function copyCourse(id: string) {
 
     // 发起请求
     copyCourseService(id)
-      .then(res => {
+      .then((res) => {
         if (res.code === 0) {
           getList();
           nextTick(() => {
@@ -279,7 +309,7 @@ function updateCourseState(course: CourseDetail) {
     const { state } = course;
     loading.value = true;
     updateCourseStateService(course.id)
-      .then(res => {
+      .then((res) => {
         if (res.code === 0) {
           const msg = state ? '发布成功' : '取消发布成功';
           ElMessage.success(msg);
@@ -305,7 +335,7 @@ function deleteCourse(id: string) {
       loading.value = true;
 
       deleteCourseService([id])
-        .then(res => {
+        .then((res) => {
           if (res.code === 0) {
             ElMessage.success('删除成功');
             getList();
@@ -318,15 +348,84 @@ function deleteCourse(id: string) {
     .catch(() => {});
 }
 
+// 分享课程相关状态
+const shareDialogVisible = ref(false);
+const shareLoading = ref(false);
+const shareFormRef = ref();
+const shareFormRules = {
+  teacherAccount: [
+    {
+      required: true,
+      validator: (_rule: any, value: string, callback: any) => {
+        const accounts = value
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (accounts.length === 0) {
+          callback(new Error('请输入教师账号'));
+        } else {
+          callback();
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+};
+const shareForm = reactive({
+  courseId: '',
+  courseTitle: '',
+  teacherAccount: '',
+});
+
+/**
+ * 打开分享弹窗
+ */
+function openShareDialog(course: CourseDetail) {
+  shareForm.courseId = course.id || '';
+  shareForm.courseTitle = course.title || '';
+  shareForm.teacherAccount = '';
+  shareFormRef.value?.resetFields();
+  shareDialogVisible.value = true;
+}
+
+/**
+ * 确认分享课程
+ */
+async function handleShareCourse() {
+  const valid = await shareFormRef.value?.validate().catch(() => false);
+  if (!valid) return;
+  shareLoading.value = true;
+  const teacherAccounts = shareForm.teacherAccount
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  shareCourseService({
+    courseId: shareForm.courseId,
+    teacherAccounts,
+  })
+    .then((res) => {
+      if (res.code === 0) {
+        ElMessage.success(res.msg || '分享成功');
+        shareDialogVisible.value = false;
+      }
+    })
+    .finally(() => {
+      shareLoading.value = false;
+    });
+}
+
 onMounted(() => {});
 
 // 激活成功后刷新课程列表
-watch(() => layoutStore.activationSuccess, val => {
-  if (val) {
-    getList();
-    layoutStore.activationSuccess = false;
-  }
-});
+watch(
+  () => layoutStore.activationSuccess,
+  (val) => {
+    if (val) {
+      getList();
+      layoutStore.activationSuccess = false;
+    }
+  },
+);
 </script>
 <style scoped lang="scss">
 .teacher-course-manage-layout {
