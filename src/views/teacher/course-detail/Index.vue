@@ -141,6 +141,8 @@ import { copyTextToClipboard, asyncPriority } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { isAdmin, isTeacher } from '@/utils';
 import { imService } from '@/utils/IM/IMService';
+import { SysResourceType } from '@/utils/statusMap';
+import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { ResourceType } from '@/types/modules/department';
 import type { ChildrenType } from '@/types/modules/api/course';
 import DefaultCourseCover from '@/assets/images/course/课程封面@2x.png';
@@ -215,22 +217,22 @@ async function startLesson() {
     return;
   }
 
-  // 判断是否为 PPT 课件
-  const pptCourseware = courseStore.findPPTCourseware(currentCourseware.value);
-  const BCCourseware = courseStore.findBCCourseware(currentCourseware.value);
+  // currentCourseware 已经是用户选中的具体资源（BC 或 PPT）
+  const selectedResource = currentCourseware.value;
+  const isPPT = CompleteFileChecker.isPPTFile(selectedResource);
+  const isBC = selectedResource.fileType === SysResourceType.BC;
 
-  if (!pptCourseware && !BCCourseware) {
+  if (!isPPT && !isBC) {
     ElMessage.error('课件格式不支持授课');
     return;
   }
 
   startLessonLoading.value = true;
   try {
-    // 发起开始授课请求，使用 BC 课件或 PPT 课件的 ID
-    const coursewareId = BCCourseware?.id || pptCourseware?.id;
+    // 发起开始授课请求
     const resp = await startClazzService({
       classNumber: classNumber.value,
-      courseRefFileId: coursewareId,
+      courseRefFileId: selectedResource.id || '',
       departId: selectedClass.value,
       hand: allowHandUp.value,
       practice: allowScreenLock.value,
@@ -240,10 +242,10 @@ async function startLesson() {
       // 成功
       ElMessage.success('进入课堂中，请稍候');
       setTimeout(() => {
-        if (pptCourseware) {
-          ClassUtil.gotoPPTGiveClass(pptCourseware, resp.data as string, classNumber.value ?? '');
+        if (isPPT) {
+          ClassUtil.gotoPPTGiveClass(selectedResource, resp.data as string, classNumber.value ?? '');
         } else {
-          ClassUtil.gotoBCGiveClass(BCCourseware, resp.data as string, classNumber.value ?? '');
+          ClassUtil.gotoBCGiveClass(selectedResource, resp.data as string, classNumber.value ?? '');
         }
       }, 1000);
     } else {
