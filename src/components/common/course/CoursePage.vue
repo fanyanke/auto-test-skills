@@ -253,7 +253,7 @@ function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
     selectResourceItem.value &&
     courseware.coursewareFile?.some(f => f.id === selectResourceItem.value?.id);
 
-  // 如果当前选中的资源属于当前课件，优先使用当前选中的资源
+  // 如果当前选中的资源属于当前课件
   if (isCurrentCourseware && selectResourceItem.value) {
     const selected = selectResourceItem.value;
 
@@ -273,22 +273,22 @@ function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
     }
   }
 
-  // 当前选中的不是有效课件类型，按顺序查找第一个有效资源
+  // 当前选中的资源不属于当前课件，按顺序查找第一个有效资源
+  const bcCourseware = courseStore.findBCCourseware(courseware);
+  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+
+  if (isBCCourseware) {
+    ClassUtil.gotoBCPrepare(isBCCourseware);
+    return;
+  }
+
   const pptCourseware = courseStore.findPPTCourseware(courseware);
   if (pptCourseware) {
     ClassUtil.gotoPPTPrepare(pptCourseware);
     return;
   }
 
-  const bcCourseware = courseStore.findBCCourseware(courseware);
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
-
-  if (!isBCCourseware) {
-    ElMessage.warning('当前章节中缺少必要的课件，无法进行备课');
-    return;
-  }
-
-  ClassUtil.gotoBCPrepare(isBCCourseware);
+  ElMessage.warning('当前章节中缺少必要的课件，无法进行备课');
 }
 
 /**
@@ -305,7 +305,7 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
     selectResourceItem.value &&
     courseware.coursewareFile?.some(f => f.id === selectResourceItem.value?.id);
 
-  // 如果当前选中的资源属于当前课件，优先使用当前选中的资源
+  // 如果当前选中的资源属于当前课件
   if (isCurrentCourseware && selectResourceItem.value) {
     const selected = selectResourceItem.value;
 
@@ -313,34 +313,34 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
     if (selected.fileType === SysResourceType.BC) {
       const isBCCourseware = BCCoursewareList.value.find(item => item.id === selected.id);
       if (isBCCourseware) {
-        emit('gotoGive', courseware);
+        emit('gotoGive', isBCCourseware);
         return;
       }
     }
 
     // 如果当前选中的是 PPT 课件，直接使用
     if (CompleteFileChecker.isPPTFile(selected)) {
-      emit('gotoGive', courseware);
+      emit('gotoGive', selected);
       return;
     }
   }
 
-  // 当前选中的不是有效课件类型，按顺序查找第一个有效资源
+  // 当前选中的资源不属于当前课件，按顺序查找第一个有效资源
+  const bcCourseware = courseStore.findBCCourseware(courseware);
+  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+
+  if (isBCCourseware) {
+    emit('gotoGive', isBCCourseware);
+    return;
+  }
+
   const pptCourseware = courseStore.findPPTCourseware(courseware);
   if (pptCourseware) {
     emit('gotoGive', pptCourseware);
     return;
   }
 
-  const bcCourseware = courseStore.findBCCourseware(courseware);
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
-
-  if (!isBCCourseware) {
-    ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
-    return;
-  }
-
-  emit('gotoGive', isBCCourseware);
+  ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
 }
 
 onMounted(() => {});
