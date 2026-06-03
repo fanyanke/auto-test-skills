@@ -326,21 +326,23 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
   }
 
   // 当前选中的不是有效课件类型，按顺序查找第一个有效资源
+  // 优先查找编创课件
+  const bcCourseware = courseStore.findBCCourseware(courseware);
+  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+
+  if (isBCCourseware) {
+    emit('gotoGive', courseware);
+    return;
+  }
+
+  // 其次查找 PPT 课件
   const pptCourseware = courseStore.findPPTCourseware(courseware);
   if (pptCourseware) {
     emit('gotoGive', pptCourseware);
     return;
   }
 
-  const bcCourseware = courseStore.findBCCourseware(courseware);
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
-
-  if (!isBCCourseware) {
-    ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
-    return;
-  }
-
-  emit('gotoGive', isBCCourseware);
+  ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
 }
 
 onMounted(() => {});
