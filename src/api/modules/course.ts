@@ -49,7 +49,7 @@ function getCourseDetailService({
 }: {
   id: string;
 }): Promise<BaseResponse<CourseDetail | null>> {
-  return request.post('/xxkj/api/course/course/admin/detail', { id });
+  return request.post('/xxkj/api/course/course/study/detail', { id });
 }
 
 /**
@@ -215,6 +215,21 @@ function getExperimentTaskListDetail(fileId: string): Promise<ExperimentTaskList
   return request.post(`/xxkj/api/xxkj/course/findCourseFileById?fileId=${fileId}`);
 }
 
+/**
+ * 课程管理上传 ppt
+ * @param params { title, file, gradeId, gradeValueId }
+ */
+function uploadCoursePPTService(params: {
+  title: string;
+  file: File;
+  gradeId: string;
+  gradeValueId: string;
+}): Promise<BaseResponse<any>> {
+  return request.post('/xxkj/api/xxkj/course/uploadCourse/ppt', params, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+}
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -239,4 +254,5 @@ export {
   getHomeCourseService,
   getExperimentTaskListDetail,
   shareCourseService,
+  uploadCoursePPTService,
 };

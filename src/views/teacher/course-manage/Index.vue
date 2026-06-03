@@ -83,24 +83,24 @@
                   {{ course.state === 0 ? '取消发布' : '发布' }}
                 </div>
                 <div class="flex items-center gap-2 text-xl right">
-                  <ElTooltip content="复制">
-                    <span class="cursor-pointer" @click="copyCourse(course.id!)"
-                      ><ElIcon> <CopyDocument /> </ElIcon
-                    ></span>
-                  </ElTooltip>
-                  <ElTooltip content="删除">
-                    <span class="cursor-pointer" @click="deleteCourse(course.id!)"
-                      ><ElIcon> <Delete /> </ElIcon
-                    ></span>
-                  </ElTooltip>
                   <ElTooltip content="编辑">
                     <span class="cursor-pointer" @click="getCourseDetail(course.id!, 'edit')"
                       ><ElIcon> <Edit /> </ElIcon
                     ></span>
                   </ElTooltip>
+                  <ElTooltip content="复制">
+                    <span class="cursor-pointer" @click="copyCourse(course.id!)"
+                      ><ElIcon> <CopyDocument /> </ElIcon
+                    ></span>
+                  </ElTooltip>
                   <ElTooltip content="分享">
                     <span class="cursor-pointer" @click="openShareDialog(course)"
                       ><ElIcon> <Share /> </ElIcon
+                    ></span>
+                  </ElTooltip>
+                  <ElTooltip content="删除">
+                    <span class="cursor-pointer" @click="deleteCourse(course.id!)"
+                      ><ElIcon> <Delete /> </ElIcon
                     ></span>
                   </ElTooltip>
                 </div>

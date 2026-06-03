@@ -68,7 +68,12 @@
             class="flex"
           >
             <span class="left text-right text-200 text-lg">{{ key + '：' }}</span>
-            <span class="right text-left text-50 text-xl">{{ value }}</span>
+            <div class="right text-left text-50 text-xl">
+              <template v-if="Array.isArray(value)">
+                <div v-for="(item, index) in value" :key="index" class="mb-2">{{ item }}</div>
+              </template>
+              <template v-else>{{ value }}</template>
+            </div>
           </div>
         </div>
 
@@ -178,10 +183,9 @@ const {
   roles,
   city,
   school,
-  clazzName,
   province,
   county,
-  grade,
+  finallyNameList,
 } = userFromLocal ?? {};
 
 const teacherSchools = computed(() => localUserInfo.value?.teacherSchools ?? []);
@@ -209,7 +213,7 @@ const userInfo = ref<{ [key: string]: string }>({
 });
 
 if (isStudent()) {
-  userInfo.value['班级'] = [grade, clazzName].filter(Boolean).join('') || '暂未进入班级';
+  userInfo.value['等级班级'] = finallyNameList?.length ? finallyNameList : ['暂未进入班级'];
 }
 
 const activeMenu = ref('account');

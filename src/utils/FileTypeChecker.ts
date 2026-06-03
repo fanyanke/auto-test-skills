@@ -307,4 +307,19 @@ export class CompleteFileChecker {
 
     return { yes: false, type: '', ext };
   }
+
+  /**
+   * 判断资源是否为 PPT 文件
+   * @param resource 资源对象，包含 fileType 和 fileUrl/title
+   * @returns 是否为 PPT 文件
+   */
+  public static isPPTFile(resource: any): boolean {
+    if (!resource) return false;
+    // 必须是 OFFICE 类型
+    if (resource.fileType !== SysResourceType.OFFICE) return false;
+    // 检查文件扩展名是否为 ppt 或 pptx
+    const fileName = resource.fileUrl || resource.title || '';
+    const ext = fileName.split('.').pop()?.toLowerCase();
+    return ext === 'ppt' || ext === 'pptx';
+  }
 }
