@@ -174,8 +174,8 @@ const selectResourceIndex = ref(0);
 const searchKey = ref('');
 
 const hasData = computed(() => {
-  return coursewareInfo.value.some(chapter =>
-    chapter.coursewareList?.some(cw => cw.coursewareFile?.length > 0),
+  return coursewareInfo.value.some((chapter) =>
+    chapter.coursewareList?.some((cw) => cw.coursewareFile?.length > 0),
   );
 });
 
@@ -183,9 +183,9 @@ const hasData = computed(() => {
  * 展平后的课件列表 (所有的节)
  */
 const flatCoursewareList = computed(() => {
-  const list = coursewareInfo.value.flatMap(chapter => chapter.coursewareList);
+  const list = coursewareInfo.value.flatMap((chapter) => chapter.coursewareList);
   if (!searchKey.value) return list;
-  return list.filter(cw =>
+  return list.filter((cw) =>
     cw.coursewareName.toLowerCase().includes(searchKey.value.toLowerCase().trim()),
   );
 });
@@ -195,7 +195,7 @@ const selectResourceItem = computed<ResourceType | undefined>(() => {
   if (!activeName.value) return undefined;
 
   // 找到当前选中的课件
-  const courseware = flatCoursewareList.value.find(cw => cw.coursewareName === activeName.value);
+  const courseware = flatCoursewareList.value.find((cw) => cw.coursewareName === activeName.value);
   if (courseware) {
     // 确保索引在有效范围内
     if (
@@ -211,7 +211,7 @@ const selectResourceItem = computed<ResourceType | undefined>(() => {
 
 watch(
   () => coursewareInfo.value,
-  newCoursewareInfo => {
+  (newCoursewareInfo) => {
     let coursewareList = newCoursewareInfo[0]?.coursewareList;
     if (coursewareList && coursewareList[0]) {
       activeName.value = coursewareList[0].coursewareName;
@@ -251,7 +251,7 @@ function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
   // 判断当前选中的资源是否属于当前课件
   const isCurrentCourseware =
     selectResourceItem.value &&
-    courseware.coursewareFile?.some(f => f.id === selectResourceItem.value?.id);
+    courseware.coursewareFile?.some((f) => f.id === selectResourceItem.value?.id);
 
   // 如果当前选中的资源属于当前课件
   if (isCurrentCourseware && selectResourceItem.value) {
@@ -259,7 +259,7 @@ function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
 
     // 如果当前选中的是编创课件，直接使用
     if (selected.fileType === SysResourceType.BC) {
-      const isBCCourseware = BCCoursewareList.value.find(item => item.id === selected.id);
+      const isBCCourseware = BCCoursewareList.value.find((item) => item.id === selected.id);
       if (isBCCourseware) {
         ClassUtil.gotoBCPrepare(isBCCourseware);
         return;
@@ -275,7 +275,7 @@ function handleGotoPrepare(evt: Event, courseware: CoursewareItem) {
 
   // 当前选中的资源不属于当前课件，按顺序查找第一个有效资源
   const bcCourseware = courseStore.findBCCourseware(courseware);
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+  const isBCCourseware = BCCoursewareList.value.find((item) => item.id === bcCourseware?.id);
 
   if (isBCCourseware) {
     ClassUtil.gotoBCPrepare(isBCCourseware);
@@ -303,7 +303,7 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
   // 判断当前选中的资源是否属于当前课件
   const isCurrentCourseware =
     selectResourceItem.value &&
-    courseware.coursewareFile?.some(f => f.id === selectResourceItem.value?.id);
+    courseware.coursewareFile?.some((f) => f.id === selectResourceItem.value?.id);
 
   // 如果当前选中的资源属于当前课件
   if (isCurrentCourseware && selectResourceItem.value) {
@@ -311,7 +311,7 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
 
     // 如果当前选中的是编创课件，直接使用
     if (selected.fileType === SysResourceType.BC) {
-      const isBCCourseware = BCCoursewareList.value.find(item => item.id === selected.id);
+      const isBCCourseware = BCCoursewareList.value.find((item) => item.id === selected.id);
       if (isBCCourseware) {
         emit('gotoGive', isBCCourseware);
         return;
@@ -327,7 +327,7 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
 
   // 当前选中的资源不属于当前课件，按顺序查找第一个有效资源
   const bcCourseware = courseStore.findBCCourseware(courseware);
-  const isBCCourseware = BCCoursewareList.value.find(item => item.id === bcCourseware?.id);
+  const isBCCourseware = BCCoursewareList.value.find((item) => item.id === bcCourseware?.id);
 
   if (isBCCourseware) {
     emit('gotoGive', isBCCourseware);

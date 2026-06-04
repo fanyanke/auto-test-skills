@@ -182,7 +182,7 @@ onUnmounted(() => {
 // 从登录页跳转后（首次登录）从 Local 同步一次，保证顶栏学校等展示
 watch(
   () => router.currentRoute.value.name,
-  name => {
+  (name) => {
     if (name !== 'Login') syncLocalUserInfo();
   },
 );
@@ -222,7 +222,11 @@ async function handleEnterClazz() {
       console.log(res.data, '课堂信息');
       ElMessage.success('进入课堂中，请稍候...');
       setTimeout(() => {
-        ClassUtil.gotoBCGiveClass({ appId, catalogId }, id, classNumber.value, fileId);
+        if (appId && fileId) {
+          ClassUtil.gotoBCGiveClass({ appId, catalogId }, id, classNumber.value, fileId);
+        } else if (!appId && fileId) {
+          ClassUtil.gotoPPTGiveClass({ fileId, catalogId }, id, classNumber.value);
+        }
       }, 1000);
     }
   } catch {

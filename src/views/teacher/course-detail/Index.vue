@@ -113,7 +113,11 @@
             @click="giveLessonDialogVisible = false"
             >取消</ElButton
           >
-          <ElButton class="w-[240px] !h-12 !rounded-xl !text-xl" type="primary" :loading="startLessonLoading" @click="startLesson"
+          <ElButton
+            class="w-[240px] !h-12 !rounded-xl !text-xl"
+            type="primary"
+            :loading="startLessonLoading"
+            @click="startLesson"
             >开始授课</ElButton
           >
         </div>
@@ -180,13 +184,13 @@ const currentCourseware = ref<ResourceType | null>(null);
 // 按课程等级筛选班级，再按 progress 过滤
 const filteredClassList = computed(() => {
   const allChildren: ChildrenType[] = [];
-  teachingClassList.value?.forEach(item => {
+  teachingClassList.value?.forEach((item) => {
     if (item.deptName !== courseInfo.value.grade) return;
     if (item.children?.length) {
       allChildren.push(...item.children);
     }
   });
-  return allChildren.filter(child => child.progress === selectedProgress.value);
+  return allChildren.filter((child) => child.progress === selectedProgress.value);
 });
 
 // 切换进度筛选时重置选中的班级
@@ -201,7 +205,7 @@ function getClassNumber() {
     return;
   }
   getRandomClassNumberService()
-    .then(res => {
+    .then((res) => {
       if (res.code === 0) {
         classNumber.value = res.data || personalClassNumber.value;
       }
@@ -243,7 +247,11 @@ async function startLesson() {
       ElMessage.success('进入课堂中，请稍候');
       setTimeout(() => {
         if (isPPT) {
-          ClassUtil.gotoPPTGiveClass(selectedResource, resp.data as string, classNumber.value ?? '');
+          ClassUtil.gotoPPTGiveClass(
+            selectedResource,
+            resp.data as string,
+            classNumber.value ?? '',
+          );
         } else {
           ClassUtil.gotoBCGiveClass(selectedResource, resp.data as string, classNumber.value ?? '');
         }
@@ -257,7 +265,7 @@ async function startLesson() {
   } finally {
     setTimeout(() => {
       startLessonLoading.value = false;
-    }, 1500)
+    }, 1500);
   }
 }
 
@@ -365,7 +373,7 @@ onMounted(async () => {
 
   // 课程详情加载完成后获取班级列表（依赖 courseInfo.grade 做过滤）
   if (!isAdmin()) {
-    getTeachingClassListService().then(res => {
+    getTeachingClassListService().then((res) => {
       if (res.code === 0 && res.data.length > 0) {
         teachingClassList.value = res.data;
       }
