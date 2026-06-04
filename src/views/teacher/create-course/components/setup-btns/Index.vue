@@ -87,11 +87,10 @@ function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceTy
 
     const fileList = children.map((item) => item.fileList);
 
-    const hasValidFile = fileList.every(item =>
+    const hasValidFile = fileList.every((item) =>
       // 检测每一节是否包含至少一个编创课件或 PPT 课件
       item.some(
-        item =>
-          item.fileType === SysResourceType.BC || CompleteFileChecker.isPPTFile(item),
+        (item) => item.fileType === SysResourceType.BC || CompleteFileChecker.isPPTFile(item),
       ),
     );
 
@@ -105,13 +104,15 @@ function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceTy
 }
 
 function handleSave() {
-  console.log(courseStore.coursewareInfo, '----------');
-  return;
+  console.log(courseStore.coursewareInfo, '当前的课件-----');
 
   props.formRef.validate((valid) => {
     if (valid) {
-      emit('changeLoading', true);
+      // emit('changeLoading', true);
       const params = courseStore.convertCourseInfoToInterface();
+      console.log(params, '请求参数-----');
+
+      // return;
 
       // 录播课校验开课时间区间
       if (courseStore.courseInfo.courseType === 1 && !checkPseudoLiveTimeRange()) {

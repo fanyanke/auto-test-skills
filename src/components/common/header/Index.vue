@@ -182,7 +182,7 @@ onUnmounted(() => {
 // 从登录页跳转后（首次登录）从 Local 同步一次，保证顶栏学校等展示
 watch(
   () => router.currentRoute.value.name,
-  name => {
+  (name) => {
     if (name !== 'Login') syncLocalUserInfo();
   },
 );

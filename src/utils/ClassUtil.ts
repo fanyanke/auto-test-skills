@@ -174,7 +174,7 @@ export class ClassOption implements IClassOption {
     const params = new URLSearchParams();
 
     // 遍历普通字段：有值才加入，避免携带无意义的空参数
-    URL_PARAM_KEYS.forEach(key => {
+    URL_PARAM_KEYS.forEach((key) => {
       const val = options[key];
       if (val) params.set(key, val);
     });
@@ -475,7 +475,6 @@ export class ClassUtil {
     location.href = `${location.origin}/view/ppt?${params.toString()}`;
   }
 
-
   /**
    * 校验课堂归属平台 host 是否与当前域名一致
    * @param introduction - groupInfo 对象（含 introduction 字符串）或已解析的 intro 对象
@@ -490,7 +489,8 @@ export class ClassUtil {
       const { platformHost } = intro || {};
       if (!platformHost) return true;
       const { hostname } = location;
-      if (hostname === 'localhost' || hostname.startsWith('127.') || hostname.startsWith('192.168')) return true;
+      if (hostname === 'localhost' || hostname.startsWith('127.') || hostname.startsWith('192.168'))
+        return true;
       return hostname === platformHost;
     } catch {
       return true;
@@ -515,7 +515,7 @@ export class ClassUtil {
       if (!classInfo.dirId) {
         const courseStore = useCourseStore();
         const bc = courseStore.BCCoursewareList.find(
-          item => item.appId === classInfo.appId && item.catalogId === classInfo.catalogId,
+          (item) => item.appId === classInfo.appId && item.catalogId === classInfo.catalogId,
         );
         if (bc?.dirId) {
           classInfo.dirId = bc.dirId;
