@@ -1,6 +1,6 @@
 import TIM from '@/utils/IM/chat/index'; // 引用原项目 SDK 命名空间
 import tim from '@/utils/IM/im-sdk/index'; // 引用原项目 SDK 实例
-import { Session } from '@/utils/storage';
+import { isStudent, Session } from '@/utils/storage';
 import { kickedOutReason } from '@/utils/IM/utils/index';
 import { ElMessage } from 'element-plus';
 import { ClassUtil } from '@/utils/ClassUtil';
@@ -160,7 +160,10 @@ class IMService {
             return;
           }
           // 调用 ClassUtil 的抽象逻辑，执行解析、埋点和跳转
-          ClassUtil.enterClassByGroupInfo(groupInfo);
+          // 只有学生需要根据 IM 消息自动跳转课堂
+          if (isStudent()) {
+            ClassUtil.enterClassByGroupInfo(groupInfo);
+          }
         })
         .catch((err: any) => {
           console.error('[IMService] 实时入课获取群详情失败:', err);
