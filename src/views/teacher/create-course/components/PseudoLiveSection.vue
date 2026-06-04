@@ -229,6 +229,8 @@ const emit = defineEmits<{}>();
 const videoPlayerRef = ref<InstanceType<typeof VideoPlayer> | null>(null);
 /** 视频元素引用（通过组件暴露） */
 const videoRef = computed(() => videoPlayerRef.value?.videoRef ?? null);
+/** 视频时长（秒） */
+const videoDuration = computed(() => videoPlayerRef.value?.duration ?? 0);
 /** 视频上传中 loading */
 const videoUploading = ref(false);
 
@@ -311,7 +313,7 @@ const {
   cancelMarker,
   deleteMarker,
   playMarker,
-} = usePseudoLiveMarker(toRef(props, 'config'), videoRef);
+} = usePseudoLiveMarker(toRef(props, 'config'), videoRef, videoDuration);
 
 /**
  * 添加互动点：未上传视频时提示

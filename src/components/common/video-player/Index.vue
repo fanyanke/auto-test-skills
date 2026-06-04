@@ -129,7 +129,7 @@ function formatTime(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
-defineExpose({ videoRef });
+defineExpose({ videoRef, duration });
 </script>
 
 <style scoped lang="scss">

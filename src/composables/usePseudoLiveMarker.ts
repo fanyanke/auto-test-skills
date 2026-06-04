@@ -12,10 +12,12 @@ dayjs.extend(duration);
  *
  * @param config - 伪直播配置 ref，直接修改其 markers 数组
  * @param videoRef - 视频元素 ref，用于播放跳转
+ * @param videoDuration - 视频时长（秒），用于限制节点时间
  */
 export function usePseudoLiveMarker(
   config: Ref<PseudoLiveConfig>,
   videoRef: Ref<HTMLVideoElement | null>,
+  videoDuration: Ref<number>,
 ) {
   /** 当前正在编辑的标记点（null 表示新建模式、有值表示编辑模式） */
   const editingMarker = ref<PseudoLiveMarker | null>(null);
@@ -120,6 +122,10 @@ export function usePseudoLiveMarker(
       ElMessage.warning('请选择关联内容');
       return false;
     }
+    if (!formData.value.duration || formData.value.duration <= 0) {
+      ElMessage.warning('请设置有效的答题时长');
+      return false;
+    }
 
     const timeSeconds = timeToSeconds(formData.value.time);
 
@@ -129,6 +135,12 @@ export function usePseudoLiveMarker(
     );
     if (isDuplicate) {
       ElMessage.warning('已存在相同时间点的节点');
+      return false;
+    }
+
+    // 检查节点时间是否超过视频时长
+    if (videoDuration.value > 0 && timeSeconds > videoDuration.value) {
+      ElMessage.warning('节点时间不能超过视频时长');
       return false;
     }
     const marker: PseudoLiveMarker = {
