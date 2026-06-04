@@ -420,7 +420,7 @@ export class ClassUtil {
   ): void {
     if (!resource?.appId) {
       if (isTeacher()) {
-        ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课11111');
+        ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
       }
       if (isStudent()) {
         ElMessage.warning('进入课堂失败，请联系老师');
