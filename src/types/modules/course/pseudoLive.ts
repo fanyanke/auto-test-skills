@@ -29,6 +29,10 @@ export interface PseudoLiveConfig {
   videoUrl: string;
   /** 上传后的视频文件 ID */
   videoFileId: string;
+  /** 视频名称 */
+  videoName: string;
+  /** 视频总时长（秒） */
+  videoDuration: number;
   /** 互动标记点列表 */
   markers: PseudoLiveMarker[];
 }

@@ -67,6 +67,10 @@ defineProps<{
   markers?: { timeSeconds: number }[];
 }>();
 
+const emit = defineEmits<{
+  loaded: [duration: number];
+}>();
+
 const videoRef = ref<HTMLVideoElement | null>(null);
 const progressRef = ref<HTMLDivElement | null>(null);
 const wrapperRef = ref<HTMLDivElement | null>(null);
@@ -78,6 +82,7 @@ const muted = ref(false);
 
 function onLoadedMetadata() {
   duration.value = videoRef.value?.duration || 0;
+  emit('loaded', duration.value);
 }
 
 function onTimeUpdate() {

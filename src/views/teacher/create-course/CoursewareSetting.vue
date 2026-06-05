@@ -409,6 +409,8 @@ function addChapter() {
           endTime: '',
           videoUrl: '',
           videoFileId: '',
+          videoName: '',
+          videoDuration: 0,
           markers: [],
         },
       },
@@ -459,6 +461,8 @@ function addCourseware(chapter: Chapter) {
       endTime: '',
       videoUrl: '',
       videoFileId: '',
+      videoName: '',
+      videoDuration: 0,
       markers: [],
     },
   });
@@ -565,8 +569,6 @@ function handleChange(_file: UploadFile, _fileList: UploadFiles) {}
  * 上传成功
  */
 async function onSuccess(response: any, file: UploadFile) {
-  uploadSuccessCount.value++;
-
   // 获取文件后缀
   const fileExtension = CompleteFileChecker.getFileType(file.name);
 
@@ -594,9 +596,13 @@ async function onSuccess(response: any, file: UploadFile) {
     const saveFileResp = await GetFileInfoService(temp);
     if (saveFileResp.code === 0 && saveFileResp.data) {
       currentCourseware.value?.coursewareFile.unshift(saveFileResp.data);
+      uploadSuccessCount.value++;
+    } else {
+      uploadFailedCount.value++;
     }
   } catch {
     // GetFileInfoService 异常时仍需走完 finish 检查
+    uploadFailedCount.value++;
   }
 
   checkUploadFinished();

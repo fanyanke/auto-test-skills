@@ -66,6 +66,23 @@ function checkPseudoLiveTimeRange(): boolean {
   return true;
 }
 
+/**
+ * 校验录播课每节是否都上传了视频
+ */
+function checkPseudoLiveVideoExists(): boolean {
+  const chapters = courseStore.coursewareInfo;
+  for (const chapter of chapters) {
+    for (const cw of chapter.coursewareList) {
+      if (!cw.pseudoLiveConfig) continue;
+      if (!cw.pseudoLiveConfig.videoUrl) {
+        ElMessage.warning(`请为节"${cw.coursewareName || '未命名'}"上传录播视频`);
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 function nextStep() {
   props.formRef.validate((valid) => {
     if (valid) {
@@ -108,23 +125,29 @@ function handleSave() {
 
   props.formRef.validate((valid) => {
     if (valid) {
-      // emit('changeLoading', true);
+      emit('changeLoading', true);
       const params = courseStore.convertCourseInfoToInterface();
       console.log(params, '请求参数-----');
 
       // return;
 
-      // 录播课校验开课时间区间
-      if (courseStore.courseInfo.courseType === 1 && !checkPseudoLiveTimeRange()) {
-        emit('changeLoading', false);
-        return;
-      }
-
-      const hasCreative = checkAllSectionsHasCreative(params.dirList);
-
-      if (!hasCreative) {
-        emit('changeLoading', false);
-        return;
+      // 录播课校验：开课时间 + 每节视频
+      if (courseStore.courseInfo.courseType === 1) {
+        if (!checkPseudoLiveTimeRange()) {
+          emit('changeLoading', false);
+          return;
+        }
+        if (!checkPseudoLiveVideoExists()) {
+          emit('changeLoading', false);
+          return;
+        }
+      } else {
+        // 面授课校验：每节至少一个编创或PPT课件
+        const hasCreative = checkAllSectionsHasCreative(params.dirList);
+        if (!hasCreative) {
+          emit('changeLoading', false);
+          return;
+        }
       }
 
       saveCourseService(params)
@@ -150,8 +173,11 @@ function previewCourse() {
   props.formRef.validate((valid) => {
     if (!valid) return;
 
-    // 录播课校验开课时间区间
-    if (courseStore.courseInfo.courseType === 1 && !checkPseudoLiveTimeRange()) return;
+    // 录播课校验：开课时间 + 每节视频
+    if (courseStore.courseInfo.courseType === 1) {
+      if (!checkPseudoLiveTimeRange()) return;
+      if (!checkPseudoLiveVideoExists()) return;
+    }
 
     // 跳转前先给当前面包屑添加一个当前路由的信息用于回退
     const matched = route.matched.filter((record) => record.name !== 'TeacherHome');

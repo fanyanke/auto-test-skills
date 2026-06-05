@@ -4,6 +4,9 @@ import type { CourseLevel, CourseDetail, GiveLessonDataType } from '@/types/modu
 import type { Chapter } from '@/types/modules/course';
 import type { BCResource, ResourceType } from '@/types/modules/department';
 import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration';
+
+dayjs.extend(duration);
 import { SysResourceType } from '@/utils/statusMap';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import { useDepartmentStore } from './department';
@@ -104,6 +107,8 @@ export const useCourseStore = defineStore(
               endTime: '',
               videoUrl: '',
               videoFileId: '',
+              videoName: '',
+              videoDuration: 0,
               markers: [],
             },
           },
@@ -132,6 +137,25 @@ export const useCourseStore = defineStore(
     getCourseLevel();
 
     /**
+     * 录播课 MarkerContentType → 后端 contentType 数字
+     * 1-工具 2-练习 3-资源 4-表单
+     */
+    const MARKER_CONTENT_TYPE_MAP: Record<string, number> = {
+      tool: 1,
+      exercise: 2,
+      form: 4,
+    };
+
+    /**
+     * 后端 contentType 数字 → 前端 MarkerContentType
+     */
+    const REVERSE_MARKER_CONTENT_TYPE_MAP: Record<number, string> = {
+      1: 'tool',
+      2: 'exercise',
+      4: 'form',
+    };
+
+    /**
      * 将前端数据结构转为接口所需结构
      */
     function convertCourseInfoToInterface() {
@@ -155,6 +179,54 @@ export const useCourseStore = defineStore(
         item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
       );
 
+      /**
+       * 将课件节转为接口所需的 children 项
+       * 录播课：fileList 为空数组 + recordVideo
+       * 面授课：正常 fileList
+       */
+      function buildCoursewareChildren(courseware: any) {
+        const { coursewareName, coursewareFile, pseudoLiveConfig, ...coursewareRest } = courseware;
+
+        if (courseType === 1 && pseudoLiveConfig) {
+          const pointList = (pseudoLiveConfig.markers || []).map((m: any) => ({
+            pointSec: m.timeSeconds,
+            title: m.title,
+            answerDurationSec: m.duration * 60,
+            contentType: MARKER_CONTENT_TYPE_MAP[m.contentType] ?? 1,
+            refId: m.content?.id || '',
+          }));
+
+          const videoUrl = pseudoLiveConfig.videoUrl || '';
+          return {
+            ...coursewareRest,
+            title: coursewareName,
+            fileList: [],
+            recordVideo: {
+              videoUrl,
+              videoName: pseudoLiveConfig.videoName || '',
+              coverUrl: videoUrl ? `${videoUrl}?x-oss-process=video/snapshot,t_1,f_jpg,m_fast` : '',
+              durationSec: pseudoLiveConfig.videoDuration || 0,
+              startTime: pseudoLiveConfig.startTime || '',
+              endTime: pseudoLiveConfig.endTime || '',
+              pointList,
+            },
+          };
+        }
+
+        return {
+          ...coursewareRest,
+          title: coursewareName,
+          fileList: (coursewareFile || []).map((file: any) => {
+            if (file.fileId) return file;
+            const { id, ...fileRest } = file;
+            return {
+              ...fileRest,
+              ...(id ? { fileId: id } : {}),
+            };
+          }),
+        };
+      }
+
       // 编辑：透传原始数据，只覆盖前端修改的字段
       if (isEdit) {
         const dirList = coursewareInfo.value.map(chapter => {
@@ -162,24 +234,9 @@ export const useCourseStore = defineStore(
           return {
             ...chapterRest,
             title: chapterName,
-            children: (coursewareList || []).map((courseware: any) => {
-              const { coursewareName, coursewareFile, ...coursewareRest } = courseware;
-              return {
-                ...coursewareRest,
-                title: coursewareName,
-                fileList: (coursewareFile || []).map((file: any) => {
-                  // 已有资源有 fileId，直接传递原数据
-                  if (file.fileId) return file;
-
-                  // 新增资源没有 fileId，用 id 作为 fileId，然后删除 id
-                  const { id, ...fileRest } = file;
-                  return {
-                    ...fileRest,
-                    ...(id ? { fileId: id } : {}),
-                  };
-                }),
-              };
-            }),
+            children: (coursewareList || []).map((courseware: any) =>
+              buildCoursewareChildren(courseware),
+            ),
           };
         });
 
@@ -208,17 +265,9 @@ export const useCourseStore = defineStore(
       // 创建：只传前端字段，不展开 API 原始数据
       const dirList = coursewareInfo.value.map(chapter => ({
         title: chapter.chapterName,
-        children: (chapter.coursewareList || []).map(courseware => ({
-          title: courseware.coursewareName,
-          fileList: (courseware.coursewareFile || []).map(file => {
-            // 创建时没有 fileId，用 id 作为 fileId，然后删除 id
-            const { id, ...fileRest } = file;
-            return {
-              ...fileRest,
-              ...(id ? { fileId: id } : {}),
-            };
-          }),
-        })),
+        children: (chapter.coursewareList || []).map(courseware =>
+          buildCoursewareChildren(courseware),
+        ),
       }));
 
       return {
@@ -307,11 +356,35 @@ export const useCourseStore = defineStore(
             id: chapter.id || '',
             chapterName: chapter.title || '',
             coursewareList: (chapter.children || []).map((courseware: any) => {
+              const rv = courseware.recordVideo;
+              const markers = (rv?.pointList || []).map((p: any) => ({
+                id: `marker-${p.pointSec}-${p.title}`,
+                time: dayjs.duration(p.pointSec, 'seconds').format('HH:mm:ss'),
+                timeSeconds: p.pointSec,
+                title: p.title,
+                duration: (p.answerDurationSec || 0) / 60,
+                contentType: REVERSE_MARKER_CONTENT_TYPE_MAP[p.contentType] || 'tool',
+                content: p.refId
+                  ? { id: p.refId, title: p.title, fileType: REVERSE_MARKER_CONTENT_TYPE_MAP[p.contentType] }
+                  : undefined,
+              }));
+
               return {
                 ...courseware,
                 id: courseware.id || '',
                 coursewareName: courseware.title || '',
                 coursewareFile: courseware.fileList || [],
+                pseudoLiveConfig: rv
+                  ? {
+                      startTime: rv.startTime || '',
+                      endTime: rv.endTime || '',
+                      videoUrl: rv.videoUrl || '',
+                      videoFileId: rv.videoFileId || '',
+                      videoName: rv.videoName || '',
+                      videoDuration: rv.durationSec || 0,
+                      markers,
+                    }
+                  : undefined,
               };
             }),
           };
@@ -352,6 +425,8 @@ export const useCourseStore = defineStore(
                 endTime: '',
                 videoUrl: '',
                 videoFileId: '',
+                videoName: '',
+                videoDuration: 0,
                 markers: [],
               },
             },

@@ -25,7 +25,7 @@
         <!-- 视频已上传：预览播放器 -->
         <template v-else>
           <div class="video-wrapper">
-            <VideoPlayer ref="videoPlayerRef" :src="config.videoUrl" :markers="config.markers" :name="courseware.coursewareName" />
+            <VideoPlayer ref="videoPlayerRef" :src="config.videoUrl" :markers="config.markers" :name="courseware.coursewareName" @loaded="handleVideoLoaded" />
             <ElButton
               class="video-delete-btn"
               type="danger"
@@ -201,7 +201,7 @@
 <script setup lang="ts">
 import { Delete, QuestionFilled, Plus, Setting, Clock, AlarmClock } from '@element-plus/icons-vue';
 import { storeToRefs } from 'pinia';
-import type { UploadRawFile } from 'element-plus';
+import type { UploadRawFile, UploadFile } from 'element-plus';
 import SelectSysResourceDialog from '@/components/common/select-sys-resource-dialog/Index.vue';
 import VideoPlayer from '@/components/common/video-player/Index.vue';
 import { useDepartmentStore } from '@/stores';
@@ -346,11 +346,12 @@ function handleVideoBefore(file: UploadRawFile) {
 /**
  * 视频上传成功回调
  */
-function handleVideoSuccess(response: any) {
+function handleVideoSuccess(response: any, file: UploadFile) {
   videoUploading.value = false;
   if (response.data) {
     props.config.videoUrl = response.data;
     props.config.videoFileId = response.data;
+    props.config.videoName = file.name || '';
   }
 }
 
@@ -362,6 +363,13 @@ function handleReupload() {
   props.config.videoFileId = '';
   props.config.markers = [];
   cancelMarker();
+}
+
+/**
+ * 视频加载完成，记录视频总时长
+ */
+function handleVideoLoaded(duration: number) {
+  props.config.videoDuration = duration;
 }
 
 /** 当前激活的标记点 id */

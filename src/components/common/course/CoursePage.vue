@@ -83,9 +83,9 @@
                     </div>
                   </div>
                 </template>
-                <!-- 录播课预览：视频占满内容区 -->
+                <!-- 录播课：视频占满内容区 -->
                 <div
-                  v-if="isPseudoLivePreview"
+                  v-if="isPseudoLive"
                   class="flex flex-1 course-info-layout max-h-[650px]"
                 >
                   <div class="flex-1 p-5 course-resource-info overflow-y-auto hide-scrollbar">
@@ -265,9 +265,6 @@ const isPreview = computed(() => route.query.preview === '1');
 
 /** 是否录播课 */
 const isPseudoLive = computed(() => courseInfo.value.courseType === 1);
-
-/** 是否录播课预览模式 */
-const isPseudoLivePreview = computed(() => isPreview.value && isPseudoLive.value);
 
 type PseudoLiveStatus = 'live' | 'ended' | 'upcoming';
 
