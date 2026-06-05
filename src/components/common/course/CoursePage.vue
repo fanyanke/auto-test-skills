@@ -83,9 +83,9 @@
                     </div>
                   </div>
                 </template>
-                <!-- 录播课：视频占满内容区 -->
+                <!-- 录播课预览：视频占满内容区 -->
                 <div
-                  v-if="isPseudoLive"
+                  v-if="isPseudoLive && isPreview"
                   class="flex flex-1 course-info-layout max-h-[650px]"
                 >
                   <div class="flex-1 p-5 course-resource-info overflow-y-auto hide-scrollbar">
@@ -98,7 +98,18 @@
                     />
                   </div>
                 </div>
-                <!-- 面授课/非预览：资源列表 + 资源内容 -->
+                <!-- 录播课详情（非预览）：展示封面 -->
+                <div
+                  v-else-if="isPseudoLive"
+                  class="pt-4 flex flex-1 items-center justify-center course-info-layout max-h-[650px]"
+                >
+                  <img
+                    :src="courseware.pseudoLiveConfig?.coverUrl || DefaultCourseCover"
+                    class="max-w-full max-h-full rounded-lg object-contain"
+                    alt=""
+                  />
+                </div>
+                <!-- 面授课：资源列表 + 资源内容 -->
                 <div v-else class="flex flex-1 course-info-layout">
                   <div
                     class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px] bg-[#fafafa]"
@@ -160,6 +171,7 @@ import { Search } from '@element-plus/icons-vue';
 import Course from '@/components/common/course/Index.vue';
 import CourseViewIframe from '@/components/common/course-view-iframe/Index.vue';
 import VideoPlayer from '@/components/common/video-player/Index.vue';
+import DefaultCourseCover from '@/assets/images/course/课程封面@2x.png';
 
 import CourseCountIcon from '@/assets/images/home/icon/课件数.svg';
 import CourseTimeIcon from '@/assets/images/home/icon/课时数.svg';

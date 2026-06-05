@@ -108,6 +108,7 @@ export const useCourseStore = defineStore(
               videoUrl: '',
               videoFileId: '',
               videoName: '',
+              coverUrl: '',
               videoDuration: 0,
               markers: [],
             },
@@ -381,6 +382,7 @@ export const useCourseStore = defineStore(
                       videoUrl: rv.videoUrl || '',
                       videoFileId: rv.videoFileId || '',
                       videoName: rv.videoName || '',
+                      coverUrl: rv.coverUrl || '',
                       videoDuration: rv.durationSec || 0,
                       markers,
                     }
@@ -426,6 +428,7 @@ export const useCourseStore = defineStore(
                 videoUrl: '',
                 videoFileId: '',
                 videoName: '',
+                coverUrl: '',
                 videoDuration: 0,
                 markers: [],
               },
