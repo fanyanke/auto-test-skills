@@ -182,7 +182,7 @@ const WORK_TYPE_NAME_TO_IMAGE = {
     name: '学科工具',
     cover: Cover66,
     // 授课记录封面
-    teachRecordCover: '',
+    teachRecordCover: CoverTeach00,
   },
   // 随堂练
   1: {
@@ -194,13 +194,13 @@ const WORK_TYPE_NAME_TO_IMAGE = {
   2: {
     name: '练习',
     cover: Cover55,
-    teachRecordCover: '',
+    teachRecordCover: CoverTeach00,
   },
   // 表单
   3: {
     name: '表单',
     cover: Cover55,
-    teachRecordCover: '',
+    teachRecordCover: CoverTeach00,
   },
 };
 
