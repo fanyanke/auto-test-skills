@@ -125,6 +125,7 @@ function toDetail(levelName: string, item: ClassChildrenType) {
       levelName,
       name: item.deptName,
       classId: item.id,
+      deptCode: (item as any).deptCode || item.id,
       startTime: item.periodStartDate,
       endTime: item.periodEndDate,
       progress: item.progress,

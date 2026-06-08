@@ -16,8 +16,8 @@ const useListStore = defineStore(StoreConst.PREFIX + 'list', () => {
 
   function fetchAiTools() {
     getAiToolsService(dayjs().valueOf().toString()).then((resp) => {
-      if (resp.code === 0 && resp.data && resp.data.records) {
-        setAiToolsList(resp.data.records);
+      if (resp.code === 0 && resp.data && resp.data.subjectTools) {
+        setAiToolsList(resp.data.subjectTools);
       }
     });
   }
