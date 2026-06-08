@@ -225,9 +225,9 @@ const displayGroupList = computed(() => {
     .filter((group) => group.studentList.length > 0);
 });
 
-// 根据选中学生更新分组编码
+// 始终取班级级别的 deptCode，优先从路由参数获取
 const deptCode = computed(() => {
-  return groupList.value.find((group) => group.id === activeGroups.value[0])?.deptCode || '';
+  return (route.query.deptCode as string) || groupList.value[0]?.deptCode || '';
 });
 
 // 监听选中学生和选中等级，任意一个变化就重新获取学生随堂练
