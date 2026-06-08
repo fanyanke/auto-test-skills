@@ -112,11 +112,11 @@
           <ElEmpty description="暂无课程" />
         </div>
         <!-- 分页器 -->
-        <div class="flex justify-center mt-auto pt-4" v-if="total">
+        <div class="flex justify-center mt-auto pt-4" v-if="filteredTotal">
           <ElPagination
             v-model:current-page="params.current"
             :page-size="params.size"
-            :total="total"
+            :total="filteredTotal"
             layout="total, prev, pager, next"
             @current-change="handleCurrentChange"
           />
@@ -202,6 +202,11 @@ const total = ref(0);
 const levelFilter = ref('');
 const courseCategory = ref<number>();
 
+// 筛选条件变化时重置分页
+watch([levelFilter, courseCategory], () => {
+  params.current = 1;
+});
+
 const { courseList, courseLevelList } = storeToRefs(courseStore);
 
 const courseListComputed = computed(() => {
@@ -219,6 +224,9 @@ const courseListComputed = computed(() => {
 
   return list;
 });
+
+// 筛选后的总数跟随前端筛选结果
+const filteredTotal = computed(() => courseListComputed.value.length);
 
 // 监听路由变化
 watch(
