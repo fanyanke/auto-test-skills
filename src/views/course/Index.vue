@@ -139,6 +139,8 @@ const params = reactive<CourseListParams>({
 
 const loading = ref(true);
 const total = ref(0);
+// 防止 getCourseList 内部设置 selectedOption 时触发 watch 循环
+const isUpdatingFromApi = ref(false);
 
 const currentBtnIndex = ref<number>(0);
 const btnInfoList = ref<BtnInfo[]>([
@@ -177,7 +179,11 @@ const courseInfoList = computed(() => {
   return filteredCourseList;
 });
 
-const filteredTotal = computed(() => courseInfoList.value.length);
+const filteredTotal = computed(() => {
+  // 没有筛选条件时使用后端返回的总数，有筛选条件时使用前端筛选后的列表长度
+  const hasFilter = currentBtnIndex.value !== 0 || selectedOption.value;
+  return hasFilter ? courseInfoList.value.length : total.value;
+});
 
 /**
  * 点击课程类型按钮回调
@@ -197,6 +203,7 @@ function handleViewDetails(courseInfo: CourseDetail) {
 }
 
 function getCourseList() {
+  loading.value = true;
   // 此处需要根据角色调用不同接口，学生就调用学生专属接口，其它角色调用getCourseListService
   (isStudent() ? getStudentCourseListService : getCourseListService)(params).then(res => {
     if (res.code === 0) {
@@ -212,12 +219,16 @@ function getCourseList() {
             // 取最后一个作为最高等级（等级列表通常按 L1、L2、L3... 排列）
             const highestGrade = titles[titles.length - 1];
             if (highestGrade) {
+              isUpdatingFromApi.value = true;
               selectedOption.value = highestGrade;
+              nextTick(() => { isUpdatingFromApi.value = false; });
             }
           }
         }
       })
     }
+  }).finally(() => {
+    loading.value = false;
   });
 }
 

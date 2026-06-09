@@ -209,6 +209,12 @@ watch([levelFilter, courseCategory], () => {
 
 const { courseList, courseLevelList } = storeToRefs(courseStore);
 
+const filteredTotal = computed(() => {
+  // 没有筛选条件时使用后端返回的总数，有筛选条件时使用前端筛选后的列表长度
+  const hasFilter = levelFilter.value || courseCategory.value;
+  return hasFilter ? courseListComputed.value.length : total.value;
+});
+
 const courseListComputed = computed(() => {
   let list = courseList.value;
 
@@ -224,9 +230,6 @@ const courseListComputed = computed(() => {
 
   return list;
 });
-
-// 筛选后的总数跟随前端筛选结果
-const filteredTotal = computed(() => courseListComputed.value.length);
 
 // 监听路由变化
 watch(
