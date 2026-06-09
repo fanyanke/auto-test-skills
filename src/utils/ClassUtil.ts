@@ -1,6 +1,6 @@
 import { ElMessage } from 'element-plus';
 import UrlUtil from '@/utils/UrlUtil';
-import { StorageConst } from '@/utils/Const';
+import { StorageConst, ErrorMsgEnum } from '@/utils/Const';
 import { isTeacher, isStudent } from './storage';
 import { enterClazzTrackingService } from '@/api/modules/tracking';
 import { useCourseStore } from '@/stores';
@@ -424,7 +424,7 @@ export class ClassUtil {
         ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
       }
       if (isStudent()) {
-        ElMessage.warning('进入课堂失败，请联系老师');
+        ElMessage.warning(`进入课堂失败，${ErrorMsgEnum.COMMON}`);
       }
       return;
     }
@@ -458,7 +458,7 @@ export class ClassUtil {
         ElMessage.warning('当前章节中缺少必要的PPT课件，无法进行授课');
       }
       if (isStudent()) {
-        ElMessage.warning('进入课堂失败，请联系老师');
+        ElMessage.warning(`进入课堂失败，${ErrorMsgEnum.COMMON}`);
       }
       return;
     }
