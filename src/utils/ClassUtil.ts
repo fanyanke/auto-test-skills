@@ -498,6 +498,22 @@ export class ClassUtil {
   }
 
   /**
+   * 判断群组课堂是否为线上课程
+   * 线上课程不触发激活码弹窗和自动进入课堂逻辑
+   *
+   * @param groupInfo - 从 IM SDK 获取的群组详情对象
+   * @returns true 表示是线上课程
+   */
+  static isOnlineCourseClass(groupInfo: any): boolean {
+    try {
+      const intro = JSON.parse(groupInfo.introduction);
+      return intro.isOnlineCourse === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * 根据群组信息解析并自动进入课堂
    * 封装了 JSON 解析、埋点和跳转的完整业务流程
    *
