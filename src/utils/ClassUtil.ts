@@ -418,6 +418,7 @@ export class ClassUtil {
     classNumber: string,
     fileId?: string,
   ): void {
+    // 编创课程必定有 appId
     if (!resource?.appId) {
       if (isTeacher()) {
         ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
@@ -451,6 +452,7 @@ export class ClassUtil {
    * @param classNumber - 课堂号
    */
   static gotoPPTGiveClass(resource: any, clazzId: string, classNumber: string): void {
+    // ppt 课程必定有 fileId
     if (!resource?.fileId) {
       if (isTeacher()) {
         ElMessage.warning('当前章节中缺少必要的PPT课件，无法进行授课');
