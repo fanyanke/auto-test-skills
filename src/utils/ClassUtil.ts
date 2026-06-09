@@ -548,7 +548,11 @@ export class ClassUtil {
       enterClazzTrackingService({ clazzId });
 
       // 2. 执行跳转
-      this.gotoBCGiveClass(classInfo, clazzId, classNumber, fileId);
+      if (classInfo.appId) {
+        this.gotoBCGiveClass(classInfo, clazzId, classNumber, fileId);
+      } else if (!classInfo.appId && fileId) {
+        this.gotoPPTGiveClass({ ...classInfo, fileId }, clazzId, classNumber);
+      }
     } catch (error) {
       console.error('[ClassUtil] 解析群组课堂信息失败:', error);
     }

@@ -79,7 +79,7 @@
       </div>
       <div class="practive-body mt-4 flex-1 overflow-y-auto hide-scrollbar">
         <div v-if="studentWorkList.length && studentWorkList[0]?.dataList?.length" class="dir-list">
-          <div class="dir-item" v-for="item in studentWorkList" :key="item.courseRefDirId">
+          <div class="dir-item mt-6" v-for="item in studentWorkList" :key="item.courseRefDirId">
             <div class="dir-title text-lg font-medium text-50 mb-4">{{ item.courseDirName }}</div>
             <div class="work-list flex flex-wrap gap-5">
               <div
@@ -209,9 +209,9 @@ const displayGroupList = computed(() => {
 
   const keyword = searchKey.value.trim().toLowerCase();
   return groupList.value
-    .map(group => {
+    .map((group) => {
       const filteredStudents =
-        group.studentList?.filter(student => {
+        group.studentList?.filter((student) => {
           return (
             student.realName?.toLowerCase().includes(keyword) ||
             student.userName?.toLowerCase().includes(keyword)
@@ -222,12 +222,12 @@ const displayGroupList = computed(() => {
         studentList: filteredStudents,
       };
     })
-    .filter(group => group.studentList.length > 0);
+    .filter((group) => group.studentList.length > 0);
 });
 
-// 根据选中学生更新分组编码
+// 始终取班级级别的 deptCode，优先从路由参数获取
 const deptCode = computed(() => {
-  return groupList.value.find(group => group.id === activeGroups.value[0])?.deptCode || '';
+  return (route.query.deptCode as string) || groupList.value[0]?.deptCode || '';
 });
 
 // 监听选中学生和选中等级，任意一个变化就重新获取学生随堂练
@@ -245,9 +245,9 @@ watch(
 );
 
 function getStudentList() {
-  getClassStudentListService(params).then(res => {
+  getClassStudentListService(params).then((res) => {
     groupList.value = res.data?.groupList || [];
-    activeGroups.value = res.data?.groupList.map(item => item.id) || [];
+    activeGroups.value = res.data?.groupList.map((item) => item.id) || [];
     // 默认选中路由传参的学生，如果没有则选中第一个学生
     activeStudentId.value = props.studentId || groupList.value[0]?.studentList?.[0]?.id || '';
   });
@@ -267,7 +267,7 @@ function getStudentPractice(levelValue: string) {
   if (!levelValue) return;
   pageLoading.value = true;
   getVolumeIdByClassIdService(levelValue)
-    .then(res => {
+    .then((res) => {
       if (res.code === 0 && res.data) {
         const volume = res.data[0]?.id || '';
         volumeId.value = volume;
@@ -275,7 +275,7 @@ function getStudentPractice(levelValue: string) {
           volumeId: volume,
           userId: activeStudentId.value,
         })
-          .then(res => {
+          .then((res) => {
             if (res.code === 0 && res.data) {
               studentWorkList.value = res.data?.courseDirs || [];
               correctCount.value = res.data?.checkCount || 0;
@@ -304,7 +304,7 @@ function handleShowHomework(work: StudentWorkItemType) {
     return;
   }
 
-  getStudentPracticeHomeworkService(work.id).then(res => {
+  getStudentPracticeHomeworkService(work.id).then((res) => {
     if (res.code === 0 && res.data) {
       homework.value = res.data;
       nextTick(() => {
@@ -334,7 +334,7 @@ function handleExport() {
     studentId: activeStudentId.value,
     volumeId: volumeId.value,
   })
-    .then(res => {
+    .then((res) => {
       if (res.code === 0 && res.data) {
         smartDownload(res.data, '学生成绩表.xlsx');
       }

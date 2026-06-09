@@ -56,7 +56,7 @@
                 border
                 :data="systemResourceList"
                 :header-cell-style="{ backgroundColor: '#f2f3f5' }"
-                :row-key="row => row.id"
+                :row-key="(row) => row.id"
               >
                 <ElTableColumn
                   reserve-selection
@@ -165,8 +165,11 @@ function changeDialogVisible(value: boolean) {
   });
 
   if (value) {
-    // 获取前先更新fileType
+    // 获取前先更新fileType和queryTmpl，并重置分页
     systemResourceListParams.value.params.fileType = props.sysResourceType;
+    systemResourceListParams.value.params.queryTmpl =
+      props.sysResourceType === SysResourceType.EXERCISE ? 2 : 0;
+    systemResourceListParams.value.current = 1;
 
     if (!props.sysResourceType) {
       // 将数据置空
@@ -252,7 +255,7 @@ function handleSizeChange(size: number) {
 function getResourceList() {
   loading.value = true;
   getSysResourceListService(systemResourceListParams.value)
-    .then(res => {
+    .then((res) => {
       if (res.code === 0) {
         systemResourceList.value = res.data?.records || [];
         resourceTotal.value = res.data?.total || 0;

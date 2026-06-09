@@ -227,6 +227,7 @@ function uploadCoursePPTService(params: {
 }): Promise<BaseResponse<any>> {
   return request.post('/xxkj/api/xxkj/course/uploadCourse/ppt', params, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 0,
   });
 }
 

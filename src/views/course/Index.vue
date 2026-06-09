@@ -82,11 +82,11 @@
       </div>
 
       <!-- 分页器（固定底部） -->
-      <div class="flex justify-center mt-auto pt-4" v-if="total">
+      <div class="flex justify-center mt-auto pt-4" v-if="filteredTotal">
         <ElPagination
           v-model:current-page="params.current"
           :page-size="params.size"
-          :total="total"
+          :total="filteredTotal"
           layout="total, prev, pager, next"
           @current-change="handleCurrentChange"
         />
@@ -176,6 +176,8 @@ const courseInfoList = computed(() => {
   }, 500);
   return filteredCourseList;
 });
+
+const filteredTotal = computed(() => courseInfoList.value.length);
 
 /**
  * 点击课程类型按钮回调

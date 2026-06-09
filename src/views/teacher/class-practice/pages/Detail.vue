@@ -223,6 +223,7 @@ const classInfo = ref<{
   levelName: string;
   name: string;
   classId: string;
+  deptCode: string;
   startTime: string;
   endTime: string;
   progress: keyof typeof CLASS_PROGRESS_BG_COLOR;
@@ -367,6 +368,7 @@ function goToStudentPractice(student: StudentItemType) {
     },
     query: {
       showType: params.value.showType,
+      deptCode: classInfo.value?.deptCode || '',
     },
   });
 }
@@ -389,6 +391,7 @@ onMounted(() => {
       levelName: historyState.levelName,
       name: historyState.name,
       classId: historyState.classId,
+      deptCode: historyState.deptCode || historyState.classId,
       startTime: historyState.startTime,
       endTime: historyState.endTime,
       progress: historyState.progress || '',
