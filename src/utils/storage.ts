@@ -198,6 +198,13 @@ export const getUserIMInfo = async () => {
 };
 
 /**
+ * 从缓存中移除用户 IM 信息
+ */
+export const removeUserImInfo = () => {
+  Session.remove('imChat', false);
+};
+
+/**
  * 从缓存中获取用户角色
  * @returns 返回用户roles角色信息
  */
@@ -258,6 +265,7 @@ function clearLoginSuccessInfo() {
   removeUserInfo();
   removeToken();
   removeUnifyToken();
+  removeUserImInfo();
 }
 
 /**

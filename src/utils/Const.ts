@@ -99,6 +99,11 @@ export enum StoreConst {
    * 前缀
    */
   PREFIX = 'ai-study-',
+
+  /**
+   * 用户信息中的 IM 前缀
+   */
+  IM_USER_PREFIX = 'platformPrefix',
 }
 
 /**
