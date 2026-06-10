@@ -101,7 +101,7 @@ import {
   storageRememberPassword,
   clearRememberPassword,
   isTeacher,
-  isAdmin
+  isAdmin,
 } from '@/utils/storage';
 import { formatAxis } from '@/utils';
 import ProtocolDialog from '@/components/common/protocol-content/ProtocolDialog.vue';
@@ -110,7 +110,7 @@ import {
   privacyPolicyContent,
   legalNoticeContent,
 } from '@/utils/protocolContent';
-import { HeaderParamConst } from '@/utils/Const';
+import { HeaderParamConst, StoreConst } from '@/utils/Const';
 
 const userStore = useUserStore();
 const imStore = useImStore();
@@ -161,7 +161,7 @@ const certifyId = ref('');
 
 function loginSubmitFunc() {
   // 对输入进行校验
-  loginFormRef.value?.validate(valid => {
+  loginFormRef.value?.validate((valid) => {
     if (valid) {
       const param = {
         username: encrypt(formState.account),
@@ -170,7 +170,7 @@ function loginSubmitFunc() {
       };
       // 登录
       loginSevice(param)
-        .then(async resp => {
+        .then(async (resp) => {
           const { data } = resp;
 
           if (resp.code === ResponseCode.SUCCESS && data && data.id) {
@@ -214,13 +214,16 @@ function loginSubmitFunc() {
             // 登录im
             imStore
               .loginIM({
-                userID: data.id,
-                userSig: data.userSig,
+                userID:
+                  (userInfoData[StoreConst.IM_USER_PREFIX]
+                    ? userInfoData[StoreConst.IM_USER_PREFIX] + '-'
+                    : '') + data.id,
+                userSig: data.userSig || '',
               })
-              .then(res => {
+              .then((res) => {
                 console.log('im登录成功', res);
               })
-              .catch(err => {
+              .catch((err) => {
                 console.log('im登录失败', err);
                 ElMessage.error('IM登录失败，请重新登录');
                 return;
@@ -252,7 +255,7 @@ function loginSubmitFunc() {
 /*---------- 滑块验证码 ---------*/
 async function captchaVerifyCallback(captchaVerifyParam: string) {
   // 校验输入的格式
-  loginFormRef.value?.validate(valid => {
+  loginFormRef.value?.validate((valid) => {
     if (!valid) {
       // 如果输入格式不符唤起错误提示
       loginFormRef.value?.validateField();
@@ -293,7 +296,7 @@ function handleAgreeClick(type: AgreeEnum) {
 }
 
 // 监听记住密码复选框变化
-const watchRememberPassword = watch(rememberPassword, newVal => {
+const watchRememberPassword = watch(rememberPassword, (newVal) => {
   // 如果取消勾选记住密码，立即清除存储
   if (!newVal) {
     clearRememberPassword();
