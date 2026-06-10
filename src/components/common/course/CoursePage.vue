@@ -101,7 +101,7 @@
                 <!-- 录播课详情（非预览）：展示封面 -->
                 <div
                   v-else-if="isPseudoLive"
-                  class="pt-4 flex flex-1 items-center justify-center course-info-layout max-h-[650px]"
+                  class="flex flex-1 items-center justify-center course-info-layout max-h-[650px]"
                 >
                   <img
                     :src="courseware.pseudoLiveConfig?.coverUrl || DefaultCourseCover"
@@ -182,7 +182,7 @@ import { getFileCover } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
-import { recordClazzNumberService } from '@/api';
+import { recordClazzNumberService, enterClazzService } from '@/api';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { ResourceType } from '@/types/modules/department';
 import type { CoursewareItem } from '@/types/modules/course';
@@ -318,29 +318,41 @@ async function handleEnterPseudoLiveClass(courseware: CoursewareItem) {
     const courseId = route.params.id as string;
     const dirId = courseware.id as string;
 
-    const res = await recordClazzNumberService({ courseId, dirId });
-    if (res.code === 0 && res.data) {
-      // 获取到课堂号后，构造 groupInfo 对象并调用 enterClassByGroupInfo（包含埋点和跳转）
-      const classNumber = res.data;
-      // 从 courseInfo.rawData 中获取 appId 和 catalogId
-      const rawData = courseInfo.value.rawData || {};
-      const groupInfo = {
-        groupID: classNumber,
-        introduction: JSON.stringify({
-          clazzId: dirId,
-          appId: rawData.appId || '',
-          catalogId: rawData.catalogId || '',
-        }),
-      };
-
-      console.log(groupInfo, '信息 -----');
-
-      return;
-
-      ClassUtil.enterClassByGroupInfo(groupInfo);
-    } else {
+    // 1. 获取课堂号
+    const clazzRes = await recordClazzNumberService({ courseId, dirId });
+    if (clazzRes.code !== 0 || !clazzRes.data) {
       ElMessage.error('获取课堂号失败');
+      return;
     }
+    const classNumber = clazzRes.data as unknown as string;
+
+    // 2. 调用加入课堂接口，获取课堂详细信息
+    const enterRes = await enterClazzService({ classNumber });
+    if (enterRes.code !== 0 || !enterRes.data) {
+      ElMessage.error('加入课堂失败');
+      return;
+    }
+    let { id, appId, catalogId, fileId } = enterRes.data;
+
+    const rawData = courseInfo.value.rawData || {};
+
+    appId = appId || rawData.appId || '';
+    catalogId = catalogId || rawData.catalogId || '';
+    fileId = fileId || rawData.fileId || '';
+
+    // 3. 执行进入课堂（包含埋点和跳转）
+    ElMessage.success('进入课堂中，请稍候...');
+    const groupInfo = {
+      groupID: classNumber,
+      introduction: JSON.stringify({
+        clazzId: id,
+        appId,
+        catalogId,
+        fileId,
+        isOnlineCourse: rawData.isOnlineCourse,
+      }),
+    };
+    ClassUtil.enterClassByGroupInfo(groupInfo);
   } catch (error) {
     console.error('[CoursePage] 进入伪直播课堂失败:', error);
     ElMessage.error('进入课堂失败，请稍后重试');

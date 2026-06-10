@@ -38,6 +38,8 @@ export interface IClassOption {
    * @default '1'
    */
   showRes?: string;
+  /** 是否为录播课 */
+  isOnlineCourse?: boolean;
 }
 
 // ─────────────────────────────────────────────
@@ -74,6 +76,9 @@ export enum ClassOptionKey {
   VIEW_TYPE = 'viewType',
   /** URL / 对象中资源栏显示标志的字段名 */
   SHOW_RES = 'showRes',
+
+  /** 是否为录播课 */
+  IS_ONLINE_COURSE = 'isOnlineCourse',
 }
 
 /**
@@ -102,6 +107,9 @@ export interface IBCResource {
   catalogId?: string;
   /** 平台业务目录 id（备课 / 授课模式时追加到 URL） */
   dirId?: string;
+
+  /** 是否为录播课 */
+  isOnlineCourse?: boolean;
 }
 
 // ─────────────────────────────────────────────
@@ -158,6 +166,8 @@ export class ClassOption implements IClassOption {
     public viewType?: string,
     /** 资源栏显示标志 */
     public showRes?: string,
+    /** 是否为录播课 */
+    public isOnlineCourse?: boolean,
   ) {}
 
   /**
@@ -239,6 +249,8 @@ export class ClassUtil {
       classInfo[ClassOptionKey.FILE_ID],
       classInfo[ClassOptionKey.FILE_URL],
       viewType,
+      undefined,
+      classInfo[ClassOptionKey.IS_ONLINE_COURSE],
     );
   }
 
@@ -298,16 +310,22 @@ export class ClassUtil {
    *
    * @param classOption - 课堂参数对象
    * @param path        - 自定义基础路径，默认为 `/view`
+   * @param isOnlineCourse - 是否为录播课
    */
-  static gotoClass(classOption: IClassOption, path?: string): void {
+  static gotoClass(classOption: IClassOption, path?: string, isOnlineCourse?: boolean): void {
     // 记录当前页面地址，下课 / 关闭备课后平台可据此执行回跳
     sessionStorage.setItem(StorageConst.XK_REDIRECT_URL_KEY, location.href);
 
     // 有 fileId 说明是 PPT 附件模式，跳 /ppt；否则跳普通课堂 /classes
-    const basePath = path ?? '/view';
+    const basePath = path ? path : '/view';
     const subPath = classOption[ClassOptionKey.FILE_ID] ? '/ppt' : '/classes';
 
-    location.href = `${location.origin}${basePath}${subPath}?${ClassOption.getUrlParams(classOption)}`;
+    // 构造查询参数
+    const queryParams = ClassOption.getUrlParams(classOption);
+    // 录播课需要添加 live=1 参数
+    const liveParam = isOnlineCourse ? '&live=1' : '';
+
+    location.href = `${location.origin}${basePath}${subPath}?${queryParams}${liveParam}`;
   }
 
   /**
@@ -404,7 +422,7 @@ export class ClassUtil {
   }
 
   /**
-   * 跳转到编创课件（BC）授课模式
+   * 跳转到编创课件（BC）授课模式/录播课模式
    * 业务层在获取新课堂信息后提供给此方法即可。
    *
    * @param resource - BC 课件资源对象，至少包含 `appId`
@@ -418,8 +436,8 @@ export class ClassUtil {
     classNumber: string,
     fileId?: string,
   ): void {
-    // 编创课程必定有 appId
-    if (!resource?.appId) {
+    // 编创课程必定有 appId，否则就是录播课
+    if (!resource?.appId && !resource?.isOnlineCourse) {
       if (isTeacher()) {
         ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
       }
@@ -441,7 +459,7 @@ export class ClassUtil {
       '1',
     );
 
-    this.gotoClass(option);
+    this.gotoClass(option, '', resource?.isOnlineCourse);
   }
 
   /**
@@ -543,6 +561,7 @@ export class ClassUtil {
       const clazzId = classInfo[ClassOptionKey.CLASS_ID];
       const classNumber = groupInfo[ClassOptionKey.GROUP_ID];
       const fileId = classInfo[ClassOptionKey.FILE_ID] || '';
+      const isOnlineCourse = classInfo[ClassOptionKey.IS_ONLINE_COURSE] || false;
 
       // 1. 执行埋点
       enterClazzTrackingService({ clazzId });
@@ -552,6 +571,9 @@ export class ClassUtil {
         this.gotoBCGiveClass(classInfo, clazzId, classNumber, fileId);
       } else if (!classInfo.appId && fileId) {
         this.gotoPPTGiveClass({ ...classInfo, fileId }, clazzId, classNumber);
+      } else if (!classInfo.appId && !fileId && clazzId && isOnlineCourse) {
+        // 录播课：传递 isOnlineCourse 参数
+        this.gotoBCGiveClass({ ...classInfo, isOnlineCourse } as IBCResource, clazzId, classNumber);
       }
     } catch (error) {
       console.error('[ClassUtil] 解析群组课堂信息失败:', error);
