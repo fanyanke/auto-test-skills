@@ -74,7 +74,7 @@
                       <ElButton
                         v-else-if="getPseudoLiveStatus(courseware) === 'live'"
                         type="primary"
-                        @click.stop
+                        @click.stop="handleEnterPseudoLiveClass(courseware)"
                         >进入课堂</ElButton
                       >
                       <ElButton v-else class="!border-none !bg-[#f5f5f5]" plain @click.stop
@@ -182,6 +182,7 @@ import { getFileCover } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
+import { recordClazzNumberService } from '@/api';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { ResourceType } from '@/types/modules/department';
 import type { CoursewareItem } from '@/types/modules/course';
@@ -306,6 +307,44 @@ function handleSearch() {
 function handleCollapseChange(activeName: CollapseModelValue) {
   // 折叠面板变化时更新选中的资源索引
   selectResourceIndex.value = 0;
+}
+
+/**
+ * 处理伪直播课进入课堂
+ * @param courseware 课件对象
+ */
+async function handleEnterPseudoLiveClass(courseware: CoursewareItem) {
+  try {
+    const courseId = route.params.id as string;
+    const dirId = courseware.id as string;
+
+    const res = await recordClazzNumberService({ courseId, dirId });
+    if (res.code === 0 && res.data) {
+      // 获取到课堂号后，构造 groupInfo 对象并调用 enterClassByGroupInfo（包含埋点和跳转）
+      const classNumber = res.data;
+      // 从 courseInfo.rawData 中获取 appId 和 catalogId
+      const rawData = courseInfo.value.rawData || {};
+      const groupInfo = {
+        groupID: classNumber,
+        introduction: JSON.stringify({
+          clazzId: dirId,
+          appId: rawData.appId || '',
+          catalogId: rawData.catalogId || '',
+        }),
+      };
+
+      console.log(groupInfo, '信息 -----');
+
+      return;
+
+      ClassUtil.enterClassByGroupInfo(groupInfo);
+    } else {
+      ElMessage.error('获取课堂号失败');
+    }
+  } catch (error) {
+    console.error('[CoursePage] 进入伪直播课堂失败:', error);
+    ElMessage.error('进入课堂失败，请稍后重试');
+  }
 }
 
 /**
