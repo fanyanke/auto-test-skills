@@ -374,6 +374,26 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'mall-code',
+        name: 'MallCode',
+        component: () => import('@/views/teacher/mall/code/Index.vue'),
+        meta: {
+          title: '课程激活码管理',
+          roles: ['admin'],
+          menuActiveIndex: 'mall-code',
+        },
+      },
+      {
+        path: 'mall-query',
+        name: 'MallQuery',
+        component: () => import('@/views/teacher/mall/query/Index.vue'),
+        meta: {
+          title: '课程激活码查询',
+          roles: ['admin'],
+          menuActiveIndex: 'mall-query',
+        },
+      },
+      {
         path: 'role-manage',
         name: 'RoleManage',
         component: () => import('@/views/teacher/role-manage/Index.vue'),

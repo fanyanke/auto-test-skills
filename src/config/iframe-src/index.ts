@@ -66,6 +66,14 @@ const IFRAME_SRC = {
   KSTJ_BASE_URL: '/admin/admin/exam/stat',
   KSTJ_BASE_URL_DEV: '/admin/admin/exam/stat',
 
+  // # 课程激活码管理
+  KCM_CODE_BASE_URL: '/admin/admin/mall/code',
+  KCM_CODE_BASE_URL_DEV: '/admin/admin/mall/code',
+
+  // # 课程激活码查询
+  KCM_QUERY_BASE_URL: '/admin/admin/mall/query',
+  KCM_QUERY_BASE_URL_DEV: '/admin/admin/mall/query',
+
   // # 实验任务单
   SYRWD_BASE_URL: (fileId: string) => {
     return `/form/#/${fileId}?isShow=false&platform=ai`;
