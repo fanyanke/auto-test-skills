@@ -144,7 +144,7 @@ $active-bg-color: #d8e4f9;
       }
 
       .el-sub-menu__icon-arrow {
-        right: 104px;
+        right: 16px;
         font-size: 20px;
         margin-top: -0.6rem;
       }

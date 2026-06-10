@@ -166,6 +166,31 @@ const useMenuStore = defineStore(
       },
       {
         id: uniqueId('menu-'),
+        index: 'mall-manage',
+        title: '课程激活码',
+        icon: CourseManage,
+        roles: ['admin'],
+        children: [
+          {
+            id: uniqueId('menu-'),
+            index: 'mall-code',
+            title: '课程激活码管理',
+            name: 'MallCode',
+            icon: '',
+            roles: ['admin'],
+          },
+          {
+            id: uniqueId('menu-'),
+            index: 'mall-query',
+            title: '课程激活码查询',
+            name: 'MallQuery',
+            icon: '',
+            roles: ['admin'],
+          },
+        ],
+      },
+      {
+        id: uniqueId('menu-'),
         index: 'role-manage',
         title: '角色管理',
         name: 'RoleManage',
