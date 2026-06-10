@@ -41,7 +41,7 @@
                 <template #title>
                   <div class="collapse-header-content flex justify-between items-center">
                     <span>{{ courseware.coursewareName }}</span>
-                    <div class="btns" v-if="!isPreview">
+                    <div class="btns" v-if="!isPreview && !isPseudoLive">
                       <template v-if="routeNameComputed === 'TeacherCourseDetail' && isTeacher()">
                         <ElButton
                           @click="handleGotoPrepare($event, courseware)"
