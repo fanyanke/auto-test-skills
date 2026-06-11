@@ -1,5 +1,6 @@
 <template>
   <div
+    v-loading="loading"
     class="p-6 overflow-y-auto course-detail-layout hide-scrollbar flex-1"
     :class="{
       'p-6': route.name === 'CourseManage',
@@ -19,6 +20,7 @@ import { getCourseDetailService } from '@/api';
 const courseStore = useCourseStore();
 
 const route = useRoute();
+const loading = ref(false);
 
 const props = defineProps<{
   id: string;
@@ -26,13 +28,17 @@ const props = defineProps<{
 
 const emit = defineEmits<{}>();
 
-onMounted(() => {
+onMounted(async () => {
   if (props.id) {
-    getCourseDetailService({ id: props.id }).then(res => {
+    loading.value = true;
+    try {
+      const res = await getCourseDetailService({ id: props.id });
       if (res.code === 0 && res.data) {
         courseStore.convertInterfaceToCourseInfo(res.data);
       }
-    });
+    } finally {
+      loading.value = false;
+    }
   }
 });
 </script>
