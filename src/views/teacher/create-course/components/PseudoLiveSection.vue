@@ -25,7 +25,13 @@
         <!-- 视频已上传：预览播放器 -->
         <template v-else>
           <div class="video-wrapper">
-            <VideoPlayer ref="videoPlayerRef" :src="config.videoUrl" :markers="config.markers" :name="courseware.coursewareName" @loaded="handleVideoLoaded" />
+            <VideoPlayer
+              ref="videoPlayerRef"
+              :src="config.videoUrl"
+              :markers="config.markers"
+              :name="courseware.coursewareName"
+              @loaded="handleVideoLoaded"
+            />
             <ElButton
               class="video-delete-btn"
               type="danger"
@@ -44,53 +50,73 @@
       >
         <div class="flex items-center gap-2 text-100 font-bold mb-4">
           <span>互动节点配置</span>
-          <ElTooltip
-            content="拖动视频进度条或已设置的节点，进行配置节点时间"
-            placement="top"
-          >
-            <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50"><QuestionFilled /></ElIcon>
+          <ElTooltip content="拖动视频进度条或已设置的节点，进行配置节点时间" placement="top">
+            <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50"
+              ><QuestionFilled
+            /></ElIcon>
           </ElTooltip>
         </div>
 
         <ElForm class="flex flex-col gap-3 flex-1 overflow-y-auto" label-position="top">
           <ElFormItem label="节点时间" required>
             <div class="flex items-center justify-between w-full">
-              <ElInput v-model="timeHour" placeholder="HH" class="w-20 max-w-20 form-input text-center" />
+              <ElInput
+                v-model="timeHour"
+                placeholder="HH"
+                class="w-20 max-w-20 form-input text-center"
+              />
               <span class="text-gray-400">:</span>
-              <ElInput v-model="timeMinute" placeholder="MM" class="w-20 max-w-20 form-input text-center" />
+              <ElInput
+                v-model="timeMinute"
+                placeholder="MM"
+                class="w-20 max-w-20 form-input text-center"
+              />
               <span class="text-gray-400">:</span>
-              <ElInput v-model="timeSecond" placeholder="SS" class="w-20 max-w-20 form-input text-center" />
+              <ElInput
+                v-model="timeSecond"
+                placeholder="SS"
+                class="w-20 max-w-20 form-input text-center"
+              />
             </div>
           </ElFormItem>
 
           <ElFormItem label="节点标题" required>
-            <ElInput v-model="formData.title" placeholder="请输入节点标题" maxlength="50" class="form-input" />
+            <ElInput
+              v-model="formData.title"
+              placeholder="请输入节点标题"
+              maxlength="50"
+              class="form-input"
+            />
           </ElFormItem>
 
           <ElFormItem required>
             <template #label>
               <span class="inline-flex items-center">
                 <span>答题时长（分钟）</span>
-                <ElTooltip
-                  content="设置学生在观看该环节时，互动弹出的持续时间"
-                  placement="top"
-                >
-                  <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50 ml-1"><QuestionFilled /></ElIcon>
+                <ElTooltip content="设置学生在观看该环节时，互动弹出的持续时间" placement="top">
+                  <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50 ml-1"
+                    ><QuestionFilled
+                  /></ElIcon>
                 </ElTooltip>
               </span>
             </template>
-            <ElInputNumber v-model="formData.duration" :min="1" :max="120" controls-position="right" class="form-input !w-full" />
+            <ElInputNumber
+              v-model="formData.duration"
+              :min="1"
+              :max="120"
+              controls-position="right"
+              class="form-input !w-full"
+            />
           </ElFormItem>
 
           <ElFormItem required>
             <template #label>
               <span class="inline-flex items-center">
                 <span>关联内容</span>
-                <ElTooltip
-                  content="每个节点只可关联一个内容"
-                  placement="top"
-                >
-                  <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50 ml-1"><QuestionFilled /></ElIcon>
+                <ElTooltip content="每个节点只可关联一个内容" placement="top">
+                  <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50 ml-1"
+                    ><QuestionFilled
+                  /></ElIcon>
                 </ElTooltip>
               </span>
             </template>
@@ -130,15 +156,16 @@
       >
         <div class="flex items-center gap-2 text-100 font-bold">
           <span>互动节点配置</span>
-          <ElTooltip
-            content="拖动视频进度条或已设置的节点，进行配置节点"
-            placement="top"
-          >
-            <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50"><QuestionFilled /></ElIcon>
+          <ElTooltip content="拖动视频进度条或已设置的节点，进行配置节点" placement="top">
+            <ElIcon size="14" class="text-gray-300 cursor-pointer opacity-50"
+              ><QuestionFilled
+            /></ElIcon>
           </ElTooltip>
         </div>
         <div class="flex-1 flex items-center justify-center">
-          <ElButton type="primary" plain @click="handleAddMarker" class=" hover:!text-white"><ElIcon><Plus/></ElIcon>添加互动点</ElButton>
+          <ElButton type="primary" plain @click="handleAddMarker" class="hover:!text-white"
+            ><ElIcon><Plus /></ElIcon>添加互动点</ElButton
+          >
         </div>
       </div>
     </div>
@@ -149,7 +176,10 @@
         <span class="text-base font-bold">交互内容</span>
       </div>
 
-      <div v-if="config.markers.length === 0" class="flex flex-col items-center gap-3 py-8 text-center">
+      <div
+        v-if="config.markers.length === 0"
+        class="flex flex-col items-center gap-3 py-8 text-center"
+      >
         <img src="@/assets/images/course/暂无互动.png" alt="暂无互动" class="w-48" />
         <span class="text-sm text-gray-400">暂无互动内容，请在视频上方进度行点配置</span>
       </div>
@@ -159,14 +189,13 @@
           v-for="marker in config.markers"
           :key="marker.id"
           class="flex items-center p-4 rounded-lg cursor-pointer border transition-colors bg-[#fafafa]"
-          :class="activeMarkerId === marker.id ? 'border-[var(--el-color-primary)]' : 'border-transparent'"
+          :class="
+            activeMarkerId === marker.id ? 'border-[var(--el-color-primary)]' : 'border-transparent'
+          "
           style="max-height: 74px"
           @click="handleMarkerClick(marker)"
         >
-          <img
-            :src="getContentIcon(marker.contentType)"
-            class="w-12 h-12 shrink-0"
-          />
+          <img :src="getContentIcon(marker.contentType)" class="w-12 h-12 shrink-0" />
           <div class="flex-1 flex flex-col gap-1 ml-3 min-w-0">
             <span class="text-sm font-medium truncate">{{ marker.title }}</span>
             <div class="flex items-center gap-4 text-xs text-gray-400">
@@ -182,7 +211,13 @@
           </div>
           <div class="flex items-center">
             <ElButton :icon="Setting" text @click.stop="openEditMarker(marker)" />
-            <ElButton class="!ml-0" :icon="Delete" text type="danger" @click.stop="deleteMarker(marker)" />
+            <ElButton
+              class="!ml-0"
+              :icon="Delete"
+              text
+              type="danger"
+              @click.stop="deleteMarker(marker)"
+            />
           </div>
         </div>
       </div>
@@ -207,12 +242,17 @@ import VideoPlayer from '@/components/common/video-player/Index.vue';
 import { useDepartmentStore } from '@/stores';
 import { usePseudoLiveMarker } from '@/composables/usePseudoLiveMarker';
 import { MARKER_CONTENT_TYPE_OPTIONS } from '@/types/modules/course/pseudoLive';
-import type { PseudoLiveConfig, MarkerContentType, PseudoLiveMarker } from '@/types/modules/course/pseudoLive';
+import type {
+  PseudoLiveConfig,
+  MarkerContentType,
+  PseudoLiveMarker,
+} from '@/types/modules/course/pseudoLive';
 import type { CoursewareItem } from '@/types/modules/course';
 import { SysResourceType, SYS_RESOURCE_TYPE, RESOURCE_TYPE_SMALL_ICON } from '@/utils/statusMap';
 
 /** 开发环境默认视频 */
-const DEV_DEFAULT_VIDEO_URL = 'https://ebook-mypep.mypep.cn/server-xxkj/default/20260527/1w84/86336N.mp4';
+const DEV_DEFAULT_VIDEO_URL =
+  'https://ebook-mypep.mypep.cn/xxkj-test/material/20260610/2217/ukv2s6.mp4';
 
 const props = defineProps<{
   /** 课件配置 ref，存储在 coursewareItem 上的伪直播配置 */
@@ -297,7 +337,10 @@ const timeSecond = computed({
  */
 function updateTimePart(index: number, val: string) {
   const parts = formData.value.time.split(':');
-  parts[index] = String(Math.min(Math.max(Number(val) || 0, 0), index === 0 ? 99 : 59)).padStart(2, '0');
+  parts[index] = String(Math.min(Math.max(Number(val) || 0, 0), index === 0 ? 99 : 59)).padStart(
+    2,
+    '0',
+  );
   formData.value.time = parts.join(':');
 }
 
@@ -413,7 +456,7 @@ onMounted(() => {
  */
 watch(
   () => storeSelectedResource.value,
-  selected => {
+  (selected) => {
     if (selected?.length && isSelectingResource.value) {
       const resource = selected[0]!;
       setContent(resource);
@@ -518,6 +561,5 @@ watch(
       }
     }
   }
-
 }
 </style>
