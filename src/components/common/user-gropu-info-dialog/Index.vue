@@ -2,7 +2,7 @@
   <div class="user-group-info-dialog-layout">
     <ElDialog
       align-center
-      class="max-w-[600px] max-h-[302px] min-h-[302px]"
+      class="max-w-[600px]"
       v-model="dialogVisible"
       :title="props.title"
     >
@@ -15,8 +15,8 @@
             <span>{{ studentInfo.realName }}</span>
           </ElFormItem>
           <ElFormItem label="班级信息：">
-            <div v-if="classList.length">
-              <div v-for="item in classList" :key="item.id" class="flex items-center gap-2 mb-2">
+            <div v-if="classList.length" class="flex flex-col gap-2 max-h-[160px] overflow-y-auto w-full">
+              <div v-for="item in classList" :key="item.id" class="flex items-center gap-2">
                 <span>{{ item.gradeName }} {{ item.className }}</span>
                 <ElTag
                   :color="getProgressStyle(item.progress).bg"
@@ -129,6 +129,11 @@ defineExpose({
 
     .el-dialog__footer {
       text-align: center;
+    }
+
+    .el-dialog__body {
+      max-height: 400px;
+      overflow-y: auto;
     }
   }
 }
