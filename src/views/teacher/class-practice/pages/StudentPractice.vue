@@ -337,10 +337,9 @@ function handleExport() {
     .then((res) => {
       if (res.code === 0 && res.data) {
         smartDownload(res.data, '学生成绩表.xlsx');
+      } else {
+        ElMessage.error(res.msg || '导出失败');
       }
-    })
-    .catch(() => {
-      ElMessage.error('导出失败');
     })
     .finally(() => {
       nextTick(() => {
