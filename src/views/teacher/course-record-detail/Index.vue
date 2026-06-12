@@ -90,12 +90,17 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import { getTeachingRecordDetailService, getStudentPracticeHomeworkService } from '@/api';
 import type { TeachingRecordDetailType } from '@/types/modules/course';
 import type { StudentPracticeHomeworkType } from '@/types/modules/class';
 import HomeworkViewDialog from '@/components/common/homework-view-dialog/Index.vue';
+import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import dayjs from 'dayjs';
 import { SCORE_TEXT_TO_IMAGE } from '@/utils/statusMap';
+
+const router = useRouter();
+const schoolSwitchStore = useSchoolSwitchStore();
 
 const props = defineProps<{
   id: string;
@@ -107,6 +112,16 @@ const teachingRecordDetail = ref<TeachingRecordDetailType | null>(null);
 const studentFilter = ref('all');
 const loading = ref(false);
 const homework = ref<StudentPracticeHomeworkType>();
+
+/**
+ * 切换学校后返回授课记录列表页，避免详情页数据与学校不匹配
+ */
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    router.push({ name: 'TeachingRecordsList' });
+  },
+);
 
 /**
  * 根据id获取授课记录
