@@ -60,7 +60,8 @@
             <div class="record-meta flex items-center gap-8 text-sm text-gray-500 mb-4">
               <div class="meta-info flex items-center">
                 <ElIcon class="mr-1"><Memo /></ElIcon>
-                <span>授课方式：课堂号 ({{ item.classNumber }})</span>
+                <span v-if="item.departName">授课方式：班级（{{ item.departName }}）</span>
+                <span v-else>授课方式：课堂号 ({{ item.classNumber }})</span>
               </div>
               <div class="meta-info flex items-center">
                 <ElIcon class="mr-1"><Timer /></ElIcon>
