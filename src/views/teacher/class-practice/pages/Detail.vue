@@ -190,17 +190,28 @@ import {
 import type { GroupListType, StudentItemType, StudentDetailType } from '@/types/modules/class';
 import { useRoute, useRouter } from 'vue-router';
 import useRouteStore from '@/stores/route';
+import useSchoolSwitchStore from '@/stores/schoolSwitch';
 
 import { CopyDocument, Search } from '@element-plus/icons-vue';
 import { CLASS_PROGRESS_BG_COLOR } from '@/utils/statusMap';
 import { copyTextToClipboard } from '@/utils/comm';
-import type { CheckboxValueType } from 'element-plus';
 import RedFlowerIcon from '@/assets/images/course/小红花.svg';
 import UserInfoDialog from '@/components/common/user-gropu-info-dialog/Index.vue';
 
 const route = useRoute();
 const router = useRouter();
 const routeStore = useRouteStore();
+const schoolSwitchStore = useSchoolSwitchStore();
+
+/**
+ * 切换学校后返回课堂练习列表页，避免详情页数据与学校不匹配
+ */
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    router.push({ name: 'ClassPracticeList' });
+  },
+);
 
 const props = defineProps<{
   id: string;

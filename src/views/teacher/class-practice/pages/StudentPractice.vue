@@ -162,8 +162,21 @@ import RedFlowerIcon from '@/assets/images/course/小红花.svg';
 import EmptyImg from '@/assets/images/course/暂无练习.png';
 import HomeworkViewDialog from '@/components/common/homework-view-dialog/Index.vue';
 import { smartDownload } from '@/utils/comm';
+import useSchoolSwitchStore from '@/stores/schoolSwitch';
 
 const route = useRoute();
+const router = useRouter();
+const schoolSwitchStore = useSchoolSwitchStore();
+
+/**
+ * 切换学校后返回课堂练习列表页，避免详情页数据与学校不匹配
+ */
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    router.push({ name: 'ClassPracticeList' });
+  },
+);
 
 const props = defineProps<{
   id: string;
