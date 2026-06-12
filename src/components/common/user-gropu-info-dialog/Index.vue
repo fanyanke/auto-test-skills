@@ -15,29 +15,23 @@
             <span>{{ studentInfo.realName }}</span>
           </ElFormItem>
           <ElFormItem label="班级信息：">
-            <div v-for="item in studentInfo.departs" :key="item.id" class="flex items-center gap-2">
-              <div class="class-info">
-                <span>{{ studentInfo.qualityLevelName }}/</span>
-                <span>{{ item.grade }}/</span>
-                <span>{{ item.className }}</span>
-              </div>
-              <!-- 班级状态 -->
-              <div class="class-state">
+            <div v-if="classList.length">
+              <div v-for="item in classList" :key="item.id" class="flex items-center gap-2 mb-2">
+                <span>{{ item.gradeName }} {{ item.className }}</span>
                 <ElTag
-                  :color="CLASS_PROGRESS_BG_COLOR[item.progress || '未分班'].bg"
+                  :color="getProgressStyle(item.progress).bg"
                   class="!border-none px-3 !text-white items-center gap-1"
                 >
                   <img
                     class="size-4 max-w-4 max-h-4"
-                    :src="CLASS_PROGRESS_BG_COLOR[item.progress || '未分班'].icon"
+                    :src="getProgressStyle(item.progress).icon"
                     alt=""
                   />
-                  <span>
-                    {{ item.progress || '未分班' }}
-                  </span>
+                  <span>{{ item.progress || '未分班' }}</span>
                 </ElTag>
               </div>
             </div>
+            <span v-else>暂无班级信息</span>
           </ElFormItem>
         </ElForm>
       </slot>
@@ -71,9 +65,37 @@ const emit = defineEmits<{}>();
 
 const dialogVisible = ref(false);
 
+/**
+ * 展平并筛选已加入的班级列表
+ * 从嵌套的 departs 结构中提取每个等级下有班级的项
+ */
+const classList = computed(() => {
+  const result: { id: string; gradeName: string; className: string; progress: string }[] = [];
+  props.studentInfo.departs?.forEach((level: any) => {
+    level.departs?.forEach((cls: any) => {
+      result.push({
+        id: cls.id,
+        gradeName: level.gradeName,
+        className: cls.className,
+        progress: cls.progress,
+      });
+    });
+  });
+  return result;
+});
+
 const changeDialogVisible = (visible: boolean = true) => {
   dialogVisible.value = visible;
 };
+
+/**
+ * 安全获取进度对应的样式配置
+ * @param progress - 进度状态，为空或不在映射表中时回退到"未分班"
+ */
+function getProgressStyle(progress?: string) {
+  const key = progress || '未分班';
+  return CLASS_PROGRESS_BG_COLOR[key as keyof typeof CLASS_PROGRESS_BG_COLOR] || CLASS_PROGRESS_BG_COLOR['未分班'];
+}
 
 onMounted(() => {});
 
