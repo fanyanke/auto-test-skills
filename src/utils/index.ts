@@ -5,3 +5,4 @@ export * from './validate';
 export * from './theme';
 export * from './StaticData';
 export * from './user';
+export * from './device';

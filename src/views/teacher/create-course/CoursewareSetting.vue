@@ -29,6 +29,7 @@
               class="chapter-item"
               v-for="(chapter, chapterIndex) in formChapters"
               :key="chapterIndex"
+              :ref="(el) => setChapterRef(chapterIndex, el as HTMLElement)"
             >
               <ElFormItem
                 class="relative input-form-item"
@@ -68,6 +69,7 @@
                 class="courseware-item"
                 v-for="(courseware, index) in chapter.coursewareList"
                 :key="index"
+                :ref="(el) => setCoursewareRef(`${chapterIndex}-${index}`, el as HTMLElement)"
               >
                 <ElFormItem
                   label="添加节："
@@ -86,15 +88,23 @@
                       <!-- 录播课程：开课时间范围 -->
                       <ElDatePicker
                         v-if="courseInfo.courseType === 1"
-                        :model-value="courseware.pseudoLiveConfig?.startTime && courseware.pseudoLiveConfig?.endTime
-                          ? [courseware.pseudoLiveConfig.startTime, courseware.pseudoLiveConfig.endTime]
-                          : []"
-                        @update:model-value="(val: string[]) => {
-                          if (courseware.pseudoLiveConfig) {
-                            courseware.pseudoLiveConfig.startTime = val?.[0] || '';
-                            courseware.pseudoLiveConfig.endTime = val?.[1] || '';
+                        :model-value="
+                          courseware.pseudoLiveConfig?.startTime &&
+                          courseware.pseudoLiveConfig?.endTime
+                            ? [
+                                courseware.pseudoLiveConfig.startTime,
+                                courseware.pseudoLiveConfig.endTime,
+                              ]
+                            : []
+                        "
+                        @update:model-value="
+                          (val: string[]) => {
+                            if (courseware.pseudoLiveConfig) {
+                              courseware.pseudoLiveConfig.startTime = val?.[0] || '';
+                              courseware.pseudoLiveConfig.endTime = val?.[1] || '';
+                            }
                           }
-                        }"
+                        "
                         type="datetimerange"
                         range-separator="至"
                         start-placeholder="开始时间"
@@ -177,8 +187,10 @@
                         :key="file.id"
                         class="flex ml-[68px] items-center justify-between h-12 pr-4 courseware-info-min"
                       >
-                        <div class="flex items-center w-[80%] gap-2 courseware-info pl-4">
-                          <ElTag size="large" class="!h-8 !pl-1 !pr-3">
+                        <div
+                          class="flex items-center w-[80%] flex-1 gap-2 pr-4 courseware-info pl-4"
+                        >
+                          <ElTag size="large" class="!h-8 !pl-1 !pr-3 !shrink-0">
                             <div class="flex items-center gap-1 tag-content">
                               <img
                                 class="w-6 h-6 p-1 rounded bg-white"
@@ -197,29 +209,31 @@
                             class="w-[80%] custom-input"
                           />
                         </div>
-                        <div class="flex actions">
-                          <ElDropdown
-                            :teleported="false"
-                            @command="
-                              e =>
-                                handleCommand(
-                                  e,
-                                  chapterIndex,
-                                  chapter.coursewareList.indexOf(courseware),
-                                  fileIndex,
-                                )
-                            "
+                        <div class="flex items-center gap-4 shrink-0 actions">
+                          <!-- 上移 -->
+                          <div
+                            class="flex items-center gap-1 cursor-pointer text-primary"
+                            @click="sortCoursewareFile(courseware, fileIndex, 'up')"
                           >
-                            <span>操作</span>
-                            <template #dropdown>
-                              <ElDropdownMenu>
-                                <ElDropdownItem command="up">上移</ElDropdownItem>
-                                <ElDropdownItem command="down">下移</ElDropdownItem>
-                                <ElDropdownItem command="preview">预览</ElDropdownItem>
-                                <ElDropdownItem command="delete">删除</ElDropdownItem>
-                              </ElDropdownMenu>
-                            </template>
-                          </ElDropdown>
+                            <ElIcon><SortUp /></ElIcon>
+                            <span>上移</span>
+                          </div>
+                          <!-- 下移 -->
+                          <div
+                            class="flex items-center gap-1 cursor-pointer text-primary"
+                            @click="sortCoursewareFile(courseware, fileIndex, 'down')"
+                          >
+                            <ElIcon><SortDown /></ElIcon>
+                            <span>下移</span>
+                          </div>
+                          <!-- 删除 -->
+                          <div
+                            class="flex items-center gap-1 cursor-pointer text-primary"
+                            @click="deleteCoursewareFile(courseware, fileIndex)"
+                          >
+                            <ElIcon><Delete /></ElIcon>
+                            <span>删除</span>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -330,7 +344,7 @@ async function beforeUpload(file: UploadRawFile) {
         gradeValueId,
       });
       if (res.code === 0) {
-        currentCourseware.value?.coursewareFile.unshift({ id: null, ...res.data });
+        currentCourseware.value?.coursewareFile.push({ id: null, ...res.data });
         uploadSuccessCount.value++;
       } else {
         uploadFailedCount.value++;
@@ -375,11 +389,11 @@ const emit = defineEmits<{}>();
 const formRules = {
   chapterName: [
     { required: true, message: '请输入章名', trigger: 'blur' },
-    { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
+    { min: 1, max: 30, message: '长度在 1 到 30 个字符', trigger: 'blur' },
   ],
   coursewareName: [
     { required: true, message: '请输入节名', trigger: 'blur' },
-    { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
+    { min: 1, max: 30, message: '长度在 1 到 30 个字符', trigger: 'blur' },
   ],
 };
 
@@ -397,8 +411,45 @@ const currentCourseware = ref<CoursewareItem | null>(null);
 // 当前选中的资源类型
 const currentResourceType = ref<keyof typeof SYS_RESOURCE_TYPE | null>(null);
 
+// 章节和课件的 DOM 引用
+const chapterRefs = ref<Record<number, HTMLElement>>({});
+const coursewareRefs = ref<Record<string, HTMLElement>>({});
+
+/**
+ * 设置章的 DOM 引用
+ */
+function setChapterRef(index: number, el: HTMLElement | null) {
+  if (el) {
+    chapterRefs.value[index] = el;
+  } else {
+    delete chapterRefs.value[index];
+  }
+}
+
+/**
+ * 设置节的 DOM 引用
+ */
+function setCoursewareRef(key: string, el: HTMLElement | null) {
+  if (el) {
+    coursewareRefs.value[key] = el;
+  } else {
+    delete coursewareRefs.value[key];
+  }
+}
+
+/**
+ * 滚动到指定元素
+ */
+function scrollToElement(el: HTMLElement) {
+  // 等待 DOM 更新后再滚动
+  nextTick(() => {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+}
+
 function addChapter() {
-  formChapters.value.unshift({
+  const newIndex = formChapters.value.length;
+  formChapters.value.push({
     chapterName: '',
     coursewareList: [
       {
@@ -416,6 +467,13 @@ function addChapter() {
         },
       },
     ],
+  });
+  // 滚动到新添加的章
+  nextTick(() => {
+    const el = chapterRefs.value[newIndex];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   });
 }
 
@@ -454,7 +512,9 @@ function deleteChapter(index: number) {
  * @param chapter 章节对象
  */
 function addCourseware(chapter: Chapter) {
-  chapter.coursewareList.unshift({
+  const chapterIndex = formChapters.value.indexOf(chapter);
+  const newIndex = chapter.coursewareList.length;
+  chapter.coursewareList.push({
     coursewareName: '',
     coursewareFile: [],
     pseudoLiveConfig: {
@@ -467,6 +527,14 @@ function addCourseware(chapter: Chapter) {
       videoDuration: 0,
       markers: [],
     },
+  });
+  // 滚动到新添加的节
+  nextTick(() => {
+    const key = `${chapterIndex}-${newIndex}`;
+    const el = coursewareRefs.value[key];
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   });
 }
 
@@ -549,7 +617,7 @@ function selectSystemResource(courseware: CoursewareItem, type: keyof typeof SYS
  */
 function selectSysResource() {
   if (currentCourseware.value && storeSelectedResource.value?.length) {
-    currentCourseware.value.coursewareFile.unshift(...cloneDeep(storeSelectedResource.value));
+    currentCourseware.value.coursewareFile.push(...cloneDeep(storeSelectedResource.value));
     // 将已经选中的资源置空
     storeSelectedResource.value = [];
   }
@@ -597,10 +665,7 @@ async function onSuccess(response: any, file: UploadFile) {
   try {
     const saveFileResp = await GetFileInfoService(temp);
     if (saveFileResp.code === 0 && saveFileResp.data) {
-      currentCourseware.value?.coursewareFile.unshift(saveFileResp.data);
-      uploadSuccessCount.value++;
-    } else {
-      uploadFailedCount.value++;
+      currentCourseware.value?.coursewareFile.push(saveFileResp.data);
     }
   } catch {
     // GetFileInfoService 异常时仍需走完 finish 检查
@@ -618,37 +683,6 @@ function onError(error: any, file: UploadFile) {
   uploadFailedCount.value++;
   ElMessage.error(`${file.name} ${error || '上传失败'}`);
   checkUploadFinished();
-}
-
-/**
- * 处理命令
- * @param command 命令
- * @param chapterIndex 章节索引
- * @param coursewareIndex 课件索引
- * @param fileIndex 文件索引
- */
-function handleCommand(
-  command: string,
-  chapterIndex: number,
-  coursewareIndex: number,
-  fileIndex: number,
-) {
-  const courseware = formChapters.value[chapterIndex]?.coursewareList?.[coursewareIndex];
-  switch (command) {
-    case 'up':
-      sortCoursewareFile(courseware!, fileIndex, 'up');
-      break;
-    case 'down':
-      sortCoursewareFile(courseware!, fileIndex, 'down');
-      break;
-    case 'preview':
-      if (courseware) {
-      }
-      break;
-    case 'delete':
-      deleteCoursewareFile(courseware!, fileIndex);
-      break;
-  }
 }
 
 /**

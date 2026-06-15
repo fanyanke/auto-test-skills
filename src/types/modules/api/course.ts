@@ -253,6 +253,7 @@ export interface TeachingRecordItem {
   cover: string;
   clazzWorksList: TeachingRecordWorksItem[];
   dirId: string;
+  departName?: string;
 }
 
 /**
