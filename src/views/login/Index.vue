@@ -212,10 +212,7 @@ function loginSubmitFunc() {
             }
 
             // 生成 IM 用户 ID，开发环境添加前缀、生产环境暂不添加
-            const imPrefix =
-              import.meta.env.DEV && userInfoData[StoreConst.IM_USER_PREFIX]
-                ? `${userInfoData[StoreConst.IM_USER_PREFIX]}-`
-                : '';
+            const imPrefix = `${userInfoData[StoreConst.IM_USER_PREFIX]}-`;
             const imUserID = `${imPrefix}${data.id}`;
 
             // 登录im
