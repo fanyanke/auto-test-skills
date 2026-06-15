@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import { useIframeLoading } from '@/composables/useIframeLoading';
 import { useRoute } from 'vue-router';
+import { useSchoolSwitchReload } from '@/composables/useSchoolSwitchReload';
 import IFRAME_SRC from '@/config/iframe-src';
 
 const isDev = import.meta.env.MODE === 'development';
@@ -47,5 +48,7 @@ const iframeUrl = computed(() => {
 
   return route.query.repoId ? `${baseUrl}/view/${route.query.repoId}` : baseUrl;
 });
+
+useSchoolSwitchReload();
 </script>
 <style scoped lang="scss"></style>

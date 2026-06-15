@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
 import { useIframeLoading } from '@/composables/useIframeLoading';
+import { useSchoolSwitchReload } from '@/composables/useSchoolSwitchReload';
 import IFRAME_SRC from '@/config/iframe-src';
 
 const isDev = import.meta.env.DEV;
@@ -53,6 +54,8 @@ const iframeRef = useTemplateRef('iframeRef');
 const iframeUrl = computed(() => {
   return ManageNameUrlMap[route.name as keyof typeof ManageNameUrlMap];
 });
+
+useSchoolSwitchReload();
 
 /**
  * 暴露 iframeRef 给父组件使用
