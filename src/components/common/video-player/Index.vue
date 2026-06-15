@@ -15,7 +15,7 @@
     <!-- 自定义控件 -->
     <div
       class="absolute bottom-0 left-0 right-0 flex flex-col px-4 pb-2 transition-opacity duration-300"
-      style="background: linear-gradient(transparent, rgba(0,0,0,0.7))"
+      style="background: linear-gradient(transparent, rgba(0, 0, 0, 0.7))"
     >
       <!-- 进度条行：当前时间 + 进度条 + 总时长 -->
       <div class="flex items-center gap-3 mb-1">
@@ -25,12 +25,15 @@
           class="progress-bar relative flex-1 h-1 bg-white rounded cursor-pointer"
           @click="seekTo"
         >
-          <div class="absolute top-0 left-0 h-full bg-[var(--el-color-primary)] rounded" :style="{ width: progressPercent + '%' }" />
+          <div
+            class="absolute top-0 left-0 h-full bg-[var(--el-color-primary)] rounded"
+            :style="{ width: progressPercent + '%' }"
+          />
           <div
             v-for="m in markers"
             :key="m.timeSeconds"
             class="marker-dot"
-            :style="{ left: (duration > 0) ? `${(m.timeSeconds / duration) * 100}%` : '0%' }"
+            :style="{ left: duration > 0 ? `${(m.timeSeconds / duration) * 100}%` : '0%' }"
           ></div>
         </div>
         <span class="text-white/70 text-xs font-mono shrink-0">{{ formatTime(duration) }}</span>
@@ -38,8 +41,12 @@
 
       <!-- 底部行：播放 + 视频名称 + 音量 + 全屏 -->
       <div class="flex items-center gap-2">
-        <button type="button" class="flex items-center justify-center w-6 h-6 text-white" @click="togglePlay">
-          <ElIcon size="16">
+        <button
+          type="button"
+          class="flex items-center justify-center w-6 h-6 text-white"
+          @click="togglePlay"
+        >
+          <ElIcon>
             <VideoPause v-if="playing" />
             <VideoPlay v-else />
           </ElIcon>
@@ -50,8 +57,12 @@
             <Mute />
           </ElIcon>
         </button> -->
-        <button type="button" class="flex items-center justify-center w-6 h-6 text-white" @click="toggleFullscreen">
-          <ElIcon size="16"><FullScreen /></ElIcon>
+        <button
+          type="button"
+          class="flex items-center justify-center w-6 h-6 text-white"
+          @click="toggleFullscreen"
+        >
+          <ElIcon><FullScreen /></ElIcon>
         </button>
       </div>
     </div>
