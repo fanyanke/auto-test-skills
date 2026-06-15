@@ -255,7 +255,8 @@ const handleActivationConfirm = async () => {
     if (pendingClass) {
       const classInfo = JSON.parse(pendingClass.introduction || '{}');
       const grade = classInfo.grade || '';
-      if (grade && userStore.activatedGradeTitles.includes(grade)) {
+      // 线上课程不触发进入课堂逻辑
+      if (grade && userStore.activatedGradeTitles.includes(grade) && !ClassUtil.isOnlineCourseClass(pendingClass)) {
         ClassUtil.enterClassByGroupInfo(pendingClass);
       }
       return;
@@ -273,7 +274,8 @@ const handleActivationConfirm = async () => {
 
       const classInfo = JSON.parse(groupInfo.introduction || '{}');
       const grade = classInfo.grade || '';
-      if (grade && userStore.activatedGradeTitles.includes(grade)) {
+      // 线上课程不触发进入课堂逻辑
+      if (grade && userStore.activatedGradeTitles.includes(grade) && !ClassUtil.isOnlineCourseClass(groupInfo)) {
         ClassUtil.enterClassByGroupInfo(groupInfo);
       }
     }

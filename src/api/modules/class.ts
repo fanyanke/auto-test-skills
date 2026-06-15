@@ -83,6 +83,17 @@ function correctClazzUserWorksService(
   return request.post('/xxkj/api/xxkj/works/correctClazzUserWorks', params);
 }
 
+/**
+ * 获取伪直播课堂号
+ * @param params - courseId: 课程 ID, dirId: 小节 ID
+ */
+function recordClazzNumberService(params: {
+  courseId: string;
+  dirId: string;
+}): Promise<BaseResponse<{ clazzNumber: string }>> {
+  return request.post('/xxkj/api/xxkj/clazz/recordClazzNumber', params);
+}
+
 export {
   getClassLevelManageListService,
   getClassStudentListService,
@@ -92,4 +103,5 @@ export {
   getStudentInfoService,
   getStudentPracticeHomeworkService,
   correctClazzUserWorksService,
+  recordClazzNumberService,
 };

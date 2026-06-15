@@ -11,7 +11,7 @@
           <ElIcon><Search /></ElIcon>
         </template>
       </ElInput>
-      <ElButton v-if="showReset" @click="emit('reset')" circle type="primary"
+      <ElButton v-if="showReset" @click="emit('reset')" circle type="primary" class="!text-white"
         ><ElIcon><Refresh /></ElIcon
       ></ElButton>
     </div>

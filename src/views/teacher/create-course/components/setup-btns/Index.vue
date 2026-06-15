@@ -48,8 +48,43 @@ const emit = defineEmits<{
   changeLoading: [val: boolean];
 }>();
 
+/**
+ * 校验录播课每节的开课时间区间
+ */
+function checkPseudoLiveTimeRange(): boolean {
+  const chapters = courseStore.coursewareInfo;
+  for (const chapter of chapters) {
+    for (const cw of chapter.coursewareList) {
+      if (!cw.pseudoLiveConfig) continue;
+      const { startTime, endTime } = cw.pseudoLiveConfig;
+      if (!startTime || !endTime) {
+        ElMessage.warning(`请设置节"${cw.coursewareName || '未命名'}"的开课时间区间`);
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/**
+ * 校验录播课每节是否都上传了视频
+ */
+function checkPseudoLiveVideoExists(): boolean {
+  const chapters = courseStore.coursewareInfo;
+  for (const chapter of chapters) {
+    for (const cw of chapter.coursewareList) {
+      if (!cw.pseudoLiveConfig) continue;
+      if (!cw.pseudoLiveConfig.videoUrl) {
+        ElMessage.warning(`请为节"${cw.coursewareName || '未命名'}"上传录播视频`);
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 function nextStep() {
-  props.formRef.validate(valid => {
+  props.formRef.validate((valid) => {
     if (valid) {
       router.push({ name: 'CoursewareSetting' });
     }
@@ -60,20 +95,19 @@ function nextStep() {
  * 检测当前课件每一节是否为有效格式（一：资源列表不为空、二：至少有一个编创课件或 PPT 课件）
  */
 function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceType[] }[] }[]) {
-  return dirList.every(dir => {
+  return dirList.every((dir) => {
     const { children } = dir;
     if (!children || children.length === 0) {
       ElMessage.warning('课件资源不能为空');
       return false;
     }
 
-    const fileList = children.map(item => item.fileList);
+    const fileList = children.map((item) => item.fileList);
 
-    const hasValidFile = fileList.every(item =>
+    const hasValidFile = fileList.every((item) =>
       // 检测每一节是否包含至少一个编创课件或 PPT 课件
       item.some(
-        item =>
-          item.fileType === SysResourceType.BC || CompleteFileChecker.isPPTFile(item),
+        (item) => item.fileType === SysResourceType.BC || CompleteFileChecker.isPPTFile(item),
       ),
     );
 
@@ -87,20 +121,37 @@ function checkAllSectionsHasCreative(dirList: { children: { fileList: ResourceTy
 }
 
 function handleSave() {
-  props.formRef.validate(valid => {
+  console.log(courseStore.coursewareInfo, '当前的课件-----');
+
+  props.formRef.validate((valid) => {
     if (valid) {
       emit('changeLoading', true);
       const params = courseStore.convertCourseInfoToInterface();
+      console.log(params, '请求参数-----');
 
-      const hasCreative = checkAllSectionsHasCreative(params.dirList);
+      // return;
 
-      if (!hasCreative) {
-        emit('changeLoading', false);
-        return;
+      // 录播课校验：开课时间 + 每节视频
+      if (courseStore.courseInfo.courseType === 1) {
+        if (!checkPseudoLiveTimeRange()) {
+          emit('changeLoading', false);
+          return;
+        }
+        if (!checkPseudoLiveVideoExists()) {
+          emit('changeLoading', false);
+          return;
+        }
+      } else {
+        // 面授课校验：每节至少一个编创或PPT课件
+        const hasCreative = checkAllSectionsHasCreative(params.dirList);
+        if (!hasCreative) {
+          emit('changeLoading', false);
+          return;
+        }
       }
 
       saveCourseService(params)
-        .then(res => {
+        .then((res) => {
           if (res.code === 0) {
             ElMessage.success('保存成功');
             // 保存成功后跳转到课程管理列表页
@@ -119,11 +170,17 @@ function handleSave() {
 }
 
 function previewCourse() {
-  props.formRef.validate(valid => {
+  props.formRef.validate((valid) => {
     if (!valid) return;
 
+    // 录播课校验：开课时间 + 每节视频
+    if (courseStore.courseInfo.courseType === 1) {
+      if (!checkPseudoLiveTimeRange()) return;
+      if (!checkPseudoLiveVideoExists()) return;
+    }
+
     // 跳转前先给当前面包屑添加一个当前路由的信息用于回退
-    const matched = route.matched.filter(record => record.name !== 'TeacherHome');
+    const matched = route.matched.filter((record) => record.name !== 'TeacherHome');
     const currentItem = matched[matched.length - 1];
 
     if (currentItem) {

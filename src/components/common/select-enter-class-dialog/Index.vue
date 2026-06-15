@@ -76,6 +76,12 @@ const goClass = (item: any) => {
     }
   }
 
+  // 线上课程不触发进入课堂逻辑
+  if (ClassUtil.isOnlineCourseClass(item)) {
+    ElMessage.warning('线上课程暂不支持进入课堂');
+    return;
+  }
+
   const clazzId = classInfo[ClassOptionKey.CLASS_ID];
   const classNumber = item[ClassOptionKey.GROUP_ID];
   const fileId = classInfo[ClassOptionKey.FILE_ID] || '';

@@ -346,7 +346,10 @@ async function checkUserIdentity() {
           imStore.setSelectEnterClassDialogData(groupListDetail);
         } else if (groupListDetail.length === 1) {
           // 有一个正在授课的分组，自动进入课堂
-          ClassUtil.enterClassByGroupInfo(groupListDetail[0]);
+          // 线上课程不触发进入课堂逻辑
+          if (!ClassUtil.isOnlineCourseClass(groupListDetail[0])) {
+            ClassUtil.enterClassByGroupInfo(groupListDetail[0]);
+          }
         }
       } else {
         console.error('[checkUserIdentity] IM服务异常');
