@@ -349,10 +349,8 @@ async function handleGotoGive(courseware: ResourceType) {
 
 onMounted(async () => {
   loading.value = true;
-  // 优先检查courseInfo中的id是否与路由中params的id一致
-  if (courseInfo.value.id === route.params.id || route.params.id === 'createId') {
+  if (route.params.id === 'createId') {
     loading.value = false;
-    // 如果当前课程和路由 id 一致 或路由 id 为 createId，说明是预览，不再请求课程详情
     return;
   } else {
     if (!route.params.id) {
