@@ -30,4 +30,6 @@ dist-ssr
 auto-imports.d.ts
 components.d.ts
 
-CLAUDE.md
+docs/
+
+.mimocode/

@@ -54,6 +54,26 @@
             </span>
             <template #dropdown>
               <div class="school-dropdown-wrap">
+                <!-- 平板端切换平台 -->
+                <template v-if="isTablet() && platformList.length > 0">
+                  <ElDivider class="!my-1" />
+                  <ElDropdownMenu>
+                    <ElDropdownItem class="platform-tip" disabled>切换平台</ElDropdownItem>
+                    <ElDropdownItem
+                      v-for="p in platformList"
+                      :key="p.key"
+                      class="platform-item"
+                      :class="{ 'is-current': p.isCurrent }"
+                      @click="handlePlatformSelect(p)"
+                    >
+                      <span>{{ p.label }}</span>
+                      <ElIcon v-if="p.isCurrent" class="platform-check"
+                        ><CircleCheckFilled
+                      /></ElIcon>
+                    </ElDropdownItem>
+                  </ElDropdownMenu>
+                </template>
+
                 <!-- 教师切换学校区块（置顶） -->
                 <template v-if="isTeacher() && (localUserInfo?.teacherSchools?.length ?? 0) > 0">
                   <div class="dropdown-school-block px-3 py-2">
@@ -113,6 +133,7 @@ import {
   checkNeedOpenActivationModal,
   checkStudentActivation,
 } from '@/utils';
+import { isTablet } from '@/utils/device';
 import { changeBandSchoolService, getUserInfoService, enterClazzService } from '@/api';
 import type { TeacherSchool } from '@/types/modules/user';
 
@@ -137,6 +158,14 @@ enum CommandEnum {
   EXIT = 'exit',
   ACTIVATE = 'activate',
 }
+
+interface PlatformItem {
+  key: string;
+  label: string;
+  isCurrent: boolean;
+}
+
+const platformList = ref<PlatformItem[]>([]);
 
 const CommandFuncMap = {
   [CommandEnum.USER]: () => {
@@ -208,6 +237,28 @@ async function handleChangeSchool(schoolItem: TeacherSchool) {
   }
 }
 
+/**
+ * 处理平板中的平台切换
+ */
+function handleSwitchPlatform() {
+  if (!window.zqzz) return;
+  try {
+    const list = JSON.parse(window.zqzz.getAvailablePlatforms()) as PlatformItem[];
+    platformList.value = list;
+  } catch {
+    // 获取失败静默处理
+  }
+}
+
+/**
+ * 切换平台
+ * @param platform 平台信息
+ */
+function handlePlatformSelect(platform: PlatformItem) {
+  if (platform.isCurrent) return;
+  window.zqzz!.switchPlatform(platform.key);
+}
+
 async function handleEnterClazz() {
   if (!classNumber.value) {
     ElMessage.warning('请输入课堂号');
@@ -236,6 +287,7 @@ async function handleEnterClazz() {
 
 onMounted(() => {
   syncLocalUserInfo();
+  handleSwitchPlatform();
 });
 
 watch(
@@ -323,6 +375,31 @@ watch(
         color: var(--el-color-primary);
         font-weight: 500;
       }
+    }
+  }
+
+  :deep(.platform-tip) {
+    font-size: 0.75rem;
+    color: #999;
+    padding: 0.5rem 1.25rem 0;
+    pointer-events: none;
+    cursor: default;
+  }
+
+  :deep(.platform-item) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+
+    .platform-check {
+      color: var(--el-color-primary);
+    }
+
+    &.is-current {
+      cursor: default;
+      background-color: var(--el-dropdown-menuItem-hover-fill);
+      color: var(--el-dropdown-menuItem-hover-color);
     }
   }
 }

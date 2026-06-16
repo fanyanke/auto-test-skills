@@ -61,8 +61,12 @@ export function isMobile(): boolean {
 
 /**
  * 是否为平板
+ * 优先使用 JSBridge 原生检测（Android WebView），降级 UA 检测
  */
 export function isTablet(): boolean {
+  if (typeof window !== 'undefined' && window.NativeWebViewEnv) {
+    return window.NativeWebViewEnv.isTablet();
+  }
   return getDeviceType() === DeviceType.Tablet;
 }
 

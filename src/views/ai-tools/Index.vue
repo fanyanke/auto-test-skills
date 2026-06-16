@@ -89,8 +89,8 @@ function openAiToolFunc(item: AIToolItem) {
     ElMessage.warning(item.grade ? `请前往素养平台激活${item.grade}` : '请前往素养平台激活该等级');
     return;
   }
-  // if (isTablet()) {
-  if (true) {
+  if (isTablet()) {
+    // if (true) {
     router.push({ name: 'AiToolViewIframe', query: { url: item.subjectModule } });
   } else {
     isUrl(item.subjectModule)
