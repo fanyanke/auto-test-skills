@@ -68,7 +68,7 @@
                         type="primary"
                         plain
                         class="replay-btn"
-                        @click.stop
+                        @click.stop="handleWatchReplay(courseware)"
                         >观看回放</ElButton
                       >
                       <ElButton
@@ -179,7 +179,7 @@ import CourseParticipantIcon from '@/assets/images/home/icon/参与人数.svg';
 import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
 import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
-import { ClassUtil } from '@/utils/ClassUtil';
+import { ClassUtil, ClassOption, ClassStatusEnum } from '@/utils/ClassUtil';
 import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 import { recordClazzNumberService, enterClazzService } from '@/api';
@@ -356,6 +356,50 @@ async function handleEnterPseudoLiveClass(courseware: CoursewareItem) {
   } catch (error) {
     console.error('[CoursePage] 进入伪直播课堂失败:', error);
     ElMessage.error('进入课堂失败，请稍后重试');
+  }
+}
+
+/**
+ * 处理观看回放
+ * @param courseware 课件对象
+ */
+async function handleWatchReplay(courseware: CoursewareItem) {
+  try {
+    const courseId = route.params.id as string;
+    const dirId = courseware.id as string;
+
+    // 1. 获取课堂号
+    const clazzRes = await recordClazzNumberService({ courseId, dirId });
+    if (clazzRes.code !== 0 || !clazzRes.data) {
+      ElMessage.error(clazzRes.msg || '');
+      return;
+    }
+    const classNumber = clazzRes.data as unknown as string;
+
+    // 2. 直接从课程信息获取参数
+    const rawData = courseInfo.value.rawData || {};
+    const appId = rawData.appId || '';
+    const catalogId = rawData.catalogId || '';
+    const fileId = rawData.fileId || '';
+    const isOnlineCourse = rawData.isOnlineCourse || false;
+
+    // 3. 执行跳转（预览模式，不执行埋点）
+    ElMessage.success('进入观看回放中，请稍候...');
+    const option = new ClassOption(
+      undefined, // clazzId - 观看回放不需要课堂ID
+      classNumber,
+      dirId,
+      appId,
+      catalogId,
+      fileId,
+      undefined,
+      ClassStatusEnum.PREPARE_CLASS,
+      '1',
+    );
+    ClassUtil.gotoClass(option, '', isOnlineCourse);
+  } catch (error) {
+    console.error('[CoursePage] 观看回放失败:', error);
+    ElMessage.error('进入观看回放失败，请稍后重试');
   }
 }
 

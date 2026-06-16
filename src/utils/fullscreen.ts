@@ -53,7 +53,7 @@ class FullScreen {
     elements.forEach((el, index) => {
       const savedStyles = new Map<string, string>();
 
-      styleConfigs.forEach(config => {
+      styleConfigs.forEach((config) => {
         const propertyName = String(config.property);
         // 保存原始样式
         savedStyles.set(propertyName, el.style[propertyName as any] || '');

@@ -22,7 +22,7 @@ import { useIframeLoading } from '@/composables/useIframeLoading';
 const { loading, onLoad: onLoadFunc } = useIframeLoading(1000);
 
 const iframeUrl = computed(() => {
-  return trainList.find(item => item.name === useRouteQuery('name').value)?.url;
+  return trainList.find((item) => item.name === useRouteQuery('name').value)?.url;
 });
 </script>
 <style scoped lang="scss"></style>

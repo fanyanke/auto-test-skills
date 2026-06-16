@@ -56,6 +56,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{}>();
 
+const isPseudoLive = computed(() => courseInfo.value.courseType === 1);
+
 const cardList = computed(() => {
   let list = props.courseInfoCardList || [];
   const periods = list.find((item) => item.title === '课时数');
@@ -89,6 +91,9 @@ function handleReview() {
     name: 'CourseReview',
     params: {
       id: route.params.id || '',
+    },
+    query: {
+      isPseudoLive: isPseudoLive.value ? '1' : '0',
     },
   });
 }

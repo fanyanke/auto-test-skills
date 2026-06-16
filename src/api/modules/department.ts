@@ -1,6 +1,11 @@
 import { request } from '../request';
 import type { BaseResponse } from '@/types/modules/api';
-import type { DepartmentType, UserStateResponse, PageParamsType, RecordsType } from '../../types/modules/api/department';
+import type {
+  DepartmentType,
+  UserStateResponse,
+  PageParamsType,
+  RecordsType,
+} from '../../types/modules/api/department';
 import type {
   UserListParamsType,
   UserListResponse,
@@ -22,7 +27,6 @@ function GetDepartmentListService(): Promise<BaseResponse<DepartmentType[]>> {
   return request.post('xxkj/api/sys/depart/tree');
 }
 
-
 /**
  * 获取部门子节点
  */
@@ -36,7 +40,7 @@ function GetDepartmentChildrenService(
  * 根据 dicCode 获取字典列表
  */
 function GetDicValueTreeService(
-  data: { dicCode: string, showAll?: boolean } = { dicCode: 'user_state' },
+  data: { dicCode: string; showAll?: boolean } = { dicCode: 'user_state' },
 ): Promise<UserStateResponse | CourseCatalogResponse> {
   return request.post(`/xxkj/api/sys/dic/value/tree`, data);
 }
@@ -72,5 +76,4 @@ export {
   GetUserListService,
   GetCourseTeacherListService,
   GetFileInfoService,
-
 };

@@ -11,7 +11,7 @@
           </template>
           <ElMenuItem
             v-if="menu.children && menu.children.length > 0"
-            @click="menu => onMenuItemClick(menu, item)"
+            @click="(menu) => onMenuItemClick(menu, item)"
             v-for="item in menu.children"
             :key="item.id"
             :index="item.index"
@@ -19,7 +19,7 @@
             {{ item.title }}
           </ElMenuItem>
         </ElSubMenu>
-        <ElMenuItem @click="item => onMenuItemClick(item, menu)" v-else :index="menu.index">
+        <ElMenuItem @click="(item) => onMenuItemClick(item, menu)" v-else :index="menu.index">
           <img class="size-6 -ml-3 mr-2.5" :src="menu.icon" alt="" />
           <span>{{ menu.title }}</span>
         </ElMenuItem>
@@ -53,16 +53,16 @@ const emit = defineEmits<{}>();
 const menuList = computed(() => {
   const rawList = props.menuList ?? storeMenuList.value;
   return rawList
-    .filter(item => {
+    .filter((item) => {
       if (item.roles?.includes('admin') && !isAdmin()) return false;
       if (item.roles?.includes('teacher') && !isTeacher()) return false;
       return true;
     })
-    .map(item => {
+    .map((item) => {
       if (!item.children?.length) return item;
       return {
         ...item,
-        children: item.children.filter(child => {
+        children: item.children.filter((child) => {
           if (child.roles?.includes('admin') && !isAdmin()) return false;
           if (child.roles?.includes('teacher') && !isTeacher()) return false;
           return true;

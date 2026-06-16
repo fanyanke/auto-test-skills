@@ -90,7 +90,7 @@ const homework = computed<StudentPracticeHomeworkType>(() => {
 
 watch(
   () => homework.value,
-  newVal => {
+  (newVal) => {
     evaluate.value = newVal?.score || '';
     redFlower.value = newVal?.redFlower || 0;
   },
@@ -106,7 +106,7 @@ function handleAwardRedFlower() {
   awardRedFlowerService({
     amount: redFlower.value ? -1 : 1,
     userWorksId: homework.value.id,
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 0) {
       redFlower.value = redFlower.value ? 0 : 1;
       if (props.isRefreshRedFlower) {
@@ -121,7 +121,7 @@ function handleEvaluateChange(value: any) {
   const params = { ...homework.value };
   params.score = value;
   correctClazzUserWorksService(params)
-    .then(res => {
+    .then((res) => {
       if (res.code === 0) {
         // 主要为了实时更新列表页优良中状态
         emit('update:refresh', () => {});

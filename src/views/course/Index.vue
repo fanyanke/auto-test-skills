@@ -69,7 +69,8 @@
                   <TimeIcon class="size-4" />{{ courseInfo.periods }}课时</span
                 >
                 <span class="flex items-center gap-[2px] ml-3">
-                  <PrecentIcon class="size-4" />完成度: {{ isStudent() ? courseInfo.completeRate || 0 : 0 }}%</span
+                  <PrecentIcon class="size-4" />完成度:
+                  {{ isStudent() ? courseInfo.completeRate || 0 : 0 }}%</span
                 >
                 <ElButton class="ml-auto" type="primary" @click="handleViewDetails(courseInfo)"
                   >查看详情</ElButton
@@ -156,19 +157,19 @@ const courseList = ref<CourseDetail[]>([]);
 const courseInfoList = computed(() => {
   let filteredCourseList: CourseDetail[] = [];
   if (currentBtnIndex.value === 0) {
-    filteredCourseList = courseList.value.filter(courseInfo => {
+    filteredCourseList = courseList.value.filter((courseInfo) => {
       return courseInfo.grade === selectedOption.value || !selectedOption.value;
     });
   } else if (currentBtnIndex.value === 1) {
     // 使用courseCategory(课程分类)区分平台课程和教师自创（课程分类 1:平台课程, 2:教师自创）
     filteredCourseList = courseList.value.filter(
-      courseInfo =>
+      (courseInfo) =>
         courseInfo.courseCategory === 1 &&
         (courseInfo.grade === selectedOption.value || !selectedOption.value),
     );
   } else if (currentBtnIndex.value === 2) {
     filteredCourseList = courseList.value.filter(
-      courseInfo =>
+      (courseInfo) =>
         courseInfo.courseCategory === 2 &&
         (courseInfo.grade === selectedOption.value || !selectedOption.value),
     );
@@ -205,31 +206,35 @@ function handleViewDetails(courseInfo: CourseDetail) {
 function getCourseList() {
   loading.value = true;
   // 此处需要根据角色调用不同接口，学生就调用学生专属接口，其它角色调用getCourseListService
-  (isStudent() ? getStudentCourseListService : getCourseListService)(params).then(res => {
-    if (res.code === 0) {
-      courseList.value = res.data?.records || [];
-      total.value = res.data?.total || 0;
+  (isStudent() ? getStudentCourseListService : getCourseListService)(params)
+    .then((res) => {
+      if (res.code === 0) {
+        courseList.value = res.data?.records || [];
+        total.value = res.data?.total || 0;
 
-      nextTick(() => {
-        // 如果是学生且不在班级中，默认筛选当前激活内容最高等级的课程
-        if (isStudent()) {
-          const inClass = userStore.userInfo?.isInTheClass;
-          if (!inClass) {
-            const titles = userStore.activatedGradeTitles;
-            // 取最后一个作为最高等级（等级列表通常按 L1、L2、L3... 排列）
-            const highestGrade = titles[titles.length - 1];
-            if (highestGrade) {
-              isUpdatingFromApi.value = true;
-              selectedOption.value = highestGrade;
-              nextTick(() => { isUpdatingFromApi.value = false; });
+        nextTick(() => {
+          // 如果是学生且不在班级中，默认筛选当前激活内容最高等级的课程
+          if (isStudent()) {
+            const inClass = userStore.userInfo?.isInTheClass;
+            if (!inClass) {
+              const titles = userStore.activatedGradeTitles;
+              // 取最后一个作为最高等级（等级列表通常按 L1、L2、L3... 排列）
+              const highestGrade = titles[titles.length - 1];
+              if (highestGrade) {
+                isUpdatingFromApi.value = true;
+                selectedOption.value = highestGrade;
+                nextTick(() => {
+                  isUpdatingFromApi.value = false;
+                });
+              }
             }
           }
-        }
-      })
-    }
-  }).finally(() => {
-    loading.value = false;
-  });
+        });
+      }
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 
 function handleCurrentChange() {
@@ -245,12 +250,15 @@ onMounted(() => {
 });
 
 // 监听激活成功标记，刷新课程列表后重置
-watch(() => layoutStore.activationSuccess, (val) => {
-  if (val) {
-    getCourseList();
-    layoutStore.activationSuccess = false;
-  }
-});
+watch(
+  () => layoutStore.activationSuccess,
+  (val) => {
+    if (val) {
+      getCourseList();
+      layoutStore.activationSuccess = false;
+    }
+  },
+);
 
 // 监听筛选条件变化，重置分页
 watch([currentBtnIndex, selectedOption], () => {
@@ -304,6 +312,5 @@ watch([currentBtnIndex, selectedOption], () => {
       background: transparent;
     }
   }
-
 }
 </style>

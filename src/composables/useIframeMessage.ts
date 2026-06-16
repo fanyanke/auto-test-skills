@@ -55,12 +55,7 @@ interface UseIframeMessageOptions {
  * ```
  */
 export function useIframeMessage(options: UseIframeMessageOptions) {
-  const {
-    iframeRef: iframeRefOrId,
-    handlers = [],
-    initDelay = 500,
-    autoManage = true,
-  } = options;
+  const { iframeRef: iframeRefOrId, handlers = [], initDelay = 500, autoManage = true } = options;
 
   /** iframe 加载中状态 */
   const isLoading = ref(true);

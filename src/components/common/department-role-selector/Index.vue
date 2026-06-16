@@ -5,7 +5,7 @@
         <ElCheckbox
           v-model:checked="checked"
           @change="
-            val => {
+            (val) => {
               checked = val as boolean;
             }
           "
@@ -329,7 +329,7 @@ async function loadPathRecursively(
         // 调用 API 获取子部门数据
         const response = await GetDepartmentChildrenService(node.deptCode);
         // 将返回数据格式化为树节点结构并赋值给当前节点的 children 属性
-        node.children = response.data.map(item => ({
+        node.children = response.data.map((item) => ({
           ...item,
           isLeaf: item.hasChildren ? false : true,
           children: [],
@@ -379,7 +379,7 @@ function handleTreeCheckChange() {
 
 function handlePersonClose(person: SelectedUserType) {
   courseInfo.value.viewPermission.selectedRole =
-    courseInfo.value.viewPermission.selectedRole.filter(item => item.userId !== person.userId);
+    courseInfo.value.viewPermission.selectedRole.filter((item) => item.userId !== person.userId);
 }
 
 onMounted(() => {

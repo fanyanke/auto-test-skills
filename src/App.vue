@@ -23,7 +23,7 @@ router.isReady().then(() => {
     imStore.autoLogin();
 
     // 获取用户信息
-    getUserInfoService().then(res => {
+    getUserInfoService().then((res) => {
       const { code, data } = res;
 
       if (code === 0 && data) {
@@ -33,13 +33,15 @@ router.isReady().then(() => {
     });
 
     departmentStore.getCourseFileList();
-
   }
 });
 
-watch(() => userStore.activatedGradeTitles, () => {
-  console.log(userStore.activatedGradeTitles, '用户当前激活内容等级');
-});
+watch(
+  () => userStore.activatedGradeTitles,
+  () => {
+    console.log(userStore.activatedGradeTitles, '用户当前激活内容等级');
+  },
+);
 </script>
 
 <style></style>

@@ -126,9 +126,8 @@ export const useCourseStore = defineStore(
     // 授课班级列表
     const teachingClassList = ref<GiveLessonDataType[]>();
 
-
     async function getCourseLevel() {
-      getCourseLevelService().then(res => {
+      getCourseLevelService().then((res) => {
         if (res.code === 0) {
           courseLevelList.value = res.data || [];
         }
@@ -176,7 +175,7 @@ export const useCourseStore = defineStore(
       const departmentStore = useDepartmentStore();
       const platformId = departmentStore.courseFileId;
       const [gradeId = '', gradeValueId = ''] = courseLevel;
-      const [startTime = '', endTime = ''] = (courseCycle || []).map(item =>
+      const [startTime = '', endTime = ''] = (courseCycle || []).map((item) =>
         item ? dayjs(item).format('YYYY-MM-DD HH:mm:ss') : '',
       );
 
@@ -230,7 +229,7 @@ export const useCourseStore = defineStore(
 
       // 编辑：透传原始数据，只覆盖前端修改的字段
       if (isEdit) {
-        const dirList = coursewareInfo.value.map(chapter => {
+        const dirList = coursewareInfo.value.map((chapter) => {
           const { chapterName, coursewareList, ...chapterRest } = chapter as any;
           return {
             ...chapterRest,
@@ -250,7 +249,7 @@ export const useCourseStore = defineStore(
           startTime,
           endTime,
           cover: courseCover,
-          teacherIds: selectedTeacher.map(item => item.userId),
+          teacherIds: selectedTeacher.map((item) => item.userId),
           gradeId,
           gradeValueId,
           openType: viewPermission.radioVal,
@@ -264,9 +263,9 @@ export const useCourseStore = defineStore(
       }
 
       // 创建：只传前端字段，不展开 API 原始数据
-      const dirList = coursewareInfo.value.map(chapter => ({
+      const dirList = coursewareInfo.value.map((chapter) => ({
         title: chapter.chapterName,
-        children: (chapter.coursewareList || []).map(courseware =>
+        children: (chapter.coursewareList || []).map((courseware) =>
           buildCoursewareChildren(courseware),
         ),
       }));
@@ -280,7 +279,7 @@ export const useCourseStore = defineStore(
         startTime,
         endTime,
         cover: courseCover,
-        teacherIds: selectedTeacher.map(item => item.userId),
+        teacherIds: selectedTeacher.map((item) => item.userId),
         gradeId,
         gradeValueId,
         openType: viewPermission.radioVal,
@@ -320,7 +319,7 @@ export const useCourseStore = defineStore(
       courseInfo.courseType = Number(data.isOnlineCourse);
       courseInfo.courseIntroduce = data.contentText || '';
       courseInfo.selectedTeacher =
-        data.teacherList?.map(item => {
+        data.teacherList?.map((item) => {
           return {
             userId: item.teacherId,
             realName: item.teacherName,
@@ -337,7 +336,7 @@ export const useCourseStore = defineStore(
       // 2. 恢复权限设置
       courseInfo.viewPermission.radioVal = data.openType || 1;
       courseInfo.viewPermission.selectedRole =
-        data.userList?.map(item => {
+        data.userList?.map((item) => {
           return {
             userId: item.userId,
             realName: item.userId_dictText,
@@ -366,7 +365,11 @@ export const useCourseStore = defineStore(
                 duration: (p.answerDurationSec || 0) / 60,
                 contentType: REVERSE_MARKER_CONTENT_TYPE_MAP[p.contentType] || 'tool',
                 content: p.refId
-                  ? { id: p.refId, title: p.title, fileType: REVERSE_MARKER_CONTENT_TYPE_MAP[p.contentType] }
+                  ? {
+                      id: p.refId,
+                      title: p.title,
+                      fileType: REVERSE_MARKER_CONTENT_TYPE_MAP[p.contentType],
+                    }
                   : undefined,
               }));
 
@@ -392,7 +395,6 @@ export const useCourseStore = defineStore(
           };
         });
       }
-
     }
 
     /**
@@ -449,7 +451,7 @@ export const useCourseStore = defineStore(
       // 1. 检查输入是否为数组且非空
       if (!Array.isArray(dirList)) return allFiles;
 
-      dirList.forEach(item => {
+      dirList.forEach((item) => {
         // 2. 如果当前节点有 fileList，将其加入结果集
         if (item.fileList && item.fileList.length > 0) {
           allFiles = allFiles.concat(item.fileList);
@@ -484,9 +486,7 @@ export const useCourseStore = defineStore(
       if (!BCCoursewareList.value.length) return bcFile;
 
       // 在 BCCoursewareList 中查找匹配的编创课件（含更完整的数据）
-      return (
-        BCCoursewareList.value.find(item => item.id === bcFile.id) || bcFile
-      );
+      return BCCoursewareList.value.find((item) => item.id === bcFile.id) || bcFile;
     }
 
     /**
@@ -496,12 +496,11 @@ export const useCourseStore = defineStore(
     function findPPTCourseware(courseware: any) {
       // 确定 PPT 课件资源：可能是单个文件资源，也可能是包含 coursewareFile 的课件容器
       // 需要同时判断 fileType 为 OFFICE 且文件扩展名为 ppt/pptx
-      const pptFile: any =
-        CompleteFileChecker.isPPTFile(courseware)
-          ? courseware
-          : courseware?.coursewareFile?.find(
-              (item: ResourceType) => CompleteFileChecker.isPPTFile(item),
-            );
+      const pptFile: any = CompleteFileChecker.isPPTFile(courseware)
+        ? courseware
+        : courseware?.coursewareFile?.find((item: ResourceType) =>
+            CompleteFileChecker.isPPTFile(item),
+          );
 
       return pptFile || undefined;
     }
