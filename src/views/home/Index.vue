@@ -143,6 +143,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { getUnifyToken } from '@/utils/storage';
+import { isTablet } from '@/utils';
 import { getQuestionBankPaging, checkProcess, getExamListService } from '@/api/modules/list';
 import type { MyExamItem } from '@/types/modules/api/exam';
 import { getHomeCourseService } from '@/api/modules/course';
@@ -425,6 +426,11 @@ onMounted(() => {
   getExamList();
   getQuestionBankFun();
   getHomeCourse();
+
+  if (isTablet()) {
+    // 移除素养课程
+    list.pop();
+  }
 });
 </script>
 
