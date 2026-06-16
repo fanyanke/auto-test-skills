@@ -41,6 +41,7 @@
                 type="primary"
                 :disabled="!selectedResource.length"
                 @click="handleConfirm"
+                class="!text-white"
                 >{{
                   selectedResource.length ? `确认${selectedResource.length}项` : '请勾选'
                 }}</ElButton
@@ -95,6 +96,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import dayjs from 'dayjs';
 import { debounce, cloneDeep } from 'lodash-es';
 import { storeToRefs } from 'pinia';
 import { Close } from '@element-plus/icons-vue';
@@ -148,7 +150,7 @@ const selectedResource = ref<ResourceList>(cloneDeep(storeSelectedResource.value
 const systemResourceListParams = ref<ResourceListParamsType>({
   current: 1,
   size: 10,
-  t: Date.now(),
+  t: dayjs().valueOf(),
   params: {
     fileType: props.sysResourceType || '',
     includeFileTypes: [],
@@ -188,7 +190,7 @@ function handleTreeReset() {
 function handleResetParams() {
   systemResourceListParams.value.current = 1;
   systemResourceListParams.value.size = 10;
-  systemResourceListParams.value.t = Date.now();
+  systemResourceListParams.value.t = dayjs().valueOf();
 }
 
 function handleTreeNodeClick(node: TreeNodeData) {

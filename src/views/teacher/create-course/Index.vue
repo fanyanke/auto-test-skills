@@ -24,16 +24,17 @@
           }"
         />
       </ElFormItem>
-      <!-- 只有管理员才可选择课程类别 -->
-      <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory" required>
+      <!-- 任何身份都不需要展示课程类别，管理员只创建官方课、教师只创建个人课、只需要状态对应即可 -->
+      <!-- <ElFormItem v-if="isAdmin()" label="类别：" prop="courseCategory" required>
         <ElRadioGroup v-model="formState.courseCategory">
           <ElRadio :value="1">官方课程</ElRadio>
         </ElRadioGroup>
-      </ElFormItem>
+      </ElFormItem> -->
       <ElFormItem label="授课形式：" prop="courseType">
         <ElRadioGroup v-model="formState.courseType">
-          <!-- <ElRadio label="1" value="1">录播课程</ElRadio> -->
-          <ElRadio label="2" :value="0">面授课程</ElRadio>
+          <ElRadio :value="0">面授课程</ElRadio>
+
+          <ElRadio v-if="isAdmin()" :value=1>录播课程</ElRadio>
         </ElRadioGroup>
       </ElFormItem>
       <ElFormItem label="授课周期：" prop="courseCycle">
@@ -109,7 +110,7 @@
       <ElFormItem class="w-full" label="查看权限：">
         <div class="flex flex-col w-full gap-4 view-permission-layout">
           <ElRadioGroup v-model="formState.viewPermission.radioVal">
-            <ElRadio :value="1">完全公开</ElRadio>
+            <ElRadio v-if="formState.courseType !== 1" :value="1">完全公开</ElRadio>
             <ElRadio :value="3">部分学员</ElRadio>
           </ElRadioGroup>
 
@@ -206,6 +207,18 @@ const formRules = {
 
 const formRef = ref<FormInstance | null>(null);
 const selectUserDialogRef = ref<InstanceType<typeof SelectUserDialog>>();
+
+// 监听课程类型变化，录播课默认部分学员，面授课程保持状态不变
+watch(
+  () => formState.value.courseType,
+  (newType) => {
+    if (newType === 1) {
+      // 切换到录播课，强制设置为部分学员
+      formState.value.viewPermission.radioVal = 3;
+    }
+    // 切换到面授课程时，保持当前状态不变
+  },
+);
 
 const fileList = ref<UploadFiles>([]);
 

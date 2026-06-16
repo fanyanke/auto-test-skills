@@ -155,6 +155,9 @@ class IMService {
           // 校验课堂归属平台 host 是否与当前域名一致，不一致则忽略
           if (!ClassUtil.isPlatformMatch(groupInfo)) return;
 
+          // 线上课程不触发激活码弹窗和进入课堂逻辑
+          if (ClassUtil.isOnlineCourseClass(groupInfo)) return;
+
           // 确认有授课课堂后，检查学生激活状态
           if (checkStudentActivation(groupInfo)) {
             return;

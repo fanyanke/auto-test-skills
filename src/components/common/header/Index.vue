@@ -139,6 +139,7 @@ import type { TeacherSchool } from '@/types/modules/user';
 
 import DefaultAvatar from '@/assets/images/user/icon/默认头像.svg';
 import { ClassUtil } from '@/utils/ClassUtil';
+import { ErrorMsgEnum } from '@/utils/Const';
 
 const router = useRouter();
 const routeStore = useRouteStore();
@@ -277,6 +278,12 @@ async function handleEnterClazz() {
           ClassUtil.gotoBCGiveClass({ appId, catalogId }, id, classNumber.value, fileId);
         } else if (!appId && fileId) {
           ClassUtil.gotoPPTGiveClass({ fileId, catalogId }, id, classNumber.value);
+        } else if (!appId && !fileId && id) {
+          // 如果没有 appId 并且没有 fileId，但是有 id，此处说明是录播课`
+          ElMessage.error(`不支持的课堂类型，${ErrorMsgEnum.COMMON}`);
+          ``;
+        } else {
+          ElMessage.error(`进入课堂失败，${ErrorMsgEnum.COMMON}`);
         }
       }, 1000);
     }

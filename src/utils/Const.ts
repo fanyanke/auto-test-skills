@@ -136,6 +136,10 @@ export enum CourseReviewConst {
   PREVIEW_FROM = 'studentCoursePreview',
 }
 
+export enum ErrorMsgEnum {
+  COMMON = '请联系管理员',
+}
+
 const Consts = {
   HeaderParamConst,
   StorageConst,

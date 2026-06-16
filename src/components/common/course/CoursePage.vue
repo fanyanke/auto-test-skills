@@ -41,7 +41,7 @@
                 <template #title>
                   <div class="collapse-header-content flex justify-between items-center">
                     <span>{{ courseware.coursewareName }}</span>
-                    <div class="btns" v-if="!isPreview">
+                    <div class="btns" v-if="!isPreview && !isPseudoLive">
                       <template v-if="routeNameComputed === 'TeacherCourseDetail' && isTeacher()">
                         <ElButton
                           @click="handleGotoPrepare($event, courseware)"
@@ -61,10 +61,56 @@
                         > -->
                       </template>
                     </div>
+                    <!-- 录播课状态按钮 -->
+                    <div v-if="isPseudoLive && courseware.pseudoLiveConfig?.startTime" class="btns">
+                      <ElButton
+                        v-if="getPseudoLiveStatus(courseware) === 'ended'"
+                        type="primary"
+                        plain
+                        class="replay-btn"
+                        @click.stop
+                        >观看回放</ElButton
+                      >
+                      <ElButton
+                        v-else-if="getPseudoLiveStatus(courseware) === 'live'"
+                        type="primary"
+                        @click.stop="handleEnterPseudoLiveClass(courseware)"
+                        >进入课堂</ElButton
+                      >
+                      <ElButton v-else class="!border-none !bg-[#f5f5f5]" plain @click.stop
+                        >未开始</ElButton
+                      >
+                    </div>
                   </div>
                 </template>
-                <div class="flex flex-1 course-info-layout">
-                  <!-- 资源列表 -->
+                <!-- 录播课预览：视频占满内容区 -->
+                <div
+                  v-if="isPseudoLive && isPreview"
+                  class="flex flex-1 course-info-layout max-h-[650px]"
+                >
+                  <div class="flex-1 p-5 course-resource-info overflow-y-auto hide-scrollbar">
+                    <VideoPlayer
+                      v-if="activeName === courseware.coursewareName"
+                      :src="courseware.pseudoLiveConfig?.videoUrl || ''"
+                      :markers="courseware.pseudoLiveConfig?.markers || []"
+                      :name="courseware.coursewareName"
+                      class="w-full h-[860px]"
+                    />
+                  </div>
+                </div>
+                <!-- 录播课详情（非预览）：展示封面 -->
+                <div
+                  v-else-if="isPseudoLive"
+                  class="flex flex-1 items-center justify-center course-info-layout max-h-[650px]"
+                >
+                  <img
+                    :src="courseware.pseudoLiveConfig?.coverUrl || DefaultCourseCover"
+                    class="max-w-full max-h-full rounded-lg object-contain"
+                    alt=""
+                  />
+                </div>
+                <!-- 面授课：资源列表 + 资源内容 -->
+                <div v-else class="flex flex-1 course-info-layout">
                   <div
                     class="course-resource-layout primary-scrollbar w-[424px] overflow-y-auto max-h-[650px] bg-[#fafafa]"
                   >
@@ -86,15 +132,15 @@
                         />
                       </div>
                       <div class="resource-info max-w-[85%] overflow-hidden">
-                        <div class="mb-1 text-2xl truncate name">{{ resource.title }}</div>
-                        <!-- <div class="type">{{ resource.type }}</div> -->
+                        <div class="mb-1 text-2xl truncate name">
+                          {{ resource.title }}
+                        </div>
                         <ElTag class="!border-none" style="background-color: var(--bg-tagBg)">{{
                           resource.fileType_dictText
                         }}</ElTag>
                       </div>
                     </div>
                   </div>
-                  <!-- 资源内容 -->
                   <div class="flex-1 p-5 course-resource-info relative">
                     <CourseViewIframe
                       v-if="activeName === courseware.coursewareName"
@@ -120,9 +166,12 @@
 import { useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { type CollapseModelValue } from 'element-plus';
+import dayjs from 'dayjs';
 import { Search } from '@element-plus/icons-vue';
 import Course from '@/components/common/course/Index.vue';
 import CourseViewIframe from '@/components/common/course-view-iframe/Index.vue';
+import VideoPlayer from '@/components/common/video-player/Index.vue';
+import DefaultCourseCover from '@/assets/images/course/课程封面@2x.png';
 
 import CourseCountIcon from '@/assets/images/home/icon/课件数.svg';
 import CourseTimeIcon from '@/assets/images/home/icon/课时数.svg';
@@ -133,6 +182,7 @@ import { getFileCover } from '@/utils/comm';
 import { ClassUtil } from '@/utils/ClassUtil';
 import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
+import { recordClazzNumberService, enterClazzService } from '@/api';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { ResourceType } from '@/types/modules/department';
 import type { CoursewareItem } from '@/types/modules/course';
@@ -175,7 +225,9 @@ const searchKey = ref('');
 
 const hasData = computed(() => {
   return coursewareInfo.value.some((chapter) =>
-    chapter.coursewareList?.some((cw) => cw.coursewareFile?.length > 0),
+    chapter.coursewareList?.some(
+      (cw) => cw.coursewareFile?.length > 0 || cw.pseudoLiveConfig?.videoUrl,
+    ),
   );
 });
 
@@ -224,6 +276,24 @@ const routeNameComputed = computed(() => route.name);
 
 const isPreview = computed(() => route.query.preview === '1');
 
+/** 是否录播课 */
+const isPseudoLive = computed(() => courseInfo.value.courseType === 1);
+
+type PseudoLiveStatus = 'live' | 'ended' | 'upcoming';
+
+/**
+ * 获取录播课当前节的状态
+ */
+function getPseudoLiveStatus(courseware: CoursewareItem): PseudoLiveStatus {
+  const now = dayjs();
+  const start = dayjs(courseware.pseudoLiveConfig?.startTime);
+  const end = dayjs(courseware.pseudoLiveConfig?.endTime);
+  if (!start.isValid() || !end.isValid()) return 'upcoming';
+  if (now.isAfter(end)) return 'ended';
+  if (now.isAfter(start) && now.isBefore(end)) return 'live';
+  return 'upcoming';
+}
+
 function handleSearch() {
   if (searchKey.value) {
     if (flatCoursewareList.value.length === 0) {
@@ -237,6 +307,56 @@ function handleSearch() {
 function handleCollapseChange(activeName: CollapseModelValue) {
   // 折叠面板变化时更新选中的资源索引
   selectResourceIndex.value = 0;
+}
+
+/**
+ * 处理伪直播课进入课堂
+ * @param courseware 课件对象
+ */
+async function handleEnterPseudoLiveClass(courseware: CoursewareItem) {
+  try {
+    const courseId = route.params.id as string;
+    const dirId = courseware.id as string;
+
+    // 1. 获取课堂号
+    const clazzRes = await recordClazzNumberService({ courseId, dirId });
+    if (clazzRes.code !== 0 || !clazzRes.data) {
+      ElMessage.error('获取课堂号失败');
+      return;
+    }
+    const classNumber = clazzRes.data as unknown as string;
+
+    // 2. 调用加入课堂接口，获取课堂详细信息
+    const enterRes = await enterClazzService({ classNumber });
+    if (enterRes.code !== 0 || !enterRes.data) {
+      ElMessage.error('加入课堂失败');
+      return;
+    }
+    let { id, appId, catalogId, fileId } = enterRes.data;
+
+    const rawData = courseInfo.value.rawData || {};
+
+    appId = appId || rawData.appId || '';
+    catalogId = catalogId || rawData.catalogId || '';
+    fileId = fileId || rawData.fileId || '';
+
+    // 3. 执行进入课堂（包含埋点和跳转）
+    ElMessage.success('进入课堂中，请稍候...');
+    const groupInfo = {
+      groupID: classNumber,
+      introduction: JSON.stringify({
+        clazzId: id,
+        appId,
+        catalogId,
+        fileId,
+        isOnlineCourse: rawData.isOnlineCourse,
+      }),
+    };
+    ClassUtil.enterClassByGroupInfo(groupInfo);
+  } catch (error) {
+    console.error('[CoursePage] 进入伪直播课堂失败:', error);
+    ElMessage.error('进入课堂失败，请稍后重试');
+  }
 }
 
 /**
@@ -346,6 +466,10 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
 onMounted(() => {});
 </script>
 <style scoped lang="scss">
+.replay-btn {
+  border: 1px solid var(--el-color-primary) !important;
+}
+
 .course-page-layout {
   :deep(.content) {
     padding: 0;

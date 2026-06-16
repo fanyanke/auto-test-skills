@@ -17,7 +17,7 @@
         <div
           class="flex flex-col gap-1 p-3 bg-white shadow-md rounded-lg info-item mouse-hover-float-shadow"
           v-for="item in cardList"
-          :key="item.content"
+          :key="item.title"
         >
           <div class="flex items-center gap-2 icon-layout text-100">
             <img class="size-5" :src="item.icon" alt="" />
