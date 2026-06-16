@@ -82,6 +82,7 @@ import ActiveCodeDialog from '@/components/common/active-code-dialog/Index.vue';
 import useRouteStore from '@/stores/route';
 import { useLayoutStore } from '@/stores/layout';
 import { useDepartmentStore } from '@/stores/department';
+import { useListStore } from '@/stores/list';
 import { viewIframeMeta } from '@/utils/StaticData';
 import { getPendingClassInfo, clearPendingClassInfo, showActivationPrompt } from '@/utils/user';
 import { isStudent } from '@/utils';
@@ -100,6 +101,7 @@ const route = useRoute();
 const routeStore = useRouteStore();
 const layoutStore = useLayoutStore();
 const departmentStore = useDepartmentStore();
+const listStore = useListStore();
 
 const { activeCodeDialogVisible, pendingClassInfo } = storeToRefs(layoutStore);
 
@@ -107,6 +109,15 @@ const { isLoginPage, isHomePage, isTeacherRoute, isInternalRoute } = storeToRefs
 
 // 存储来自 iframe 的面包屑数据
 const iframeBreadcrumbs = ref<BreadcrumbItem[]>([]);
+
+/**
+ * 根据 subjectModule 获取 AI 工具标题
+ */
+function getAiToolTitleByModule(module: string | undefined): string | undefined {
+  if (!module) return undefined;
+  const tool = listStore.aiToolsList.find(item => item.subjectModule === module);
+  return tool?.title;
+}
 
 const ThemeTopBgMap = {
   AITools: AiToolsBgImg,
@@ -161,6 +172,18 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
               : index === filteredMatched.length - 1
                 ? undefined
                 : itemPath,
+        });
+        return;
+      }
+    }
+
+    // 特殊处理 AiToolViewIframe 路由 - 从 AI 工具列表获取标题
+    if (matched.name === 'AiToolViewIframe') {
+      const toolTitle = getAiToolTitleByModule(route.query.url as string);
+      if (toolTitle) {
+        items.push({
+          title: toolTitle,
+          path: index === filteredMatched.length - 1 ? undefined : matched.path,
         });
         return;
       }

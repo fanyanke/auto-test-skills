@@ -54,6 +54,24 @@ export const isUrl = (url: string): boolean => {
 };
 
 /**
+ * 清洗 iframe URL，防止 XSS 注入
+ * @param url 原始 URL（完整 URL 或路径）
+ * @param origin 基础域名，默认当前页面 origin
+ * @returns 安全的 URL，不合法时返回空字符串
+ */
+export const sanitizeIframeUrl = (url: string, origin = location.origin): string => {
+  if (!url) return '';
+  try {
+    const fullUrl = isUrl(url) ? url : origin + url;
+    const urlObj = new URL(fullUrl);
+    if (!['http:', 'https:'].includes(urlObj.protocol)) return '';
+    return urlObj.href;
+  } catch {
+    return '';
+  }
+};
+
+/**
  * 验证账号是否合法，[不能为空，需满足手机号/账号/身份证三种任意格式]
  * @param account 账号
  * @returns '' | boolean，为空字符串代表输入账号为空，否则进行正则匹配
