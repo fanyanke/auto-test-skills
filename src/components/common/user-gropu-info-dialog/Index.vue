@@ -1,11 +1,6 @@
 <template>
   <div class="user-group-info-dialog-layout">
-    <ElDialog
-      align-center
-      class="max-w-[600px]"
-      v-model="dialogVisible"
-      :title="props.title"
-    >
+    <ElDialog align-center class="max-w-[600px]" v-model="dialogVisible" :title="props.title">
       <slot name="content">
         <ElForm label-width="auto">
           <ElFormItem label="账号：">
@@ -15,7 +10,10 @@
             <span>{{ studentInfo.realName }}</span>
           </ElFormItem>
           <ElFormItem label="班级信息：">
-            <div v-if="classList.length" class="flex flex-col gap-2 max-h-[160px] overflow-y-auto w-full">
+            <div
+              v-if="classList.length"
+              class="flex flex-col gap-2 max-h-[160px] overflow-y-auto w-full"
+            >
               <div v-for="item in classList" :key="item.id" class="flex items-center gap-2">
                 <span>{{ item.gradeName }} {{ item.className }}</span>
                 <ElTag
@@ -94,7 +92,10 @@ const changeDialogVisible = (visible: boolean = true) => {
  */
 function getProgressStyle(progress?: string) {
   const key = progress || '未分班';
-  return CLASS_PROGRESS_BG_COLOR[key as keyof typeof CLASS_PROGRESS_BG_COLOR] || CLASS_PROGRESS_BG_COLOR['未分班'];
+  return (
+    CLASS_PROGRESS_BG_COLOR[key as keyof typeof CLASS_PROGRESS_BG_COLOR] ||
+    CLASS_PROGRESS_BG_COLOR['未分班']
+  );
 }
 
 onMounted(() => {});

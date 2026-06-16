@@ -132,7 +132,7 @@ export class CompleteFileChecker {
 
     // 类型守卫：确保是合法扩展名
     if (
-      this.SUPPORTED_TYPES.flatMap(type => this.TYPE_MAP[type]?.exts).includes(
+      this.SUPPORTED_TYPES.flatMap((type) => this.TYPE_MAP[type]?.exts).includes(
         normalizedExt as FileExtType,
       )
     ) {
@@ -261,14 +261,14 @@ export class CompleteFileChecker {
         // 如果是字符串，需要转换为.ext,.ext...的格式
         result = Object.values(this.categoryMap)
           .flat()
-          .map(ext => `.${ext}`)
+          .map((ext) => `.${ext}`)
           .join(',');
       }
     } else {
       if (format === 'array') {
         result = this.categoryMap[type];
       } else {
-        result = this.categoryMap[type].map(ext => `.${ext}`).join(',');
+        result = this.categoryMap[type].map((ext) => `.${ext}`).join(',');
       }
     }
     return result;

@@ -30,7 +30,7 @@ const routeStore = useRouteStore();
 const displayBreadcrumbs = computed<BreadcrumbItem[]>(() => {
   const extraItems = routeStore.extraBreadcrumbs;
   const matched = route.matched.filter(
-    record => record.name !== 'TeacherHome' && record.meta.breadcrumb !== false,
+    (record) => record.name !== 'TeacherHome' && record.meta.breadcrumb !== false,
   );
   const result: BreadcrumbItem[] = [];
 

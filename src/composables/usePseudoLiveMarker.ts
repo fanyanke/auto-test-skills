@@ -2,7 +2,11 @@ import { ref, computed } from 'vue';
 import { uniqueId } from 'lodash-es';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
-import type { PseudoLiveMarker, PseudoLiveConfig, MarkerContentType } from '@/types/modules/course/pseudoLive';
+import type {
+  PseudoLiveMarker,
+  PseudoLiveConfig,
+  MarkerContentType,
+} from '@/types/modules/course/pseudoLive';
 
 dayjs.extend(duration);
 
@@ -131,7 +135,7 @@ export function usePseudoLiveMarker(
 
     // 检查时间点是否重复（编辑模式排除自身）
     const isDuplicate = config.value.markers.some(
-      m => m.timeSeconds === timeSeconds && m.id !== editingMarker.value?.id,
+      (m) => m.timeSeconds === timeSeconds && m.id !== editingMarker.value?.id,
     );
     if (isDuplicate) {
       ElMessage.warning('已存在相同时间点的节点');
@@ -155,7 +159,7 @@ export function usePseudoLiveMarker(
 
     if (editingMarker.value) {
       // 编辑模式：替换原有标记
-      const idx = config.value.markers.findIndex(m => m.id === editingMarker.value!.id);
+      const idx = config.value.markers.findIndex((m) => m.id === editingMarker.value!.id);
       if (idx !== -1) {
         config.value.markers[idx] = marker;
       }
@@ -183,7 +187,7 @@ export function usePseudoLiveMarker(
    * 删除标记点
    */
   function deleteMarker(marker: PseudoLiveMarker) {
-    config.value.markers = config.value.markers.filter(m => m.id !== marker.id);
+    config.value.markers = config.value.markers.filter((m) => m.id !== marker.id);
     if (editingMarker.value?.id === marker.id) {
       cancelMarker();
     }

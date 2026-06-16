@@ -272,14 +272,14 @@ watch(
 watch(activeMenu, () => {
   if (activeMenu.value === 'activate') {
     getUserActivateHistoryListService()
-      .then(res => {
+      .then((res) => {
         if (res.code === 0 && res.data) {
           activateHistoryList.value = res.data;
         }
       })
       .finally(() => {});
     getUserActivateService()
-      .then(res => {
+      .then((res) => {
         if (res.code === 0 && res.data) {
           activateList.value = res.data;
         }

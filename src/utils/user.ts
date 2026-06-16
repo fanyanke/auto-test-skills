@@ -47,7 +47,7 @@ function exitLoginFunc(router: Router) {
       instance.confirmButtonLoading = true;
       instance.confirmButtonText = '退出中...';
       exitLoginService()
-        .then(resp => {
+        .then((resp) => {
           if (resp.code === 0) {
             clearLoginSuccessInfo();
             done();
@@ -72,7 +72,7 @@ function exitLoginFunc(router: Router) {
             ElMessage.error(resp.msg);
           }
         })
-        .catch(error => {
+        .catch((error) => {
           done();
         })
         .finally(() => {
@@ -120,16 +120,13 @@ function checkNeedOpenActivationModal(groupInfo?: any): boolean {
         const activatedIds = userStore.userInfo?.aiStudyGradeValueIds || [];
         if (activatedIds.length > 0) {
           const departmentStore = useDepartmentStore();
-          const matched = departmentStore.courseFileList.some(item => {
+          const matched = departmentStore.courseFileList.some((item) => {
             // grade 匹配 item.title 或其 children 的 title
             const titleMatch =
-              item.title === grade ||
-              item.children?.some(child => child.title === grade);
+              item.title === grade || item.children?.some((child) => child.title === grade);
             if (!titleMatch) return false;
             // 确认该等级下有已激活的册次 ID
-            return item.children?.some(
-              child => activatedIds.includes(child.id),
-            );
+            return item.children?.some((child) => activatedIds.includes(child.id));
           });
           if (matched) return false;
         }
@@ -160,7 +157,7 @@ function showActivationPrompt(groupInfo?: any) {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning',
-    lockScroll: false
+    lockScroll: false,
   })
     .then(() => {
       nextTick(() => {

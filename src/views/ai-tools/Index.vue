@@ -3,7 +3,9 @@
     <Level></Level>
 
     <!-- ai工具，grid布局、一行四个 -->
-    <div class="ai-tools-list grid pt-5 grid-cols-5 gap-5 content-start overflow-y-auto flex-1 hide-scrollbar">
+    <div
+      class="ai-tools-list grid pt-5 grid-cols-5 gap-5 content-start overflow-y-auto flex-1 hide-scrollbar"
+    >
       <div
         v-if="aiToolsList.length"
         class="ai-tool-item bg-white p-4 rounded-lg mouse-hover-float-shadow flex flex-col gap-3 justify-between"
@@ -65,7 +67,7 @@ const aiToolsList = computed(() => {
   if (selectLevel.value?.title === '全部') {
     return listStore.aiToolsList;
   } else {
-    return listStore.aiToolsList.filter(item => item.grade === selectLevel.value?.title);
+    return listStore.aiToolsList.filter((item) => item.grade === selectLevel.value?.title);
   }
 });
 
@@ -80,11 +82,15 @@ function openAiToolFunc(item: AIToolItem) {
 }
 
 // 监听路由变化，每次进入页面重新加载数据
-watch(() => route.name, (name) => {
-  if (name === 'AITools') {
-    listStore.fetchAiTools();
-  }
-}, { immediate: true });
+watch(
+  () => route.name,
+  (name) => {
+    if (name === 'AITools') {
+      listStore.fetchAiTools();
+    }
+  },
+  { immediate: true },
+);
 
 onMounted(() => {});
 </script>

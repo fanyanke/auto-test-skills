@@ -45,7 +45,11 @@
       </div>
 
       <div class="btn-submit w-full flex justify-center">
-        <ElButton type="primary" class="w-4/6 !h-12 !rounded-3xl" :loading="confirmLoading" @click="handleConfirm"
+        <ElButton
+          type="primary"
+          class="w-4/6 !h-12 !rounded-3xl"
+          :loading="confirmLoading"
+          @click="handleConfirm"
           >确定</ElButton
         >
       </div>
@@ -117,7 +121,7 @@ const activationCodeValidator = (
 
   // 校验激活码是否有效
   checkActivationCodeService(value)
-    .then(res => {
+    .then((res) => {
       if (res.data && res.data.errorMsg) {
         codeInfo.value = {};
         callback(new Error(res.data.errorMsg));
@@ -171,7 +175,6 @@ const handleConfirm = async () => {
       });
 
       if (res.code === 0) {
-
         ElMessage.success('激活成功');
 
         // 获取用户信息
@@ -184,7 +187,7 @@ const handleConfirm = async () => {
         }
 
         // 等待最新用户信息加载结束再触发 confrim
-        await nextTick()
+        await nextTick();
         emit('confirm');
         emit('update:visible', false);
         if (formRef.value) {
@@ -219,7 +222,7 @@ const handleCancel = () => {
 // 监听对话框打开状态，重置表单
 watch(
   () => props.visible,
-  newVal => {
+  (newVal) => {
     if (newVal) {
       // 对话框打开时重置状态
       if (formRef.value) {

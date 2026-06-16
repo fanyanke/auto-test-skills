@@ -20,7 +20,7 @@ import { useRoute } from 'vue-router';
 import IFRAME_SRC from '@/config/iframe-src';
 
 const isDev = import.meta.env.MODE === 'development';
-const EXAMIDKEY = 'examId'
+const EXAMIDKEY = 'examId';
 
 const route = useRoute();
 const props = defineProps<{}>();

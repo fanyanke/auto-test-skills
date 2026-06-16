@@ -30,7 +30,7 @@ const useUserStore = defineStore(
       const departmentStore = useDepartmentStore();
       const titles: string[] = [];
       for (const item of departmentStore.courseFileList) {
-        if (item.children?.some(child => ids.includes(child.id))) {
+        if (item.children?.some((child) => ids.includes(child.id))) {
           titles.push(item.title);
         }
       }

@@ -15,7 +15,7 @@ const useLevelStore = defineStore(
       levelList.value = levelListParam;
     }
 
-    getLevelService().then(resp => {
+    getLevelService().then((resp) => {
       if (resp.code === 0 && resp.data) {
         setLevelList([
           {

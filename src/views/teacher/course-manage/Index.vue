@@ -136,7 +136,11 @@
     >
       <ElForm ref="shareFormRef" :model="shareForm" :rules="shareFormRules" label-position="top">
         <ElFormItem label="教师账号" prop="teacherAccount" required>
-          <ElInput v-model="shareForm.teacherAccount" placeholder="请输入教师账号，多个以逗号分隔" clearable />
+          <ElInput
+            v-model="shareForm.teacherAccount"
+            placeholder="请输入教师账号，多个以逗号分隔"
+            clearable
+          />
         </ElFormItem>
       </ElForm>
       <template #footer>

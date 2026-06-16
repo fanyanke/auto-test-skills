@@ -66,7 +66,7 @@ const viewIframeMeta: { [key in TrainItem['name']]: TrainItem['title'] } = getVi
  */
 function getViewIframeMeta(otherMeta: { name: string; title: string }[] = []) {
   const meta: Record<string, string> = {};
-  [...otherMeta, ...trainList].forEach(item => {
+  [...otherMeta, ...trainList].forEach((item) => {
     meta[item.name] = item.title;
   });
   return meta;

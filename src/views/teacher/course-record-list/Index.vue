@@ -184,17 +184,20 @@ const teachingRecordList = ref<TeachingRecordItem[]>([]);
  * 学校切换后重置筛选条件并刷新授课记录列表
  * 监听 schoolSwitchStore.switchTick，切换后重新获取新学校的 departId 和等级
  */
-watch(() => schoolSwitchStore.switchTick, () => {
-  params.params.departId = getDepartId();
-  params.current = 1;
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    params.params.departId = getDepartId();
+    params.current = 1;
 
-  getTeachingClassListService().then(res => {
-    levelList.value = res.data;
-    params.params.grade = res.data[0]?.deptName || '';
-  });
+    getTeachingClassListService().then((res) => {
+      levelList.value = res.data;
+      params.params.grade = res.data[0]?.deptName || '';
+    });
 
-  getTeachingRecordList();
-});
+    getTeachingRecordList();
+  },
+);
 
 const teachingRecordListComputed = computed<TeachingRecordItem[]>(() => {
   return teachingRecordList.value;
@@ -257,7 +260,7 @@ function calculateDuration(start: string, finish: string) {
 function getTeachingRecordList() {
   loading.value = true;
   getTeachingRecordService(params)
-    .then(res => {
+    .then((res) => {
       if (res.code === 0) {
         teachingRecordList.value = res.data.records || [];
         params.current = res.data.current;
@@ -311,7 +314,7 @@ function handleDelete(item: TeachingRecordItem) {
       cancelButtonText: '取消',
       type: 'warning',
     }).then(() => {
-      deleteTeachingRecordService(item.id).then(res => {
+      deleteTeachingRecordService(item.id).then((res) => {
         if (res.code === 0) {
           getTeachingRecordList();
         }
@@ -323,7 +326,7 @@ function handleDelete(item: TeachingRecordItem) {
 onMounted(() => {
   params.params.departId = getDepartId();
 
-  getTeachingClassListService().then(res => {
+  getTeachingClassListService().then((res) => {
     levelList.value = res.data;
     // 默认选中第一个
     params.params.grade = res.data[0]?.deptName || '';

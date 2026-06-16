@@ -90,9 +90,12 @@ const loading = ref(false);
 /**
  * 学校切换后重新获取班级列表
  */
-watch(() => schoolSwitchStore.switchTick, () => {
-  getManageList();
-});
+watch(
+  () => schoolSwitchStore.switchTick,
+  () => {
+    getManageList();
+  },
+);
 
 /**
  * 获取年级班级列表，请求前显示 loading，完成后关闭，默认展开所有年级
@@ -100,11 +103,11 @@ watch(() => schoolSwitchStore.switchTick, () => {
 function getManageList() {
   loading.value = true;
   getClassLevelManageListService()
-    .then(res => {
+    .then((res) => {
       if (res.code === 0 && res.data) {
         classLevelList.value = res.data;
         // 默认展开所有
-        activeNames.value = res.data.map(item => item.id);
+        activeNames.value = res.data.map((item) => item.id);
       }
     })
     .finally(() => {

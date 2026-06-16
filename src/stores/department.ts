@@ -13,7 +13,7 @@ import type {
   CourseCatalogData,
   ResourceList,
   CourseCatalogResponse,
-  PageParamsType
+  PageParamsType,
 } from '@/types/modules/api/department';
 import type {
   BCResource,
@@ -88,7 +88,7 @@ const useDepartmentStore = defineStore('department', () => {
       });
       const data = res.data as CourseCatalogData;
       if (data) {
-        const platform = data.find(item => item.title === import.meta.env.VITE_PLATFORM_NAME);
+        const platform = data.find((item) => item.title === import.meta.env.VITE_PLATFORM_NAME);
         courseFileId.value = platform?.id || '';
         courseFileList.value = platform?.children || [];
       }

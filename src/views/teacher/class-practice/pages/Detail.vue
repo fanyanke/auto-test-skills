@@ -266,9 +266,9 @@ const displayGroupList = computed(() => {
 
   const keyword = searchKey.value.trim().toLowerCase();
   return groupList.value
-    .map(group => {
+    .map((group) => {
       const filteredStudents =
-        group.studentList?.filter(student => {
+        group.studentList?.filter((student) => {
           return (
             student.realName?.toLowerCase().includes(keyword) ||
             student.userName?.toLowerCase().includes(keyword)
@@ -279,7 +279,7 @@ const displayGroupList = computed(() => {
         studentList: filteredStudents,
       };
     })
-    .filter(group => group.studentList.length > 0);
+    .filter((group) => group.studentList.length > 0);
 });
 
 watch(
@@ -298,13 +298,13 @@ function getStudentList() {
   if (!props.id && !params.value.departId) return;
   loading.value = true;
   getClassStudentListService(params.value)
-    .then(res => {
+    .then((res) => {
       if (res.code === 0 && res.data) {
         groupList.value = res.data.groupList;
-        activeGroups.value = res.data.groupList.map(g => g.id);
+        activeGroups.value = res.data.groupList.map((g) => g.id);
         // 循环添加学生的选中字段
-        groupList.value.forEach(group => {
-          group.studentList.forEach(student => {
+        groupList.value.forEach((group) => {
+          group.studentList.forEach((student) => {
             student.checked = false;
           });
         });
@@ -325,7 +325,7 @@ function changeRedFlower(student: StudentItemType, type: 1 | -1) {
   awardRedFlowerService({
     studentIds: [student.id],
     amount: type,
-  }).then(res => {
+  }).then((res) => {
     if (res.code === 0) {
       student.redFlower += type;
     }
@@ -334,8 +334,8 @@ function changeRedFlower(student: StudentItemType, type: 1 | -1) {
 
 function handleSelectedAll() {
   // 全选
-  groupList.value.forEach(group => {
-    group.studentList.forEach(student => {
+  groupList.value.forEach((group) => {
+    group.studentList.forEach((student) => {
       student.checked = checkedAll.value;
       if (checkedAll.value) {
         checkedStudents.value.push(student);
@@ -348,7 +348,7 @@ function handleSelectedAll() {
 
 function handleStudentChecked(val: boolean, student: StudentItemType) {
   // 检查是否已经存在
-  const index = checkedStudents.value.findIndex(s => s.id === student.id);
+  const index = checkedStudents.value.findIndex((s) => s.id === student.id);
   if (val) {
     if (index === -1) {
       checkedStudents.value.push(student);
@@ -385,7 +385,7 @@ function goToStudentPractice(student: StudentItemType) {
 }
 
 function handleSelectStudentInfo(student: StudentItemType) {
-  getStudentInfoService(student.id).then(res => {
+  getStudentInfoService(student.id).then((res) => {
     if (res.code === 0 && res.data) {
       studentInfo.value = res.data;
     }

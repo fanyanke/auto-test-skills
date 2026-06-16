@@ -74,7 +74,7 @@
             border
             :data="role === 'student' ? userList : courseTeacherList"
             :header-cell-style="{ backgroundColor: '#f2f3f5' }"
-            :row-key="row => row.id"
+            :row-key="(row) => row.id"
           >
             <slot name="table-data">
               <ElTableColumn
@@ -364,7 +364,7 @@ function getUserList() {
   props.role === 'teacher' && (params.params = { userName: params.params.userName });
 
   GetListService(userListParams.value)
-    .then(res => {
+    .then((res) => {
       if (props.role === 'teacher') {
         courseTeacherList.value = res.data?.records || [];
         courseTeacherTotal.value = res.data?.total || 0;
@@ -382,7 +382,7 @@ function getUserList() {
 
 onMounted(() => {
   props.userDeptSelect &&
-    GetDicValueTreeService().then(res => {
+    GetDicValueTreeService().then((res) => {
       userStateList.value = res.data || [];
       userState.value = res.data?.[0]?.value || '';
     });

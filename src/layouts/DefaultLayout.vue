@@ -139,7 +139,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
 
   // 遍历匹配的路由，构建完整的面包屑路径
   // route.matched 包含了从根路由到当前路由的所有匹配路由
-  const filteredMatched = route.matched.filter(r => {
+  const filteredMatched = route.matched.filter((r) => {
     // 过滤掉没有 name 的路由和首页
     return r.name && r.name !== 'Home';
   });
@@ -172,7 +172,7 @@ const breadcrumbItems = computed<BreadcrumbItem[]>(() => {
       index === filteredMatched.length - 1 &&
       filteredMatched.length > 1
     ) {
-      extraItems.forEach(extra => {
+      extraItems.forEach((extra) => {
         items.push({
           title: extra.name,
           path: extra.path,
@@ -256,7 +256,11 @@ const handleActivationConfirm = async () => {
       const classInfo = JSON.parse(pendingClass.introduction || '{}');
       const grade = classInfo.grade || '';
       // 线上课程不触发进入课堂逻辑
-      if (grade && userStore.activatedGradeTitles.includes(grade) && !ClassUtil.isOnlineCourseClass(pendingClass)) {
+      if (
+        grade &&
+        userStore.activatedGradeTitles.includes(grade) &&
+        !ClassUtil.isOnlineCourseClass(pendingClass)
+      ) {
         ClassUtil.enterClassByGroupInfo(pendingClass);
       }
       return;
@@ -275,7 +279,11 @@ const handleActivationConfirm = async () => {
       const classInfo = JSON.parse(groupInfo.introduction || '{}');
       const grade = classInfo.grade || '';
       // 线上课程不触发进入课堂逻辑
-      if (grade && userStore.activatedGradeTitles.includes(grade) && !ClassUtil.isOnlineCourseClass(groupInfo)) {
+      if (
+        grade &&
+        userStore.activatedGradeTitles.includes(grade) &&
+        !ClassUtil.isOnlineCourseClass(groupInfo)
+      ) {
         ClassUtil.enterClassByGroupInfo(groupInfo);
       }
     }
