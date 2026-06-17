@@ -84,6 +84,7 @@
             <div class="work-list flex flex-wrap gap-5">
               <div
                 class="work-item w-[312px] h-[250px] mouse-hover-float-shadow"
+                :class="{ 'is-tablet': isTablet }"
                 v-for="work in item.dataList"
                 :key="work.id"
                 @click="handleShowHomework(work)"
@@ -162,6 +163,7 @@ import RedFlowerIcon from '@/assets/images/course/小红花.svg';
 import EmptyImg from '@/assets/images/course/暂无练习.png';
 import HomeworkViewDialog from '@/components/common/homework-view-dialog/Index.vue';
 import { smartDownload } from '@/utils/comm';
+import { isTablet } from '@/utils/device';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 
 const route = useRoute();

@@ -36,6 +36,7 @@
         >
           <div
             class="flex flex-col p-4 bg-white border gap-3 border-gray-300 border-solid course-list-item rounded-2xl w-[372px] h-[294px] hover:border-[var(--el-color-primary)]"
+            :class="{ 'is-tablet': isTablet }"
             v-for="course in courseListComputed"
             :key="course.id"
           >
@@ -136,7 +137,11 @@
     >
       <ElForm ref="shareFormRef" :model="shareForm" :rules="shareFormRules" label-position="top">
         <ElFormItem label="教师账号" prop="teacherAccount" required>
-          <ElInput v-model="shareForm.teacherAccount" placeholder="请输入教师账号，多个以逗号分隔" clearable />
+          <ElInput
+            v-model="shareForm.teacherAccount"
+            placeholder="请输入教师账号，多个以逗号分隔"
+            clearable
+          />
         </ElFormItem>
       </ElForm>
       <template #footer>
@@ -165,6 +170,7 @@ import { useCourseStore, useLayoutStore } from '@/stores';
 import type { CourseDetail, CourseListParams } from '@/types/modules/api/course';
 import { ElMessage } from 'element-plus';
 import { isAdmin } from '@/utils';
+import { isTablet } from '@/utils/device';
 import CourseDefaultCover from '@/assets/images/course/课程默认封面.png';
 
 const courseCategoryOptions = [
@@ -463,10 +469,17 @@ watch(
       }
     }
 
-    &:hover {
+    &:hover:not(.is-tablet) {
       .time.has-control {
         visibility: hidden;
       }
+      .control {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    &.is-tablet {
       .control {
         transform: translateY(0);
         opacity: 1;
