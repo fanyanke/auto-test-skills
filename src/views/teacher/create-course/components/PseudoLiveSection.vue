@@ -64,18 +64,21 @@
                 v-model="timeHour"
                 placeholder="HH"
                 class="w-20 max-w-20 form-input text-center"
+                @blur="handleTimeBlur"
               />
               <span class="text-gray-400">:</span>
               <ElInput
                 v-model="timeMinute"
                 placeholder="MM"
                 class="w-20 max-w-20 form-input text-center"
+                @blur="handleTimeBlur"
               />
               <span class="text-gray-400">:</span>
               <ElInput
                 v-model="timeSecond"
                 placeholder="SS"
                 class="w-20 max-w-20 form-input text-center"
+                @blur="handleTimeBlur"
               />
             </div>
           </ElFormItem>
@@ -144,8 +147,9 @@
           </ElFormItem>
         </ElForm>
 
-        <div class="flex justify-center pt-3 border-t mt-auto">
+        <div class="flex justify-center gap-3 pt-3 border-t mt-auto">
           <ElButton type="primary" class="confirm-btn" @click="confirmMarker">完成配置</ElButton>
+          <ElButton @click="cancelMarker">取消</ElButton>
         </div>
       </div>
 
@@ -331,17 +335,49 @@ const timeSecond = computed({
 });
 
 /**
+ * 将 HH:MM:SS 转换为秒数
+ */
+function timeToSeconds(time: string): number {
+  const [h, m, s] = time.split(':').map(Number);
+  return (h || 0) * 3600 + (m || 0) * 60 + (s || 0);
+}
+
+/**
+ * 将秒数转换为 HH:MM:SS
+ */
+function secondsToTime(totalSeconds: number): string {
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = Math.floor(totalSeconds % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/**
  * 更新 HH:MM:SS 中指定位置的时间值
  * @param index 0=时 1=分 2=秒
  * @param val 新值
  */
 function updateTimePart(index: number, val: string) {
+  const duration = props.config.videoDuration || 0;
   const parts = formData.value.time.split(':');
-  parts[index] = String(Math.min(Math.max(Number(val) || 0, 0), index === 0 ? 99 : 59)).padStart(
-    2,
-    '0',
-  );
-  formData.value.time = parts.join(':');
+
+  // 更新指定位置的值
+  parts[index] = String(Math.max(0, Number(val) || 0)).padStart(2, '0');
+
+  // 转换为秒数并限制在视频时长范围内
+  let totalSeconds = timeToSeconds(parts.join(':'));
+  totalSeconds = Math.min(totalSeconds, duration);
+
+  // 重新格式化为 HH:MM:SS
+  formData.value.time = secondsToTime(totalSeconds);
+}
+
+/**
+ * 时间输入框失焦时：同步视频到对应位置
+ */
+function handleTimeBlur() {
+  const totalSeconds = timeToSeconds(formData.value.time);
+  seekTo(totalSeconds, false);
 }
 
 /** 使用 composable 管理标记点逻辑 */
@@ -359,14 +395,20 @@ const {
 } = usePseudoLiveMarker(toRef(props, 'config'), videoRef, videoDuration);
 
 /**
- * 添加互动点：未上传视频时提示
+ * 添加互动点：未上传视频时提示，已上传则暂停视频并根据当前播放时间初始化节点
  */
 function handleAddMarker() {
   if (!props.config.videoUrl) {
     ElMessage.warning('请先上传录播视频');
     return;
   }
-  openNewMarker();
+  // 暂停视频播放
+  if (videoRef.value) {
+    videoRef.value.pause();
+  }
+  // 获取当前视频播放时间（秒），传递给 openNewMarker 用于初始化节点时间
+  const currentTime = videoRef.value?.currentTime ?? 0;
+  openNewMarker(currentTime);
 }
 
 /**
@@ -404,6 +446,8 @@ function handleVideoSuccess(response: any, file: UploadFile) {
 function handleReupload() {
   props.config.videoUrl = '';
   props.config.videoFileId = '';
+  props.config.startTime = '';
+  props.config.endTime = '';
   props.config.markers = [];
   cancelMarker();
 }

@@ -85,33 +85,34 @@
                       class="flex-1 custom-input"
                     />
                     <div class="flex flex-row items-center gap-4 ml-auto pr-4">
-                      <!-- 录播课程：开课时间范围 -->
+                      <!-- 录播课程：开课开始时间 -->
                       <ElDatePicker
                         v-if="courseInfo.courseType === 1"
-                        :model-value="
-                          courseware.pseudoLiveConfig?.startTime &&
-                          courseware.pseudoLiveConfig?.endTime
-                            ? [
-                                courseware.pseudoLiveConfig.startTime,
-                                courseware.pseudoLiveConfig.endTime,
-                              ]
-                            : []
-                        "
+                        :model-value="courseware.pseudoLiveConfig?.startTime || ''"
                         @update:model-value="
-                          (val: string[]) => {
+                          (val: string) => {
                             if (courseware.pseudoLiveConfig) {
-                              courseware.pseudoLiveConfig.startTime = val?.[0] || '';
-                              courseware.pseudoLiveConfig.endTime = val?.[1] || '';
+                              courseware.pseudoLiveConfig.startTime = val || '';
+                              // 根据视频时长自动计算结束时间
+                              if (val && courseware.pseudoLiveConfig.videoDuration > 0) {
+                                const start = new Date(val).getTime();
+                                const end = new Date(start + courseware.pseudoLiveConfig.videoDuration * 1000);
+                                const pad = (n: number) => String(n).padStart(2, '0');
+                                courseware.pseudoLiveConfig.endTime =
+                                  `${end.getFullYear()}-${pad(end.getMonth() + 1)}-${pad(end.getDate())} ` +
+                                  `${pad(end.getHours())}:${pad(end.getMinutes())}:${pad(end.getSeconds())}`;
+                                console.log('开始时间:', val);
+                                console.log('视频时长(秒):', courseware.pseudoLiveConfig.videoDuration);
+                                console.log('结束时间:', courseware.pseudoLiveConfig.endTime);
+                              }
                             }
                           }
                         "
-                        type="datetimerange"
-                        range-separator="至"
-                        start-placeholder="开始时间"
-                        end-placeholder="结束时间"
+                        type="datetime"
+                        placeholder="选择开始时间"
                         format="YYYY-MM-DD HH:mm:ss"
                         value-format="YYYY-MM-DD HH:mm:ss"
-                        class="max-w-[240px]"
+                        class="max-w-[200px]"
                       />
                       <!-- 上移 -->
                       <div class="up" @click="sortCourseware(chapterIndex, index, 'up')">
