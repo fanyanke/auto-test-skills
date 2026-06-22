@@ -73,18 +73,34 @@ export function usePseudoLiveMarker(
   }
 
   /**
-   * 打开新建标记配置卡片，默认在视频开头打点
+   * 打开新建标记配置卡片
+   * @param currentTimeSeconds - 当前视频播放时间（秒），用于初始化节点时间
+   * @returns 如果当前时间已存在节点则返回 false，否则返回 true
    */
-  function openNewMarker() {
+  function openNewMarker(currentTimeSeconds?: number): boolean {
+    // 如果传入了当前视频播放时间且不为 0，检查该时间点是否已存在节点
+    if (currentTimeSeconds !== undefined && currentTimeSeconds > 0) {
+      const isDuplicate = config.value.markers.some(
+        (m) => m.timeSeconds === currentTimeSeconds,
+      );
+      if (isDuplicate) {
+        ElMessage.warning('当前时间节点已存在节点，请选择其他时间');
+        return false;
+      }
+    }
+
     editingMarker.value = null;
+    // 如果传入了当前视频播放时间，使用该时间作为节点时间
+    const initialTime = currentTimeSeconds !== undefined ? secondsToTime(currentTimeSeconds) : '00:00:00';
     formData.value = {
-      time: '00:00:00',
+      time: initialTime,
       title: '',
       duration: 1,
       contentType: 'tool',
       content: undefined,
     };
     showConfigCard.value = true;
+    return true;
   }
 
   /**
@@ -114,7 +130,7 @@ export function usePseudoLiveMarker(
    * @returns 校验不通过返回 false，保存成功返回 true
    */
   function confirmMarker(): boolean {
-    if (!formData.value.time || timeToSeconds(formData.value.time) <= 0) {
+    if (!formData.value.time || !/^\d{2}:\d{2}:\d{2}$/.test(formData.value.time) || timeToSeconds(formData.value.time) < 0) {
       ElMessage.warning('请设置节点时间');
       return false;
     }
@@ -169,8 +185,8 @@ export function usePseudoLiveMarker(
       config.value.markers.sort((a, b) => a.timeSeconds - b.timeSeconds);
     }
 
-    // 视频跳转到打点位置
-    seekTo(timeSeconds);
+    // 视频跳转到打点位置，不自动播放
+    seekTo(timeSeconds, false);
     showConfigCard.value = false;
     return true;
   }
