@@ -35,6 +35,7 @@
           hide-timestamp
           v-for="(item, index) in teachingRecordListComputed"
           :key="item.id || index"
+          :class="{ 'is-tablet': isTablet }"
         >
           <!-- 自定义圆点 -->
           <template #dot>
@@ -152,6 +153,7 @@ import correctIcon from '@/assets/images/course/批改.svg';
 import submitIcon from '@/assets/images/course/提交.svg';
 
 import { getUserInfo } from '@/utils';
+import { isTablet } from '@/utils/device';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 
 import dayjs from 'dayjs';
@@ -353,12 +355,18 @@ defineOptions({
 
   :deep(.el-timeline) {
     .el-timeline-item {
-      &:hover {
+      &:hover:not(.is-tablet) {
         .delete-icon {
           display: inline-block !important;
         }
         .time {
           display: none;
+        }
+      }
+
+      &.is-tablet {
+        .delete-icon {
+          display: inline-block !important;
         }
       }
 

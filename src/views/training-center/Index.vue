@@ -5,7 +5,11 @@
       <div
         @click="handleTrainClickFunc(item)"
         class="train-item p-5 flex flex-row flex-wrap rounded-xl cursor-pointer bg-no-repeat bg-cover"
-        :class="{ '!cursor-not-allowed': item.class, 'mouse-hover-float-shadow': !item.class }"
+        :class="{
+          '!cursor-not-allowed': item.class,
+          'mouse-hover-float-shadow': !item.class,
+          'is-tablet': isTablet,
+        }"
         v-for="item in trainList"
         :key="item.title"
         :style="{ backgroundImage: `url(${item.cover || ToolIcon})` }"
@@ -28,6 +32,7 @@
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
 import { trainList } from '@/utils';
+import { isTablet } from '@/utils/device';
 import type { TrainItem } from '@/types/modules/training-center';
 import ToolIcon from '@/assets/images/temporary/CoverComponent.webp';
 

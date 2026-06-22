@@ -11,6 +11,7 @@
         <div
           v-if="aiToolsList.length"
           class="ai-tool-item bg-white p-4 rounded-lg mouse-hover-float-shadow flex flex-col gap-3 justify-between"
+          :class="{ 'is-tablet': isTablet }"
           v-for="item in aiToolsList"
           :key="item.id"
           @click="openAiToolFunc(item)"

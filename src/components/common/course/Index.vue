@@ -16,6 +16,7 @@
       <div class="grid grid-cols-4 gap-4 course-info-card">
         <div
           class="flex flex-col gap-1 p-3 bg-white shadow-md rounded-lg info-item mouse-hover-float-shadow"
+          :class="{ 'is-tablet': isTablet }"
           v-for="item in cardList"
           :key="item.title"
         >
@@ -41,6 +42,7 @@ import useUserStore from '@/stores/user';
 import CourseCover from '@/assets/images/home/课程封面.png';
 import { checkNeedOpenActivationModal } from '@/utils/user';
 import { isAdmin, isStudent } from '@/utils';
+import { isTablet } from '@/utils/device';
 
 const router = useRouter();
 const route = useRoute();
