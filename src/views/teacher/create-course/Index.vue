@@ -31,7 +31,7 @@
         </ElRadioGroup>
       </ElFormItem> -->
       <ElFormItem label="授课形式：" prop="courseType">
-        <ElRadioGroup v-model="formState.courseType">
+        <ElRadioGroup v-model="formState.courseType" :disabled="!!route.params.id">
           <ElRadio :value="0">面授课程</ElRadio>
 
           <ElRadio v-if="isAdmin()" :value="1">录播课程</ElRadio>
