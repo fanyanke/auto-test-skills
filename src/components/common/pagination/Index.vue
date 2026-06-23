@@ -56,5 +56,13 @@ function handleSizeChange(size: number) {
 <style scoped lang="scss">
 .common-pagination-layout {
   display: flex;
+
+  :deep(.el-pagination) {
+
+    li.is-active {
+      color: var(--el-color-primary);
+    }
+  }
+
 }
 </style>
