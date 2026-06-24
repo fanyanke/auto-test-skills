@@ -1,6 +1,6 @@
 import { ElMessage } from 'element-plus';
 import UrlUtil from '@/utils/UrlUtil';
-import { StorageConst, ErrorMsgEnum } from '@/utils/Const';
+import { StorageConst, ErrorMsgEnum, CourseReviewConst } from '@/utils/Const';
 import { isTeacher, isStudent } from './storage';
 import { enterClazzTrackingService } from '@/api/modules/tracking';
 import { useCourseStore } from '@/stores';
@@ -578,5 +578,29 @@ export class ClassUtil {
     } catch (error) {
       console.error('[ClassUtil] 解析群组课堂信息失败:', error);
     }
+  }
+
+  /**
+   * 查看练习
+   * @param clazzId 课堂记录 ID（课程回顾中的 id）
+   * @param appId 教材 ID
+   * @param catalogId 教材章节目录 ID
+   */
+  static gotoViewPractice(clazzId: string, appId: string, catalogId: string): void {
+    // 查看练习需要存储该字段，编创需要
+    sessionStorage.setItem(StorageConst.IS_VIEW_JOB, 'true');
+
+    const option = new ClassOption(
+      clazzId,
+      undefined,
+      undefined,
+      appId,
+      catalogId,
+      undefined,
+      undefined,
+      ClassStatusEnum.PREPARE_CLASS,
+    );
+    const params = ClassOption.getUrlParams(option);
+    location.href = `${location.origin}/view/classes?${params}&ai=${CourseReviewConst.AI}`;
   }
 }

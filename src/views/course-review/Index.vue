@@ -5,7 +5,6 @@
         v-for="item in reviewData"
         :key="item.id"
         :item="item"
-        :is-pseudo-live="isPseudoLive"
       />
     </div>
     <ElEmpty class="flex-1" v-if="!loading && !reviewData.length" description="暂无回顾数据" />
@@ -42,7 +41,6 @@ const reviewData = ref<CourseReviewItem[]>([]);
 const current = ref(1);
 const total = ref(0);
 const size = ref(PAGE_SIZE);
-const isPseudoLive = computed(() => route.query.isPseudoLive === '1');
 
 async function fetchCourseReview() {
   if (!props.id) return;
