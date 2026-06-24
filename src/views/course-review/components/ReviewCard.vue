@@ -58,7 +58,7 @@
       <ElButton type="primary" plain v-if="item.worksList.length" @click="handleViewPractice"
         >查看练习</ElButton
       >
-      <ElButton v-if="!isPseudoLive" type="primary" @click="handlePreviewCourseware"
+      <ElButton type="primary" @click="handlePreviewCourseware"
         >课件预览</ElButton
       >
     </div>
@@ -67,8 +67,8 @@
 
 <script setup lang="ts">
 import type { CourseReviewItem } from '@/types/modules/api/course';
-import { ClassOption, ClassStatusEnum } from '@/utils/ClassUtil';
-import { CourseReviewConst } from '@/utils/Const';
+import { ClassUtil, ClassOption, ClassStatusEnum } from '@/utils/ClassUtil';
+import { CourseReviewConst, StorageConst } from '@/utils/Const';
 
 const props = defineProps<{
   item: CourseReviewItem;
@@ -84,26 +84,12 @@ const completedCount = computed(
 const gradedCount = computed(() => props.item.worksList.filter((w) => w.score != null).length);
 
 function handleViewPractice() {
-  // 查看练习需要存储该字段，编创需要
-  sessionStorage.setItem('isViewJob', 'true');
-
-  const option = new ClassOption(
-    props.item.id,
-    undefined,
-    undefined,
-    props.item.appId,
-    props.item.catalogId,
-    undefined,
-    undefined,
-    ClassStatusEnum.PREPARE_CLASS,
-  );
-  const params = ClassOption.getUrlParams(option);
-  location.href = `${location.origin}/view/classes?${params}&ai=${CourseReviewConst.AI}`;
+  ClassUtil.gotoViewPractice(props.item.id, props.item.appId, props.item.catalogId);
 }
 
 function handlePreviewCourseware() {
   // 预览课件不需要存储该字段
-  sessionStorage.removeItem('isViewJob');
+  sessionStorage.removeItem(StorageConst.IS_VIEW_JOB);
 
   const option = new ClassOption(
     undefined,

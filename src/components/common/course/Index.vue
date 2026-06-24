@@ -30,7 +30,7 @@
     </div>
 
     <!-- 课程回顾按钮 -->
-    <div v-if="route.name === 'CourseDetail' && isStudent()" class="review-btn">
+    <div v-if="route.name === 'CourseDetail' && isStudent() && !isPseudoLive" class="review-btn">
       <ElButton type="primary" plain @click="handleReview">课程回顾</ElButton>
     </div>
   </div>
@@ -93,9 +93,6 @@ function handleReview() {
     name: 'CourseReview',
     params: {
       id: route.params.id || '',
-    },
-    query: {
-      isPseudoLive: isPseudoLive.value ? '1' : '0',
     },
   });
 }

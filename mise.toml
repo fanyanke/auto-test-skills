@@ -1,0 +1,8 @@
+[tools]
+node = "26"
+pnpm = "11"
+
+[tasks]
+install = "pnpm approve-builds && pnpm install"
+dev = "pnpm dev"
+clean = "rm -rf node_modules && rm -rf pnpm-lock.yaml && pnpm approve-builds && pnpm install"

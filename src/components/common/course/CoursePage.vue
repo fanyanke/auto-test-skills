@@ -63,14 +63,36 @@
                     </div>
                     <!-- 录播课状态按钮 -->
                     <div v-if="isPseudoLive && courseware.pseudoLiveConfig?.startTime" class="btns">
-                      <ElButton
-                        v-if="getPseudoLiveStatus(courseware) === 'ended'"
-                        type="primary"
-                        plain
-                        class="replay-btn"
-                        @click.stop="handleWatchReplay(courseware)"
-                        >观看回放</ElButton
-                      >
+                      <!-- 录播课已结束时显示回顾统计 -->
+                      <template v-if="getPseudoLiveStatus(courseware) === 'ended'">
+                        <div class="flex items-center gap-2">
+                          <span
+                            v-if="reviewStatsMap.get(courseware.id || '')?.total"
+                            class="flex items-center gap-1 text-sm text-200"
+                          >
+                            <img src="@/assets/images/course/completed.svg" class="w-4 h-4" alt="" />
+                            完成情况：{{ reviewStatsMap.get(courseware.id || '')?.completed }}/{{
+                              reviewStatsMap.get(courseware.id || '')?.total
+                            }}
+                            <img src="@/assets/images/course/graded.svg" class="w-4 h-4 ml-1" alt="" />
+                            批改情况：{{ reviewStatsMap.get(courseware.id || '')?.graded }}/{{
+                              reviewStatsMap.get(courseware.id || '')?.total
+                            }}
+                          </span>
+                          <ElButton
+                            type="primary"
+                            plain
+                            class="replay-btn ml-2"
+                            @click.stop="handleWatchReplay(courseware)"
+                            >观看回放</ElButton
+                          >
+                          <ElButton
+                            type="primary"
+                            @click.stop="handleViewPractice(courseware)"
+                            >查看练习</ElButton
+                          >
+                        </div>
+                      </template>
                       <ElButton
                         v-else-if="getPseudoLiveStatus(courseware) === 'live'"
                         type="primary"
@@ -182,10 +204,12 @@ import { getFileCover } from '@/utils/comm';
 import { ClassUtil, ClassOption, ClassStatusEnum } from '@/utils/ClassUtil';
 import { isTeacher } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
-import { recordClazzNumberService, enterClazzService } from '@/api';
+import { recordClazzNumberService, enterClazzService, getCourseReviewService } from '@/api';
+import type { CourseReviewItem } from '@/types/modules/api/course';
 import { CompleteFileChecker } from '@/utils/FileTypeChecker';
 import type { ResourceType } from '@/types/modules/department';
 import type { CoursewareItem } from '@/types/modules/course';
+import { StorageConst } from '@/utils/Const';
 
 const route = useRoute();
 
@@ -278,6 +302,74 @@ const isPreview = computed(() => route.query.preview === '1');
 
 /** 是否录播课 */
 const isPseudoLive = computed(() => courseInfo.value.courseType === 1);
+
+/** 录播课是否有已结束的节 */
+const hasEndedCourseware = computed(() => {
+  if (!isPseudoLive.value) return false;
+  return coursewareInfo.value.some((chapter: any) =>
+    chapter.coursewareList?.some(
+      (cw: any) => cw.pseudoLiveConfig?.startTime && getPseudoLiveStatus(cw) === 'ended',
+    ),
+  );
+});
+
+/** 课程回顾数据 */
+const reviewData = ref<CourseReviewItem[]>([]);
+const reviewLoading = ref(false);
+
+/**
+ * 根据 dirId 统计每小节的课程回顾数据
+ * @param dirId 小节 ID
+ * @returns { completed, graded, total } 完成数、批改数、总数
+ */
+function getReviewStatsByDirId(dirId: string) {
+  const items = reviewData.value.filter((item: CourseReviewItem) => item.dirId === dirId);
+  const worksList = items.flatMap((item: CourseReviewItem) => item.worksList || []);
+  return {
+    completed: worksList.filter((w) => w.state === 1 || w.state === 2).length,
+    graded: worksList.filter((w) => w.score != null).length,
+    total: worksList.length,
+  };
+}
+
+/** 课程回顾数据 Map（dirId -> stats），避免模板中重复计算 */
+const reviewStatsMap = computed(() => {
+  const map = new Map<string, { completed: number; graded: number; total: number }>();
+  for (const chapter of coursewareInfo.value) {
+    for (const cw of chapter.coursewareList || []) {
+      if (cw.id && !map.has(cw.id)) {
+        map.set(cw.id, getReviewStatsByDirId(cw.id));
+      }
+    }
+  }
+  return map;
+});
+
+/**
+ * 获取课程回顾数据
+ * 录播课且已结束时调用
+ */
+async function fetchCourseReview() {
+  if (!isPseudoLive.value || !hasEndedCourseware.value) return;
+  const courseId = route.params.id as string;
+  if (!courseId) return;
+
+  reviewLoading.value = true;
+  try {
+    const res = await getCourseReviewService({
+      current: 1,
+      size: 100,
+      params: { courseId },
+    });
+    if (res.code === 0 && res.data) {
+      reviewData.value = res.data.records || [];
+    }
+  } catch (error) {
+    console.error('[CoursePage] 获取课程回顾数据失败:', error);
+  } finally {
+    reviewLoading.value = false;
+  }
+}
 
 type PseudoLiveStatus = 'live' | 'ended' | 'upcoming';
 
@@ -404,6 +496,21 @@ async function handleWatchReplay(courseware: CoursewareItem) {
 }
 
 /**
+ * 处理查看练习
+ * @param courseware 课件对象
+ */
+function handleViewPractice(courseware: CoursewareItem) {
+  // 根据 dirId 找到课程回顾中对应的记录
+  const reviewItem = reviewData.value.find((item: CourseReviewItem) => item.dirId === courseware.id);
+  if (!reviewItem) {
+    ElMessage.warning('未找到对应的练习记录，无法查看');
+    return;
+  }
+
+  ClassUtil.gotoViewPractice(reviewItem.id, reviewItem.appId, reviewItem.catalogId);
+}
+
+/**
  * 处理去备课
  * @param evt 事件对象
  * @param courseware 课件对象
@@ -507,7 +614,14 @@ function handleGotoGive(evt: Event, courseware: CoursewareItem) {
   ElMessage.warning('当前章节中缺少必要的编创课件，无法进行授课');
 }
 
-onMounted(() => {});
+// 录播课且已结束时，获取课程回顾数据
+watch(hasEndedCourseware, (ended: boolean) => {
+  if (ended) fetchCourseReview();
+}, { immediate: true });
+
+onMounted(() => {
+  sessionStorage.removeItem(StorageConst.IS_VIEW_JOB);
+});
 </script>
 <style scoped lang="scss">
 .replay-btn {

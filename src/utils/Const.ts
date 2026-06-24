@@ -52,6 +52,10 @@ export enum StorageConst {
    * 缓存已读公告ID列表
    */
   READ_NOTICE_IDS = 'readNoticeIds',
+  /**
+   * 查看练习标识，编创平台需要
+   */
+  IS_VIEW_JOB = 'isViewJob',
 }
 
 /**

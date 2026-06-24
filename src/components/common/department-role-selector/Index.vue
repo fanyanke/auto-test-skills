@@ -89,7 +89,7 @@ const props = withDefaults(
 );
 
 const defaultTreeProps = {
-  label: 'deptName',
+  label: (data: any) => (data.departType === 3 && data.grade ? `${data.grade}${data.deptName}` : data.deptName),
   children: 'children',
   isLeaf: 'isLeaf',
 };
