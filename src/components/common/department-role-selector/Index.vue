@@ -1,17 +1,7 @@
 <template>
   <div class="flex flex-col gap-4 department-role-selector-layout">
-    <ElCard v-if="showDepartmentCard" header="参与机构范围">
+    <ElCard v-if="showDepartmentCard">
       <div class="flex flex-col gap-2 p-3 bg-white search-layout">
-        <ElCheckbox
-          v-model:checked="checked"
-          @change="
-            (val) => {
-              checked = val as boolean;
-            }
-          "
-          label="级联选择下级"
-        >
-        </ElCheckbox>
         <ElInput
           placeholder="请输入关键词进行过滤"
           v-model="searchKeyword"
@@ -29,7 +19,6 @@
           show-checkbox
           @check-change="handleTreeCheckChange"
           :filter-node-method="filterNode"
-          :check-strictly="!checked"
           ref="treeRef"
         />
       </div>
@@ -107,8 +96,6 @@ const selectUserDialogRef = ref<InstanceType<typeof SelectUserDialog>>();
 const { department, expandedKeys, selectedDepartment, selectedPerson, departmentLoading } =
   storeToRefs(departmentStore);
 const { courseInfo } = storeToRefs(courseStore);
-// 是否级联选择下级
-const checked = ref(false);
 const searchKeyword = ref('');
 
 /**
