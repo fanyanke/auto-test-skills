@@ -84,7 +84,7 @@
             <div class="work-list flex flex-wrap gap-5">
               <div
                 class="work-item w-[312px] h-[250px] mouse-hover-float-shadow"
-                :class="{ 'is-tablet': isTablet }"
+                :class="{ 'is-tablet': isTablet() }"
                 v-for="work in item.dataList"
                 :key="work.id"
                 @click="handleShowHomework(work)"
@@ -335,6 +335,12 @@ function handleRefresh() {
 }
 
 function handleExport() {
+  // 平板设备不支持导出
+  if (isTablet()) {
+    ElMessage.warning('请到PC端进行导出');
+    return;
+  }
+
   // 如果任意一个参数没值就不执行
   if (!deptCode.value || !defaultLevelValue.value || !activeStudentId.value || !volumeId.value) {
     ElMessage.error('请选择年级和学生');
