@@ -5,6 +5,26 @@
   >
     <!-- 筛选条件 -->
     <div class="filter-condition-container mb-6">
+      <!-- 面授/录播切换 -->
+      <div class="filter-row flex items-center mb-4">
+        <span class="filter-label text-gray-500 mr-4 shrink-0">授课类型：</span>
+        <div class="course-type-content flex flex-wrap gap-2">
+          <ElButton
+            :type="!isOnlineCourse ? 'primary' : ''"
+            round
+            @click="handleCourseTypeChange(false)"
+          >
+            面授
+          </ElButton>
+          <ElButton
+            :type="isOnlineCourse ? 'primary' : ''"
+            round
+            @click="handleCourseTypeChange(true)"
+          >
+            录播
+          </ElButton>
+        </div>
+      </div>
       <div class="filter-row flex items-center mb-4">
         <span class="filter-label text-gray-500 mr-4 shrink-0">等级：</span>
         <div class="level-select-content flex flex-wrap gap-2">
@@ -19,9 +39,39 @@
           </ElButton>
         </div>
       </div>
+      <!-- 录播课程册次筛选 -->
+      <div v-if="isOnlineCourse && sectionList.length > 0" class="filter-row flex items-center mb-4">
+        <span class="filter-label text-gray-500 mr-4 shrink-0">课程：</span>
+        <div class="section-select-content flex gap-2 hide-scrollbar">
+          <ElButton
+            v-for="section in sectionList"
+            :key="section.id"
+            round
+          >
+            {{ section.name }}
+          </ElButton>
+        </div>
+      </div>
       <div class="filter-row flex items-center">
         <span class="filter-label text-gray-500 mr-4 shrink-0">班级：</span>
-        <span class="filter-value text-primary cursor-pointer font-medium">全部</span>
+        <div class="class-select-content flex flex-nowrap gap-2 hide-scrollbar overflow-x-auto">
+          <ElButton
+            :type="params.params.departId === defaultDepartId ? 'primary' : ''"
+            round
+            @click="handleClassChange('', '')"
+          >
+            全部
+          </ElButton>
+          <ElButton
+            v-for="cls in currentClassList"
+            :key="cls.id"
+            :type="params.params.departId === cls.id ? 'primary' : ''"
+            round
+            @click="handleClassChange(cls.id, cls.deptName)"
+          >
+            {{ cls.deptName }}
+          </ElButton>
+        </div>
       </div>
     </div>
 
@@ -74,7 +124,7 @@
             </div>
 
             <!-- Works: 习题列表 -->
-            <div v-if="item.clazzWorksList.length" class="works-list bg-gray-50 p-4 rounded-lg">
+            <div v-if="item.clazzWorksList?.length" class="works-list bg-gray-50 p-4 rounded-lg">
               <div
                 v-for="work in item.clazzWorksList"
                 @click="goDetail(work)"
@@ -84,7 +134,7 @@
                 <!-- 封面图 -->
                 <div class="work-cover w-40 h-24 rounded overflow-hidden mr-4 shrink-0">
                   <img
-                    :src="work.cover || WORK_TYPE_NAME_TO_IMAGE[work.worksType].teachRecordCover"
+                    :src="work.cover || WORK_TYPE_NAME_TO_IMAGE[work.worksType]?.teachRecordCover"
                     class="w-full h-full object-cover"
                   />
                 </div>
@@ -144,8 +194,14 @@ import {
   getTeachingClassListService,
   getTeachingRecordService,
   deleteTeachingRecordService,
+  getRecordSectionListService,
 } from '@/api';
-import type { GiveLessonDataType, TeachingRecordItem } from '@/types/modules/api/course';
+import type {
+  GiveLessonDataType,
+  TeachingRecordItem,
+  RecordSectionListItem,
+  ChildrenType,
+} from '@/types/modules/api/course';
 import { Delete, Memo, Timer, Collection, Clock } from '@element-plus/icons-vue';
 import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
 import correctIcon from '@/assets/images/course/批改.svg';
@@ -167,6 +223,7 @@ const params = reactive({
     clazzName: '',
     departId: '',
     grade: '',
+    isOnlineCourse: false,
   },
   t: new Date().getTime(),
 });
@@ -175,10 +232,21 @@ const loading = ref(false);
 /** 数据总数（分页用） */
 const total = ref(0);
 
+/** 是否录播课程，false-面授，true-录播 */
+const isOnlineCourse = ref(false);
 /** 可筛选的等级列表 */
 const levelList = ref<GiveLessonDataType[]>([]);
+/** 当前等级下的班级列表 */
+const currentClassList = ref<ChildrenType[]>([]);
+/** 默认部门 id（缓存 getDepartId 结果，避免重复调用） */
+const defaultDepartId = ref('');
+/** 当前等级下的册次列表（录播课时使用） */
+const sectionList = ref<RecordSectionListItem[]>([]);
 /** 授课记录列表 */
 const teachingRecordList = ref<TeachingRecordItem[]>([]);
+
+/** 学校切换请求 token，用于丢弃过期响应 */
+let schoolSwitchToken = 0;
 
 /**
  * 学校切换后重置筛选条件并刷新授课记录列表
@@ -186,15 +254,33 @@ const teachingRecordList = ref<TeachingRecordItem[]>([]);
  */
 watch(
   () => schoolSwitchStore.switchTick,
-  () => {
+  async () => {
+    const currentToken = ++schoolSwitchToken;
     params.params.departId = getDepartId();
     params.current = 1;
+    // 学校切换时重置录播相关状态
+    sectionList.value = [];
 
-    getTeachingClassListService().then((res) => {
+    try {
+      const res = await getTeachingClassListService();
+      if (currentToken !== schoolSwitchToken) return;
       levelList.value = res.data;
       params.params.grade = res.data[0]?.deptName || '';
-    });
+      currentClassList.value = res.data[0]?.children || [];
+      // 学校切换时重新获取默认部门 id
+      defaultDepartId.value = getDepartId();
+      params.params.departId = defaultDepartId.value;
+    } catch {
+      if (currentToken !== schoolSwitchToken) return;
+      levelList.value = [];
+      currentClassList.value = [];
+      params.params.grade = '';
+      return;
+    }
 
+    if (isOnlineCourse.value) {
+      fetchSectionList();
+    }
     getTeachingRecordList();
   },
 );
@@ -221,15 +307,75 @@ function getDepartId() {
 }
 
 /**
+ * 获取录播课册次列表，根据当前选中等级的 gradeValueId 请求
+ */
+function fetchSectionList() {
+  // 找到当前选中等级的 gradeValueId
+  const selectedLevel = levelList.value.find(
+    (level) => level.deptName === params.params.grade,
+  );
+  const gradeValueId = selectedLevel?.gradeValueId || '';
+  if (!gradeValueId) {
+    sectionList.value = [];
+    return;
+  }
+  getRecordSectionListService({
+    gradeValueId,
+    isOnlineCourse: true,
+  }).then((res) => {
+    sectionList.value = res.data || [];
+  }).catch(() => {
+    sectionList.value = [];
+  });
+}
+
+/**
+ * 授课类型切换（面授/录播），切换后重置分页并刷新列表
+ * @param isOnline - 是否录播课程，false-面授，true-录播
+ */
+function handleCourseTypeChange(isOnline: boolean) {
+  isOnlineCourse.value = isOnline;
+  params.params.isOnlineCourse = isOnline;
+  // 切换到录播时获取册次列表，切换到面授时清空
+  if (isOnline) {
+    fetchSectionList();
+  } else {
+    sectionList.value = [];
+  }
+  params.current = 1;
+  getTeachingRecordList();
+}
+
+/**
  * 等级筛选切换，点击相同等级取消筛选，切换后重置分页并刷新列表
  * @param grade - 筛选的等级名称
  */
 function handleLevelChange(grade: string) {
   if (params.params.grade === grade) {
     params.params.grade = '';
+    currentClassList.value = [];
   } else {
     params.params.grade = grade;
+    const selectedLevel = levelList.value.find((level) => level.deptName === grade);
+    currentClassList.value = selectedLevel?.children || [];
   }
+  // 切换等级时默认选中"全部"，重置部门 id 为默认学校 id
+  params.params.departId = defaultDepartId.value;
+  // 录播模式下切换等级时重新获取册次列表
+  if (isOnlineCourse.value) {
+    fetchSectionList();
+  }
+  params.current = 1;
+  getTeachingRecordList();
+}
+
+/**
+ * 班级筛选切换，更新部门 id 并刷新列表
+ * @param departId - 选中班级的 id，空字符串表示全部（使用缓存的 defaultDepartId）
+ * @param deptName - 选中班级的名称（暂未使用，预留扩展）
+ */
+function handleClassChange(departId: string, _deptName: string) {
+  params.params.departId = departId || defaultDepartId.value;
   params.current = 1;
   getTeachingRecordList();
 }
@@ -244,6 +390,7 @@ function calculateDuration(start: string, finish: string) {
   if (!start || !finish) return '--';
   const startTime = dayjs(start);
   const finishTime = dayjs(finish);
+  if (!startTime.isValid() || !finishTime.isValid()) return '--';
   const diffMinutes = finishTime.diff(startTime, 'minute');
   if (diffMinutes < 0) return '0分钟';
   if (diffMinutes >= 60) {
@@ -266,7 +413,12 @@ function getTeachingRecordList() {
         params.current = res.data.current;
         params.size = res.data.size;
         total.value = res.data.total;
+      } else {
+        ElMessage.error('获取授课记录失败');
       }
+    })
+    .catch(() => {
+      ElMessage.error('获取授课记录失败，请重试');
     })
     .finally(() => {
       loading.value = false;
@@ -318,18 +470,23 @@ function handleDelete(item: TeachingRecordItem) {
         if (res.code === 0) {
           getTeachingRecordList();
         }
-      });
-    });
+      }).catch(console.error);
+    }).catch(() => {});
   }
 }
 
 onMounted(() => {
-  params.params.departId = getDepartId();
+  defaultDepartId.value = getDepartId();
+  params.params.departId = defaultDepartId.value;
 
   getTeachingClassListService().then((res) => {
     levelList.value = res.data;
-    // 默认选中第一个
     params.params.grade = res.data[0]?.deptName || '';
+    currentClassList.value = res.data[0]?.children || [];
+  }).catch(() => {
+    levelList.value = [];
+    currentClassList.value = [];
+    params.params.grade = '';
   });
 
   getTeachingRecordList();
@@ -342,6 +499,18 @@ defineOptions({
 
 <style scoped lang="scss">
 .course-record-list-layout {
+  .filter-condition-container {
+    overflow: hidden;
+  }
+
+  .section-select-content {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    min-width: 0;
+    flex: 1;
+    max-width: 1500px;
+  }
+
   .custom-timeline-dot {
     width: 12px;
     height: 12px;

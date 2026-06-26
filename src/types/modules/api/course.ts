@@ -208,6 +208,7 @@ export interface TeachingRecordParams extends PageParamsType<{
   clazzName: string;
   departId: string;
   grade: string;
+  isOnlineCourse: boolean;
 }> {}
 
 /**
@@ -261,6 +262,31 @@ export interface TeachingRecordItem {
  */
 export interface TeachingRecordResponse extends BaseResponse {
   data: RecordsType<TeachingRecordItem[]>;
+}
+
+/**
+ * 授课记录册次列表请求参数
+ */
+export interface RecordSectionListParams {
+  /** 等级ID，来自 gradeClassList 接口返回的 gradeValueId */
+  gradeValueId: string;
+  /** 是否录播课程；false-否，true-是 */
+  isOnlineCourse: boolean;
+}
+
+/**
+ * 授课记录册次列表项
+ */
+export interface RecordSectionListItem {
+  id: string;
+  name: string;
+}
+
+/**
+ * 授课记录册次列表响应
+ */
+export interface RecordSectionListResponse extends BaseResponse {
+  data: RecordSectionListItem[];
 }
 
 /**

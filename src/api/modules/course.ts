@@ -12,6 +12,8 @@ import type {
   CourseReviewParams,
   CourseReviewResponse,
   ExperimentTaskListDetailType,
+  RecordSectionListParams,
+  RecordSectionListResponse,
 } from '@/types/modules/api/course';
 import type { TeachingRecordDetailType } from '@/types/modules/course';
 
@@ -231,6 +233,17 @@ function uploadCoursePPTService(params: {
   });
 }
 
+
+/**
+ * 获取授课记录的课程列表
+ */
+function getRecordSectionListService(
+  params: RecordSectionListParams,
+): Promise<RecordSectionListResponse> {
+  return request.post('/xxkj/api/xxkj/depart/recordSectionList', params);
+}
+
+
 export {
   getCourseLevelService,
   saveCourseService,
@@ -256,4 +269,5 @@ export {
   getExperimentTaskListDetail,
   shareCourseService,
   uploadCoursePPTService,
+  getRecordSectionListService,
 };
