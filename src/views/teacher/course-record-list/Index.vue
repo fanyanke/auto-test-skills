@@ -21,7 +21,24 @@
       </div>
       <div class="filter-row flex items-center">
         <span class="filter-label text-gray-500 mr-4 shrink-0">班级：</span>
-        <span class="filter-value text-primary cursor-pointer font-medium">全部</span>
+        <div class="class-select-content flex flex-wrap gap-2">
+          <ElButton
+            :type="params.params.departId === defaultDepartId || params.params.departId === '' ? 'primary' : ''"
+            round
+            @click="handleClassChange('', '')"
+          >
+            全部
+          </ElButton>
+          <ElButton
+            v-for="cls in currentClassList"
+            :key="cls.id"
+            :type="params.params.departId === cls.id ? 'primary' : ''"
+            round
+            @click="handleClassChange(cls.id, cls.deptName)"
+          >
+            {{ cls.deptName }}
+          </ElButton>
+        </div>
       </div>
     </div>
 
@@ -75,7 +92,7 @@
             </div>
 
             <!-- Works: 习题列表 -->
-            <div v-if="item.clazzWorksList.length" class="works-list bg-gray-50 p-4 rounded-lg">
+            <div v-if="item.clazzWorksList?.length" class="works-list bg-gray-50 p-4 rounded-lg">
               <div
                 v-for="work in item.clazzWorksList"
                 @click="goDetail(work)"
@@ -146,8 +163,8 @@ import {
   getTeachingRecordService,
   deleteTeachingRecordService,
 } from '@/api';
-import type { GiveLessonDataType, TeachingRecordItem } from '@/types/modules/api/course';
-import { Delete, Memo, Timer, Collection, Clock } from '@element-plus/icons-vue';
+import type { GiveLessonDataType, TeachingRecordItem, ChildrenType } from '@/types/modules/api/course';
+import { Delete, Memo, Timer, Collection, Clock, Message } from '@element-plus/icons-vue';
 import { WORK_TYPE_NAME_TO_IMAGE } from '@/utils/statusMap';
 import correctIcon from '@/assets/images/course/批改.svg';
 import submitIcon from '@/assets/images/course/提交.svg';
@@ -179,6 +196,10 @@ const total = ref(0);
 
 /** 可筛选的等级列表 */
 const levelList = ref<GiveLessonDataType[]>([]);
+/** 当前等级下的班级列表 */
+const currentClassList = ref<ChildrenType[]>([]);
+/** 默认部门 id（缓存 getDepartId 结果，避免重复调用） */
+const defaultDepartId = ref('');
 /** 授课记录列表 */
 const teachingRecordList = ref<TeachingRecordItem[]>([]);
 
@@ -189,12 +210,16 @@ const teachingRecordList = ref<TeachingRecordItem[]>([]);
 watch(
   () => schoolSwitchStore.switchTick,
   () => {
-    params.params.departId = getDepartId();
+    // 学校切换时重新获取默认部门 id 并缓存
+    defaultDepartId.value = getDepartId();
+    params.params.departId = defaultDepartId.value;
     params.current = 1;
 
     getTeachingClassListService().then((res) => {
       levelList.value = res.data;
       params.params.grade = res.data[0]?.deptName || '';
+      // 同步更新当前等级下的班级列表
+      currentClassList.value = res.data[0]?.children || [];
     });
 
     getTeachingRecordList();
@@ -229,9 +254,27 @@ function getDepartId() {
 function handleLevelChange(grade: string) {
   if (params.params.grade === grade) {
     params.params.grade = '';
+    currentClassList.value = [];
   } else {
     params.params.grade = grade;
+    // 根据选中的等级匹配该等级下的所有班级
+    const selectedLevel = levelList.value.find((level) => level.deptName === grade);
+    currentClassList.value = selectedLevel?.children || [];
   }
+  // 切换等级时默认选中"全部"，重置部门 id 为默认学校 id
+  params.params.departId = defaultDepartId.value;
+  params.current = 1;
+  getTeachingRecordList();
+}
+
+/**
+ * 班级筛选切换，更新部门 id 并刷新列表
+ * @param departId - 选中班级的 id，空字符串表示全部（使用缓存的 defaultDepartId）
+ * @param deptName - 选中班级的名称（暂未使用，预留扩展）
+ */
+function handleClassChange(departId: string, _deptName: string) {
+  // 选中"全部"时使用缓存的默认学校 id，否则使用选中班级的 id
+  params.params.departId = departId || defaultDepartId.value;
   params.current = 1;
   getTeachingRecordList();
 }
@@ -326,15 +369,22 @@ function handleDelete(item: TeachingRecordItem) {
 }
 
 onMounted(() => {
-  params.params.departId = getDepartId();
+  // 首次加载时缓存默认部门 id，并默认选中"全部"班级
+  defaultDepartId.value = getDepartId();
+  params.params.departId = defaultDepartId.value;
 
   getTeachingClassListService().then((res) => {
     levelList.value = res.data;
-    // 默认选中第一个
+    // 默认选中第一个等级
     params.params.grade = res.data[0]?.deptName || '';
+    // 初始化当前等级下的班级列表
+    currentClassList.value = res.data[0]?.children || [];
+
+    getTeachingRecordList();
+  }).catch((error) => {
+    console.log(error);
   });
 
-  getTeachingRecordList();
 });
 
 defineOptions({
