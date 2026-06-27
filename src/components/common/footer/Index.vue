@@ -52,6 +52,7 @@
   </div>
 </template>
 <script setup lang="ts">
+import { isTablet } from '@/utils/device.ts';
 import ProtocolDialog from '../protocol-content/ProtocolDialog.vue';
 import {
   userAgreementContent,
@@ -70,6 +71,10 @@ const showPrivacyPolicyDialog = ref(false);
 const showLegalNoticeDialog = ref(false);
 
 function openUrl() {
+  if (isTablet()) {
+    return;
+  }
+
   window.open('https://beian.miit.gov.cn/');
 }
 

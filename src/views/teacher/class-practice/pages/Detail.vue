@@ -128,7 +128,10 @@
                 <div class="flex items-center gap-2 w-32 truncate">
                   <span class="text-sm font-bold">{{ student.realName }}</span>
                 </div>
-                <div class="flex items-center gap-2 red-flower-layout w-32">
+                <div
+                  class="flex items-center gap-2 red-flower-layout w-32"
+                  :class="{ 'is-tablet': isTablet }"
+                >
                   <!-- 减小红花 -->
                   <span
                     class="cursor-pointer jian select-none"
@@ -195,6 +198,7 @@ import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import { CopyDocument, Search } from '@element-plus/icons-vue';
 import { CLASS_PROGRESS_BG_COLOR } from '@/utils/statusMap';
 import { copyTextToClipboard } from '@/utils/comm';
+import { isTablet } from '@/utils/device';
 import RedFlowerIcon from '@/assets/images/course/小红花.svg';
 import UserInfoDialog from '@/components/common/user-gropu-info-dialog/Index.vue';
 
@@ -465,7 +469,14 @@ defineOptions({
   }
 
   .red-flower-layout {
-    &:hover {
+    &:hover:not(.is-tablet) {
+      .jian,
+      .jia {
+        opacity: 1;
+      }
+    }
+
+    &.is-tablet {
       .jian,
       .jia {
         opacity: 1;

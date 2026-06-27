@@ -84,6 +84,16 @@ export const routes: RouteRecordRaw[] = [
     meta: {
       title: 'AI工具',
     },
+    children: [
+      {
+        path: 'view-iframe',
+        name: 'AiToolViewIframe',
+        component: () => import('@/components/common/ai-tool-iframe-view/Index.vue'),
+        meta: {
+          title: '',
+        },
+      },
+    ],
   },
   {
     path: '/training-center',

@@ -20,6 +20,26 @@ declare module '*.vue' {
   export default component;
 }
 
+/** JSBridge - Android WebView 原生设备环境接口 */
+interface NativeWebViewEnv {
+  isTablet(): boolean;
+  getDeviceInfo(): string;
+  getWebViewPackageName(): string;
+  getWebViewVersion(): string;
+}
+
+/** JSBridge - 平台控制接口 */
+interface ZqzzBridge {
+  getAvailablePlatforms(): string;
+  getCurrentPlatform(): string;
+  switchPlatform(key: string): void;
+}
+
+interface Window {
+  NativeWebViewEnv?: NativeWebViewEnv;
+  zqzz?: ZqzzBridge;
+}
+
 interface ImportMetaEnv {
   readonly VITE_APP_TITLE: string;
   readonly VITE_APP_BASE_API: string;

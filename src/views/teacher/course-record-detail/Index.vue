@@ -50,6 +50,7 @@
             :class="[
               'student-card mouse-hover-float-shadow cursor-pointer flex items-center justify-between p-3 rounded-[4px] border-l-4 w-[180px] h-[68px] relative overflow-hidden',
               student.state === 0 ? 'student-card--unsubmitted' : 'student-card--submitted',
+              { 'is-tablet': isTablet },
             ]"
           >
             <div class="student-info">
@@ -98,6 +99,7 @@ import HomeworkViewDialog from '@/components/common/homework-view-dialog/Index.v
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 import dayjs from 'dayjs';
 import { SCORE_TEXT_TO_IMAGE } from '@/utils/statusMap';
+import { isTablet } from '@/utils/device';
 
 const router = useRouter();
 const schoolSwitchStore = useSchoolSwitchStore();

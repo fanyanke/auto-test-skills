@@ -5,7 +5,10 @@
       <div
         @click="gotoMoreClickPathFunc(item.path as keyof typeof gotoMoreClickMap)"
         class="flex flex-col items-center justify-center gap-4 text-xl item mouse-hover-float"
-        :class="{ '!cursor-not-allowed': notOpenRouteList.includes(item.path) }"
+        :class="{
+          '!cursor-not-allowed': notOpenRouteList.includes(item.path),
+          'is-tablet': isTablet,
+        }"
         v-for="item in list"
         :key="item.path"
       >
@@ -105,6 +108,7 @@
                 <div
                   v-if="papersList.length"
                   class="relative p-5 bg-white rounded-lg question-item mouse-hover-float-shadow"
+                  :class="{ 'is-tablet': isTablet }"
                   v-for="(item, index) in papersList"
                   :key="index"
                 >
@@ -143,6 +147,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { getUnifyToken } from '@/utils/storage';
+import { isTablet } from '@/utils';
 import { getQuestionBankPaging, checkProcess, getExamListService } from '@/api/modules/list';
 import type { MyExamItem } from '@/types/modules/api/exam';
 import { getHomeCourseService } from '@/api/modules/course';
@@ -425,6 +430,11 @@ onMounted(() => {
   getExamList();
   getQuestionBankFun();
   getHomeCourse();
+
+  if (isTablet()) {
+    // 移除素养课程
+    list.pop();
+  }
 });
 </script>
 

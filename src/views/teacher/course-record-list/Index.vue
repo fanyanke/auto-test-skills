@@ -87,6 +87,7 @@
           hide-timestamp
           v-for="(item, index) in teachingRecordListComputed"
           :key="item.id || index"
+          :class="{ 'is-tablet': isTablet }"
         >
           <!-- 自定义圆点 -->
           <template #dot>
@@ -126,6 +127,7 @@
             </div>
 
             <!-- Works: 习题列表 -->
+            <div v-if="item.clazzWorksList?.length" class="works-list bg-gray-50 p-4 rounded-lg">
             <div v-if="item.clazzWorksList?.length" class="works-list bg-gray-50 p-4 rounded-lg">
               <div
                 v-for="work in item.clazzWorksList"
@@ -210,6 +212,7 @@ import correctIcon from '@/assets/images/course/批改.svg';
 import submitIcon from '@/assets/images/course/提交.svg';
 
 import { getUserInfo } from '@/utils';
+import { isTablet } from '@/utils/device';
 import useSchoolSwitchStore from '@/stores/schoolSwitch';
 
 import dayjs from 'dayjs';
@@ -386,6 +389,7 @@ function handleLevelChange(grade: string) {
   if (params.params.grade === grade) {
     params.params.grade = '';
     currentClassList.value = [];
+    currentClassList.value = [];
   } else {
     params.params.grade = grade;
     const selectedLevel = levelList.value.find((level) => level.deptName === grade);
@@ -514,6 +518,7 @@ onMounted(() => {
   getTeachingClassListService().then((res) => {
     levelList.value = res.data;
     params.params.grade = res.data[0]?.deptName || '';
+    // 初始化当前等级下的班级列表
     currentClassList.value = res.data[0]?.children || [];
   }).catch(() => {
     levelList.value = [];
@@ -521,9 +526,12 @@ onMounted(() => {
     params.params.grade = '';
     selectedSectionId.value = '';
     params.params.dirId = '';
+
+    getTeachingRecordList();
+  }).catch((error) => {
+    console.log(error);
   });
 
-  getTeachingRecordList();
 });
 
 defineOptions({
@@ -556,12 +564,18 @@ defineOptions({
 
   :deep(.el-timeline) {
     .el-timeline-item {
-      &:hover {
+      &:hover:not(.is-tablet) {
         .delete-icon {
           display: inline-block !important;
         }
         .time {
           display: none;
+        }
+      }
+
+      &.is-tablet {
+        .delete-icon {
+          display: inline-block !important;
         }
       }
 
