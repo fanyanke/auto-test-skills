@@ -355,6 +355,7 @@ function fetchSectionList(): Promise<void> {
  * @param sectionId - 选中册次的 id
  */
 function handleSectionChange(sectionId: string) {
+  if (selectedSectionId.value === sectionId) return;
   selectedSectionId.value = sectionId;
   params.params.dirId = sectionId;
   params.current = 1;
@@ -366,6 +367,7 @@ function handleSectionChange(sectionId: string) {
  * @param isOnline - 是否录播课程，false-面授，true-录播
  */
 async function handleCourseTypeChange(isOnline: boolean) {
+  if (isOnlineCourse.value === isOnline) return;
   isOnlineCourse.value = isOnline;
   params.params.isOnlineCourse = isOnline;
   // 切换到录播时获取册次列表，切换到面授时清空
@@ -381,18 +383,14 @@ async function handleCourseTypeChange(isOnline: boolean) {
 }
 
 /**
- * 等级筛选切换，点击相同等级取消筛选，切换后重置分页并刷新列表
+ * 等级筛选切换，点击相同等级无响应，切换后重置分页并刷新列表
  * @param grade - 筛选的等级名称
  */
 async function handleLevelChange(grade: string) {
-  if (params.params.grade === grade) {
-    params.params.grade = '';
-    currentClassList.value = [];
-  } else {
-    params.params.grade = grade;
-    const selectedLevel = levelList.value.find((level) => level.deptName === grade);
-    currentClassList.value = selectedLevel?.children || [];
-  }
+  if (params.params.grade === grade) return;
+  params.params.grade = grade;
+  const selectedLevel = levelList.value.find((level) => level.deptName === grade);
+  currentClassList.value = selectedLevel?.children || [];
   // 切换等级时默认选中"全部"，重置部门 id 和 dirId
   params.params.departId = defaultDepartId.value;
   selectedSectionId.value = '';
@@ -411,7 +409,9 @@ async function handleLevelChange(grade: string) {
  * @param deptName - 选中班级的名称（暂未使用，预留扩展）
  */
 function handleClassChange(departId: string, _deptName: string) {
-  params.params.departId = departId || defaultDepartId.value;
+  const resolvedDepartId = departId || defaultDepartId.value;
+  if (params.params.departId === resolvedDepartId) return;
+  params.params.departId = resolvedDepartId;
   params.current = 1;
   getTeachingRecordList();
 }
