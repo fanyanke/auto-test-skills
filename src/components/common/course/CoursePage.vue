@@ -67,7 +67,7 @@
                       <template v-if="getPseudoLiveStatus(courseware) === 'ended'">
                         <div class="flex items-center gap-2">
                           <span
-                            v-if="reviewStatsMap.get(courseware.id || '')?.total"
+                            v-if="isStudent() && reviewStatsMap.get(courseware.id || '')?.total"
                             class="flex items-center gap-1 text-sm text-200"
                           >
                             <img src="@/assets/images/course/completed.svg" class="w-4 h-4" alt="" />
@@ -87,6 +87,7 @@
                             >观看回放</ElButton
                           >
                           <ElButton
+                            v-if="isStudent()"
                             type="primary"
                             @click.stop="handleViewPractice(courseware)"
                             >查看练习</ElButton
@@ -202,7 +203,7 @@ import CourseCompletionIcon from '@/assets/images/home/icon/完成度.svg';
 import { useCourseStore } from '@/stores';
 import { getFileCover } from '@/utils/comm';
 import { ClassUtil, ClassOption, ClassStatusEnum } from '@/utils/ClassUtil';
-import { isTeacher } from '@/utils';
+import { isTeacher, isStudent } from '@/utils';
 import { SYS_RESOURCE_TYPE, SysResourceType } from '@/utils/statusMap';
 import { recordClazzNumberService, enterClazzService, getCourseReviewService } from '@/api';
 import type { CourseReviewItem } from '@/types/modules/api/course';

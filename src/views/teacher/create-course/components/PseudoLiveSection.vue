@@ -256,7 +256,7 @@ import { SysResourceType, SYS_RESOURCE_TYPE, RESOURCE_TYPE_SMALL_ICON } from '@/
 
 /** 开发环境默认视频 */
 const DEV_DEFAULT_VIDEO_URL =
-  'https://ebook-mypep.mypep.cn/xxkj-test/material/20260623/7699/732H92.mp4';
+  'https://ebook-mypep.mypep.cn/xxkj-test/material/20260610/2217/ukv2s6.mp4';
 
 const props = defineProps<{
   /** 课件配置 ref，存储在 coursewareItem 上的伪直播配置 */

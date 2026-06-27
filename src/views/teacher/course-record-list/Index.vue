@@ -7,7 +7,7 @@
     <div class="filter-condition-container mb-6">
       <!-- 面授/录播切换 -->
       <div class="filter-row flex items-center mb-4">
-        <span class="filter-label text-gray-500 mr-4 shrink-0">授课类型：</span>
+        <span class="filter-label text-gray-500 mr-4 shrink-0">类型：</span>
         <div class="course-type-content flex flex-wrap gap-2">
           <ElButton
             :type="!isOnlineCourse ? 'primary' : ''"
@@ -619,6 +619,12 @@ defineOptions({
 
   :deep(.common-pagination-layout) {
     margin-top: 22px;
+
+    .el-pagination {
+      li.is-active {
+        color: #fff;
+      }
+    }
   }
 }
 </style>

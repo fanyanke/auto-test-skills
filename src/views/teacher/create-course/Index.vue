@@ -196,7 +196,7 @@ const emit = defineEmits<{}>();
 const formRules = {
   courseName: [
     { required: true, message: '请输入课程名称', trigger: 'blur' },
-    { min: 2, max: 10, message: '长度在 2 到 10 个字符', trigger: 'blur' },
+    { min: 2, max: 30, message: '长度在 2 到 30 个字符', trigger: 'blur' },
   ],
   courseLevel: [{ required: true, message: '请选择课程等级', trigger: 'blur' }],
   courseCategory: [{ required: true, message: '请选择课程类别', trigger: 'change' }],
