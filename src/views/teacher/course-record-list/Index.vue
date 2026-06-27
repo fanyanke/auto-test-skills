@@ -46,7 +46,9 @@
           <ElButton
             v-for="section in sectionList"
             :key="section.id"
+            :type="selectedSectionId === section.id ? 'primary' : ''"
             round
+            @click="handleSectionChange(section.id)"
           >
             {{ section.name }}
           </ElButton>
@@ -224,6 +226,7 @@ const params = reactive({
     departId: '',
     grade: '',
     isOnlineCourse: false,
+    dirId: '',
   },
   t: new Date().getTime(),
 });
@@ -242,6 +245,8 @@ const currentClassList = ref<ChildrenType[]>([]);
 const defaultDepartId = ref('');
 /** 当前等级下的册次列表（录播课时使用） */
 const sectionList = ref<RecordSectionListItem[]>([]);
+/** 当前选中的册次 id */
+const selectedSectionId = ref('');
 /** 授课记录列表 */
 const teachingRecordList = ref<TeachingRecordItem[]>([]);
 
@@ -260,6 +265,8 @@ watch(
     params.current = 1;
     // 学校切换时重置录播相关状态
     sectionList.value = [];
+    selectedSectionId.value = '';
+    params.params.dirId = '';
 
     try {
       const res = await getTeachingClassListService();
@@ -317,6 +324,8 @@ function fetchSectionList() {
   const gradeValueId = selectedLevel?.gradeValueId || '';
   if (!gradeValueId) {
     sectionList.value = [];
+    selectedSectionId.value = '';
+    params.params.dirId = '';
     return;
   }
   getRecordSectionListService({
@@ -324,9 +333,30 @@ function fetchSectionList() {
     isOnlineCourse: true,
   }).then((res) => {
     sectionList.value = res.data || [];
+    // 加载完成后默认选中第一项
+    if (sectionList.value.length > 0) {
+      selectedSectionId.value = sectionList.value[0].id;
+      params.params.dirId = sectionList.value[0].id;
+    } else {
+      selectedSectionId.value = '';
+      params.params.dirId = '';
+    }
   }).catch(() => {
     sectionList.value = [];
+    selectedSectionId.value = '';
+    params.params.dirId = '';
   });
+}
+
+/**
+ * 册次筛选切换，更新选中册次并刷新列表
+ * @param sectionId - 选中册次的 id
+ */
+function handleSectionChange(sectionId: string) {
+  selectedSectionId.value = sectionId;
+  params.params.dirId = sectionId;
+  params.current = 1;
+  getTeachingRecordList();
 }
 
 /**
@@ -341,6 +371,8 @@ function handleCourseTypeChange(isOnline: boolean) {
     fetchSectionList();
   } else {
     sectionList.value = [];
+    selectedSectionId.value = '';
+    params.params.dirId = '';
   }
   params.current = 1;
   getTeachingRecordList();
@@ -487,6 +519,8 @@ onMounted(() => {
     levelList.value = [];
     currentClassList.value = [];
     params.params.grade = '';
+    selectedSectionId.value = '';
+    params.params.dirId = '';
   });
 
   getTeachingRecordList();

@@ -209,6 +209,7 @@ export interface TeachingRecordParams extends PageParamsType<{
   departId: string;
   grade: string;
   isOnlineCourse: boolean;
+  dirId?: string;
 }> {}
 
 /**
