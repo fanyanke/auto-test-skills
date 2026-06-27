@@ -87,7 +87,7 @@
           hide-timestamp
           v-for="(item, index) in teachingRecordListComputed"
           :key="item.id || index"
-          :class="{ 'is-tablet': isTablet }"
+          :class="{ 'is-tablet': isTablet() }"
         >
           <!-- 自定义圆点 -->
           <template #dot>
@@ -173,6 +173,7 @@
                   </div>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </ElTimelineItem>

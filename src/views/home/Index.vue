@@ -7,7 +7,7 @@
         class="flex flex-col items-center justify-center gap-4 text-xl item mouse-hover-float"
         :class="{
           '!cursor-not-allowed': notOpenRouteList.includes(item.path),
-          'is-tablet': isTablet,
+          'is-tablet': isTablet(),
         }"
         v-for="item in list"
         :key="item.path"
@@ -108,7 +108,7 @@
                 <div
                   v-if="papersList.length"
                   class="relative p-5 bg-white rounded-lg question-item mouse-hover-float-shadow"
-                  :class="{ 'is-tablet': isTablet }"
+                  :class="{ 'is-tablet': isTablet() }"
                   v-for="(item, index) in papersList"
                   :key="index"
                 >

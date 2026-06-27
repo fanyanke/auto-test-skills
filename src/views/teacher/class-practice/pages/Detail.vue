@@ -130,7 +130,7 @@
                 </div>
                 <div
                   class="flex items-center gap-2 red-flower-layout w-32"
-                  :class="{ 'is-tablet': isTablet }"
+                  :class="{ 'is-tablet': isTablet() }"
                 >
                   <!-- 减小红花 -->
                   <span

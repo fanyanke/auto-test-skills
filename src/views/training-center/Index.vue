@@ -8,7 +8,7 @@
         :class="{
           '!cursor-not-allowed': item.class,
           'mouse-hover-float-shadow': !item.class,
-          'is-tablet': isTablet,
+          'is-tablet': isTablet(),
         }"
         v-for="item in trainList"
         :key="item.title"

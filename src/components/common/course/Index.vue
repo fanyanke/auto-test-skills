@@ -16,7 +16,7 @@
       <div class="grid grid-cols-4 gap-4 course-info-card">
         <div
           class="flex flex-col gap-1 p-3 bg-white shadow-md rounded-lg info-item mouse-hover-float-shadow"
-          :class="{ 'is-tablet': isTablet }"
+          :class="{ 'is-tablet': isTablet() }"
           v-for="item in cardList"
           :key="item.title"
         >

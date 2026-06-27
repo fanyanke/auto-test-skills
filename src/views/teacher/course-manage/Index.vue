@@ -36,7 +36,7 @@
         >
           <div
             class="flex flex-col p-4 bg-white border gap-3 border-gray-300 border-solid course-list-item rounded-2xl w-[372px] h-[294px] hover:border-[var(--el-color-primary)]"
-            :class="{ 'is-tablet': isTablet }"
+            :class="{ 'is-tablet': isTablet() }"
             v-for="course in courseListComputed"
             :key="course.id"
           >

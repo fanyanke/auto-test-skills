@@ -50,7 +50,7 @@
             :class="[
               'student-card mouse-hover-float-shadow cursor-pointer flex items-center justify-between p-3 rounded-[4px] border-l-4 w-[180px] h-[68px] relative overflow-hidden',
               student.state === 0 ? 'student-card--unsubmitted' : 'student-card--submitted',
-              { 'is-tablet': isTablet },
+              { 'is-tablet': isTablet() },
             ]"
           >
             <div class="student-info">
