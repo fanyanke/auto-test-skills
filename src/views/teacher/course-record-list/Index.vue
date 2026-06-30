@@ -1,192 +1,153 @@
 <template>
-  <div
-    v-loading="loading"
-    class="course-record-list-layout flex flex-col flex-1 p-6 bg-white hide-scrollbar rounded-2xl overflow-auto"
-  >
+  <div v-loading="loading" class="course-record-list-layout flex flex-col flex-1 hide-scrollbar  overflow-auto">
     <!-- 筛选条件 -->
-    <div class="filter-condition-container mb-6">
-      <!-- 面授/录播切换 -->
-      <div class="filter-row flex items-center mb-4">
-        <span class="filter-label text-gray-500 mr-4 shrink-0">类型：</span>
-        <div class="course-type-content flex flex-wrap gap-2">
-          <ElButton
-            :type="!isOnlineCourse ? 'primary' : ''"
-            round
-            @click="handleCourseTypeChange(false)"
-          >
-            面授
-          </ElButton>
-          <ElButton
-            :type="isOnlineCourse ? 'primary' : ''"
-            round
-            @click="handleCourseTypeChange(true)"
-          >
-            录播
-          </ElButton>
-        </div>
-      </div>
+    <div class="filter-condition-container mb-6 bg-white rounded-2xl p-6">
       <div class="filter-row flex items-center mb-4">
         <span class="filter-label text-gray-500 mr-4 shrink-0">等级：</span>
         <div class="level-select-content flex flex-wrap gap-2">
-          <ElButton
-            v-for="level in levelList"
-            :key="level.id"
+          <ElButton v-for="level in levelList" :key="level.id"
             :type="params.params.grade === level.deptName ? 'primary' : ''"
-            round
-            @click="handleLevelChange(level.deptName)"
-          >
+            @click="handleLevelChange(level.deptName)">
             {{ level.deptName }}
           </ElButton>
         </div>
       </div>
-      <!-- 录播课程册次筛选 -->
-      <div v-if="isOnlineCourse && sectionList.length > 0" class="filter-row flex items-center mb-4">
-        <span class="filter-label text-gray-500 mr-4 shrink-0">课程：</span>
-        <div class="section-select-content flex gap-2 hide-scrollbar">
-          <ElButton
-            v-for="section in sectionList"
-            :key="section.id"
-            :type="selectedSectionId === section.id ? 'primary' : ''"
-            round
-            @click="handleSectionChange(section.id)"
-          >
-            {{ section.name }}
+      <!-- 面授/录播切换 -->
+      <div class="filter-row flex items-center mb-4">
+        <span class="filter-label text-gray-500 mr-4 shrink-0">类型：</span>
+        <div class="course-type-content flex flex-wrap gap-2">
+          <ElButton :type="!isOnlineCourse ? 'primary' : ''" @click="handleCourseTypeChange(false)">
+            面授
           </ElButton>
+          <ElButton :type="isOnlineCourse ? 'primary' : ''" @click="handleCourseTypeChange(true)">
+            录播
+          </ElButton>
+        </div>
+      </div>
+      <!-- 录播课程册次筛选 -->
+      <div v-if="isOnlineCourse && sectionList.length > 0" class="course-section-wrapper mb-4">
+        <div class="course-section-arrow"></div>
+        <div class="course-section-panel">
+          <span class="filter-label text-gray-500 shrink-0">课程：</span>
+          <div class="section-select-content flex hide-scrollbar">
+            <ElButton v-for="section in sectionList" :key="section.id"
+              :type="selectedSectionId === section.id ? 'primary' : ''" @click="handleSectionChange(section.id)">
+              {{ section.name }}
+            </ElButton>
+          </div>
         </div>
       </div>
       <div class="filter-row flex items-center">
         <span class="filter-label text-gray-500 mr-4 shrink-0">班级：</span>
         <div class="class-select-content flex flex-nowrap gap-2 hide-scrollbar overflow-x-auto">
-          <ElButton
-            :type="params.params.departId === defaultDepartId ? 'primary' : ''"
-            round
-            @click="handleClassChange('', '')"
-          >
+          <ElButton :type="params.params.departId === defaultDepartId ? 'primary' : ''"
+            @click="handleClassChange('', '')">
             全部
           </ElButton>
-          <ElButton
-            v-for="cls in currentClassList"
-            :key="cls.id"
+          <ElButton v-for="cls in currentClassList" :key="cls.id"
             :type="params.params.departId === cls.id ? 'primary' : ''"
-            round
-            @click="handleClassChange(cls.id, cls.deptName)"
-          >
+            @click="handleClassChange(cls.id, cls.deptName)">
             {{ cls.deptName }}
           </ElButton>
         </div>
       </div>
     </div>
 
-    <!-- 授课记录列表 -->
     <div
-      ref="listBodyRef"
-      class="course-record-list-body flex-1 pl-2 max-h-[82%] overflow-y-auto hide-scrollbar"
-    >
-      <ElTimeline v-if="teachingRecordListComputed.length > 0">
-        <ElTimelineItem
-          hide-timestamp
-          v-for="(item, index) in teachingRecordListComputed"
-          :key="item.id || index"
-          :class="{ 'is-tablet': isTablet() }"
-        >
-          <!-- 自定义圆点 -->
-          <template #dot>
-            <div class="custom-timeline-dot"></div>
-          </template>
+      class="course-record-list-content flex flex-1 pl-2 overflow-y-hidden relative bg-white rounded-2xl p-6 hide-scrollbar ">
 
-          <div class="record-item-card mb-8">
-            <!-- Header: 标题与操作 -->
-            <div class="record-header flex items-center justify-between mb-2">
-              <h3 class="record-title text-lg font-bold text-gray-800">{{ item.clazzName }}</h3>
-              <div class="right-content flex items-center gap-4">
-                <ElIcon
-                  @click="handleDelete(item)"
-                  class="!hidden delete-icon text-gray-400 cursor-pointer hover:text-red-500"
-                >
-                  <Delete />
-                </ElIcon>
-                <span class="time">{{ item.createTime }}</span>
-              </div>
-            </div>
+      <!-- 授课记录列表 -->
+      <div ref="listBodyRef" class="course-record-list-body flex-1 pl-2 max-h-[90%] overflow-y-auto  hide-scrollbar">
+        <ElTimeline v-if="teachingRecordListComputed.length > 0">
+          <ElTimelineItem hide-timestamp v-for="(item, index) in teachingRecordListComputed" :key="item.id || index"
+            :class="{ 'is-tablet': isTablet() }">
+            <!-- 自定义圆点 -->
+            <template #dot>
+              <div class="custom-timeline-dot"></div>
+            </template>
 
-            <!-- Meta: 授课信息 -->
-            <div class="record-meta flex items-center gap-8 text-sm text-gray-500 mb-4">
-              <div class="meta-info flex items-center">
-                <ElIcon class="mr-1"><Memo /></ElIcon>
-                <span v-if="item.departName">授课方式：班级（{{ item.departName }}）</span>
-                <span v-else>授课方式：课堂号 ({{ item.classNumber }})</span>
-              </div>
-              <div class="meta-info flex items-center">
-                <ElIcon class="mr-1"><Timer /></ElIcon>
-                <span>授课时长：{{ calculateDuration(item.createTime, item.finishTime) }}</span>
-              </div>
-              <div class="meta-info flex items-center">
-                <ElIcon class="mr-1"><Collection /></ElIcon>
-                <span>练习数量：{{ item.clazzWorksList?.length || 0 }}个</span>
-              </div>
-            </div>
-
-            <!-- Works: 习题列表 -->
-            <div v-if="item.clazzWorksList?.length" class="works-list bg-gray-50 p-4 rounded-lg">
-              <div
-                v-for="work in item.clazzWorksList"
-                @click="goDetail(work)"
-                :key="work.id"
-                class="work-item flex items-center py-4 border-b border-gray-200 last:border-0"
-              >
-                <!-- 封面图 -->
-                <div class="work-cover w-40 h-24 rounded overflow-hidden mr-4 shrink-0">
-                  <img
-                    :src="work.cover || WORK_TYPE_NAME_TO_IMAGE[work.worksType]?.teachRecordCover"
-                    class="w-full h-full object-cover"
-                  />
+            <div class="record-item-card mb-8">
+              <!-- Header: 标题与操作 -->
+              <div class="record-header flex items-center justify-between mb-2">
+                <h3 class="record-title text-lg font-bold text-gray-800">{{ item.clazzName }}</h3>
+                <div class="right-content flex items-center gap-4">
+                  <ElIcon @click="handleDelete(item)"
+                    class="!hidden delete-icon text-gray-400 cursor-pointer hover:text-red-500">
+                    <Delete />
+                  </ElIcon>
+                  <span class="time">{{ item.createTime }}</span>
                 </div>
+              </div>
 
-                <!-- 习题详情 -->
-                <div class="work-info flex-1">
-                  <div
-                    class="work-name font-medium text-gray-700 mb-12 truncate max-w-md"
-                    :title="work.practiceName"
-                  >
-                    {{ work.practiceName }}
-                  </div>
-                  <div class="work-time text-xs text-gray-400 flex items-center">
-                    <ElIcon class="mr-1"><Clock /></ElIcon>
-                    发布时间：{{ work.createTime }}
-                  </div>
+              <!-- Meta: 授课信息 -->
+              <div class="record-meta flex items-center gap-8 text-sm text-gray-500 mb-4">
+                <div class="meta-info flex items-center">
+                  <ElIcon class="mr-1">
+                    <Memo />
+                  </ElIcon>
+                  <span v-if="item.departName">授课方式：班级（{{ item.departName }}）</span>
+                  <span v-else>授课方式：课堂号 ({{ item.classNumber }})</span>
                 </div>
+                <div class="meta-info flex items-center">
+                  <ElIcon class="mr-1">
+                    <Timer />
+                  </ElIcon>
+                  <span>授课时长：{{ calculateDuration(item.createTime, item.finishTime) }}</span>
+                </div>
+                <div class="meta-info flex items-center">
+                  <ElIcon class="mr-1">
+                    <Collection />
+                  </ElIcon>
+                  <span>练习数量：{{ item.clazzWorksList?.length || 0 }}个</span>
+                </div>
+              </div>
 
-                <!-- 统计与操作 -->
-                <div class="work-stats flex items-center gap-8 mr-6 text-sm">
-                  <div class="stat-item text-gray-500 flex items-center gap-2">
-                    <img :src="correctIcon" alt="" class="size-4" />
-                    批改：<span class="text-primary font-bold"
-                      >{{ work.correctCount }}/{{ work.studentCount }}</span
-                    >
+              <!-- Works: 习题列表 -->
+              <div v-if="item.clazzWorksList?.length" class="works-list bg-gray-50 p-4 rounded-lg">
+                <div v-for="work in item.clazzWorksList" @click="goDetail(work)" :key="work.id"
+                  class="work-item flex items-center py-4 border-b border-gray-200 last:border-0">
+                  <!-- 封面图 -->
+                  <div class="work-cover w-40 h-24 rounded overflow-hidden mr-4 shrink-0">
+                    <img :src="work.cover || WORK_TYPE_NAME_TO_IMAGE[work.worksType]?.teachRecordCover"
+                      class="w-full h-full object-cover" />
                   </div>
-                  <div class="stat-item text-gray-500 flex items-center gap-2">
-                    <img :src="submitIcon" alt="" class="size-4" />
-                    提交：<span class="text-primary font-bold"
-                      >{{ work.submitCount }}/{{ work.studentCount }}</span
-                    >
+
+                  <!-- 习题详情 -->
+                  <div class="work-info flex-1">
+                    <div class="work-name font-medium text-gray-700 mb-12 truncate max-w-md" :title="work.practiceName">
+                      {{ work.practiceName }}
+                    </div>
+                    <div class="work-time text-xs text-gray-400 flex items-center">
+                      <ElIcon class="mr-1">
+                        <Clock />
+                      </ElIcon>
+                      发布时间：{{ work.createTime }}
+                    </div>
+                  </div>
+
+                  <!-- 统计与操作 -->
+                  <div class="work-stats flex items-center gap-8 mr-6 text-sm">
+                    <div class="stat-item text-gray-500 flex items-center gap-2">
+                      <img :src="correctIcon" alt="" class="size-4" />
+                      批改：<span class="text-primary font-bold">{{ work.correctCount }}/{{ work.studentCount }}</span>
+                    </div>
+                    <div class="stat-item text-gray-500 flex items-center gap-2">
+                      <img :src="submitIcon" alt="" class="size-4" />
+                      提交：<span class="text-primary font-bold">{{ work.submitCount }}/{{ work.studentCount }}</span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </ElTimelineItem>
-      </ElTimeline>
-      <ElEmpty class="h-full" v-else description="暂无授课记录" />
+          </ElTimelineItem>
+        </ElTimeline>
+        <ElEmpty class="h-full" v-else description="暂无授课记录" />
+      </div>
+
+      <!-- 分页 -->
+      <Pagination :total="total" :currentPage="params.current" :pageSize="params.size"
+        @current-change="handlePageChange" @size-change="handleSizeChange" />
     </div>
-
-    <!-- 分页 -->
-    <Pagination
-      :total="total"
-      :currentPage="params.current"
-      :pageSize="params.size"
-      @current-change="handlePageChange"
-      @size-change="handleSizeChange"
-    />
   </div>
 </template>
 
@@ -507,7 +468,7 @@ function handleDelete(item: TeachingRecordItem) {
           getTeachingRecordList();
         }
       }).catch(console.error);
-    }).catch(() => {});
+    }).catch(() => { });
   }
 }
 
@@ -542,12 +503,56 @@ defineOptions({
     overflow: hidden;
   }
 
-  .section-select-content {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    min-width: 0;
-    flex: 1;
-    max-width: 1500px;
+  // 筛选按钮：小圆角样式
+  :deep(.el-button) {
+    border-radius: 6px;
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  // 课程筛选面板样式
+  .course-section-wrapper {
+    position: relative;
+
+    .course-section-arrow {
+      position: absolute;
+      top: -6px;
+      left: 168px; // 箭头指向录播按钮位置
+      width: 12px;
+      height: 12px;
+      background-color: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-right: none;
+      border-bottom: none;
+      transform: rotate(45deg);
+    }
+
+    .course-section-panel {
+      display: flex;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background-color: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+
+      .filter-label {
+        line-height: 32px;
+        flex-shrink: 0;
+      }
+
+      .section-select-content {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: 8px;
+        justify-content: flex-start;
+      }
+    }
   }
 
   .custom-timeline-dot {
@@ -565,6 +570,7 @@ defineOptions({
         .delete-icon {
           display: inline-block !important;
         }
+
         .time {
           display: none;
         }
@@ -583,6 +589,7 @@ defineOptions({
       .work-item {
         cursor: pointer;
         transition: all 0.3s ease;
+
         &:hover {
           .work-name {
             color: var(--el-color-primary);
@@ -595,6 +602,7 @@ defineOptions({
         }
       }
     }
+
     .el-timeline-item__node {
       display: none;
     }
@@ -615,6 +623,10 @@ defineOptions({
 
   :deep(.common-pagination-layout) {
     margin-top: 22px;
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
 
     .el-pagination {
       li.is-active {
