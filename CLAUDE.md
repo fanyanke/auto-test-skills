@@ -17,14 +17,15 @@
 ## 自动测试规则
 
 - 每次完成代码修改（bug 修复、需求实现）后，自动调用 /auto-test
-- 修改涉及 .vue/.ts/.tsx 文件时触发
 - 仅修改 .md/.json/.scss 等不触发
-- 仅修改样式（CSS/SCSS）时跳过 UI 测试，只做代码质量检查
+- 配置文件：`.claude/auto-test-config.json`（由 /analyze-project 生成）
 
 ## 可用 Skills
 
 Skills 位于 `.claude/skills/` 目录，每个 skill 有独立的 `SKILL.md` 文件。
 
+- **auto-test**（全局）: 代码修改后自动运行 UI/功能测试和代码质量检查。读取 `.claude/auto-test-config.json` 确定测试范围。优先使用 Chrome DevTools MCP，不可用时降级到 Playwright headless。
+- **analyze-project**（全局）: 分析当前项目结构，自动生成 auto-test 配置文件。检测框架、路由配置、文件结构，输出 `.claude/auto-test-config.json`。
 - **brainstorming**: 在任何创造性工作之前必须使用此技能——创建功能、构建组件、添加功能或修改行为。在实现之前先探索用户意图、需求和设计。
 - **chinese-code-review**: 中文 review 沟通参考——话术模板、分级标注（必须修复/建议修改/仅供参考）、国内团队常见反模式应对。仅在用户显式 /chinese-code-review 时调用，不要根据上下文自动触发。
 - **chinese-commit-conventions**: 中文 commit 与 changelog 配置参考——Conventional Commits 中文适配、commitlint/husky/commitizen 中文模板、conventional-changelog 中文配置。仅在用户显式 /chinese-commit-conventions 时调用，不要根据上下文自动触发。
