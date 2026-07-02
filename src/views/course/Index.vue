@@ -140,8 +140,6 @@ const params = reactive<CourseListParams>({
 
 const loading = ref(true);
 const total = ref(0);
-// 防止 getCourseList 内部设置 selectedOption 时触发 watch 循环
-const isUpdatingFromApi = ref(false);
 
 const currentBtnIndex = ref<number>(0);
 const btnInfoList = ref<BtnInfo[]>([
@@ -157,21 +155,15 @@ const courseList = ref<CourseDetail[]>([]);
 const courseInfoList = computed(() => {
   let filteredCourseList: CourseDetail[] = [];
   if (currentBtnIndex.value === 0) {
-    filteredCourseList = courseList.value.filter((courseInfo) => {
-      return courseInfo.grade === selectedOption.value || !selectedOption.value;
-    });
+    filteredCourseList = courseList.value;
   } else if (currentBtnIndex.value === 1) {
     // 使用courseCategory(课程分类)区分平台课程和教师自创（课程分类 1:平台课程, 2:教师自创）
     filteredCourseList = courseList.value.filter(
-      (courseInfo) =>
-        courseInfo.courseCategory === 1 &&
-        (courseInfo.grade === selectedOption.value || !selectedOption.value),
+      (courseInfo) => courseInfo.courseCategory === 1,
     );
   } else if (currentBtnIndex.value === 2) {
     filteredCourseList = courseList.value.filter(
-      (courseInfo) =>
-        courseInfo.courseCategory === 2 &&
-        (courseInfo.grade === selectedOption.value || !selectedOption.value),
+      (courseInfo) => courseInfo.courseCategory === 2,
     );
   }
   setTimeout(() => {
@@ -181,9 +173,9 @@ const courseInfoList = computed(() => {
 });
 
 const filteredTotal = computed(() => {
-  // 没有筛选条件时使用后端返回的总数，有筛选条件时使用前端筛选后的列表长度
-  const hasFilter = currentBtnIndex.value !== 0 || selectedOption.value;
-  return hasFilter ? courseInfoList.value.length : total.value;
+  // 等级筛选通过API传参，总数由后端返回；课程类型筛选仍在前端，需要特殊处理
+  const hasCategoryFilter = currentBtnIndex.value !== 0;
+  return hasCategoryFilter ? courseInfoList.value.length : total.value;
 });
 
 /**
@@ -205,6 +197,8 @@ function handleViewDetails(courseInfo: CourseDetail) {
 
 function getCourseList() {
   loading.value = true;
+  // 同步等级筛选到 API 参数
+  params.params.level = selectedOption.value || '';
   // 此处需要根据角色调用不同接口，学生就调用学生专属接口，其它角色调用getCourseListService
   (isStudent() ? getStudentCourseListService : getCourseListService)(params)
     .then((res) => {
@@ -220,12 +214,8 @@ function getCourseList() {
               const titles = userStore.activatedGradeTitles;
               // 取最后一个作为最高等级（等级列表通常按 L1、L2、L3... 排列）
               const highestGrade = titles[titles.length - 1];
-              if (highestGrade) {
-                isUpdatingFromApi.value = true;
+              if (highestGrade && !selectedOption.value) {
                 selectedOption.value = highestGrade;
-                nextTick(() => {
-                  isUpdatingFromApi.value = false;
-                });
               }
             }
           }
@@ -260,9 +250,10 @@ watch(
   },
 );
 
-// 监听筛选条件变化，重置分页
+// 监听筛选条件变化，重置分页并重新请求
 watch([currentBtnIndex, selectedOption], () => {
   params.current = 1;
+  getCourseList();
 });
 </script>
 <style scoped lang="scss">

@@ -199,6 +199,7 @@ const params = reactive<CourseListParams>({
   size: 8,
   params: {
     title: '',
+    level: '',
   },
   t: new Date().getTime(),
 });
@@ -208,28 +209,24 @@ const total = ref(0);
 const levelFilter = ref('');
 const courseCategory = ref<number>();
 
-// 筛选条件变化时重置分页
+// 筛选条件变化时重置分页并重新请求
 watch([levelFilter, courseCategory], () => {
   params.current = 1;
+  getList();
 });
 
 const { courseList, courseLevelList } = storeToRefs(courseStore);
 
 const filteredTotal = computed(() => {
-  // 没有筛选条件时使用后端返回的总数，有筛选条件时使用前端筛选后的列表长度
-  const hasFilter = levelFilter.value || courseCategory.value;
-  return hasFilter ? courseListComputed.value.length : total.value;
+  // 等级筛选通过API传参，总数由后端返回；分类筛选仍在前端，需要特殊处理
+  const hasCategoryFilter = courseCategory.value;
+  return hasCategoryFilter ? courseListComputed.value.length : total.value;
 });
 
 const courseListComputed = computed(() => {
   let list = courseList.value;
 
-  // 按等级筛选
-  if (levelFilter.value) {
-    list = list.filter((course) => course.grade === levelFilter.value);
-  }
-
-  // 按分类筛选
+  // 按分类筛选（前端过滤，API不支持courseCategory参数）
   if (courseCategory.value) {
     list = list.filter((course) => course.courseCategory === courseCategory.value);
   }
@@ -259,6 +256,8 @@ function handleCreateCourse() {
 
 function getList() {
   loading.value = true;
+  // 同步等级筛选到 API 参数
+  params.params.level = levelFilter.value || '';
   getCourseListService(params)
     .then((res) => {
       if (res.code === 0) {
