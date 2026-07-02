@@ -107,16 +107,20 @@
               <div class="flex flex-col gap-5 question-list">
                 <div
                   v-if="papersList.length"
-                  class="relative p-5 bg-white rounded-lg question-item mouse-hover-float-shadow"
+                  class="relative p-5 bg-white rounded-lg overflow-hidden question-item mouse-hover-float-shadow"
                   :class="{ 'is-tablet': isTablet() }"
                   v-for="(item, index) in papersList"
                   :key="index"
                 >
+                  <span v-if="item.isFree" class="is-free-tag">免费</span>
+                  <span v-else-if="item.isActive" class="is-free-tag active">已激活</span>
+                  <span v-else class="is-free-tag not-active">未激活</span>
                   <div
                     class="flex items-center gap-2 mb-4 text-xl font-medium question-title text-50"
                   >
                     <span>{{ item.title }}</span>
                     <div v-if="item.isLast" class="h-6 px-2 text-sm custom-tag">上次训练</div>
+                    <div v-if="item.grade" class="h-6 px-2 text-sm custom-tag grade-tag">{{ item.grade }}</div>
                   </div>
                   <div class="flex flex-col gap-2 info-list">
                     <div v-for="(info, idx) in getQuestionInfoList(item)" :key="idx" class="flex">
@@ -129,7 +133,7 @@
                   <ElButton
                     class="absolute h-9 right-5 bottom-5"
                     type="primary"
-                    @click="conTrain(item.id, 13)"
+                    @click="conTrain(item, 13)"
                     >{{ item.isLast ? '继续训练' : '开始训练' }}</ElButton
                   >
                 </div>
@@ -167,6 +171,7 @@ import MyLearningIcon from '@/assets/images/home/icon/我的学习.svg';
 import MoralEducationIcon from '@/assets/images/home/icon/素养平台.svg';
 
 import MoreIcon from '@/assets/images/home/icon/更多.svg';
+import { useLayoutStore } from '@/stores/layout';
 import CourseCover from '@/assets/images/home/课程封面.png';
 import ExamCover from '@/assets/images/home/考试封面.png';
 
@@ -190,6 +195,7 @@ import TimeIcon from '@/assets/images/home/icon/icon-更新时间.svg';
 const isDev = import.meta.env.DEV;
 
 const router = useRouter();
+const layoutStore = useLayoutStore();
 const courseStore = useCourseStore();
 const userStore = useUserStore();
 
@@ -408,8 +414,12 @@ const getCheckProcess = () => {
   });
 };
 
-const conTrain = (repoId: number, mode: number) => {
-  gotoMoreClickPathFunc('/question-bank-training', repoId);
+const conTrain = (item: any, mode: number) => {
+  if (!item.isFree && !item.isActive) {
+    layoutStore.activeCodeDialogVisible = true;
+    return;
+  }
+  gotoMoreClickPathFunc('/question-bank-training', item.id);
 };
 
 function getHomeCourse() {
@@ -436,6 +446,17 @@ onMounted(() => {
     list.pop();
   }
 });
+
+// 监听激活成功，刷新题库列表
+watch(
+  () => layoutStore.activationSuccess,
+  (val) => {
+    if (val) {
+      layoutStore.activationSuccess = false;
+      getQuestionBankFun();
+    }
+  },
+);
 </script>
 
 <style scoped lang="scss">
@@ -546,6 +567,39 @@ onMounted(() => {
       padding-top: 2px;
       padding-bottom: 2px;
       border-radius: 4px;
+    }
+
+    .grade-tag {
+      width: auto;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
+    .is-free-tag {
+      position: absolute;
+      top: 5px;
+      right: -20px;
+      transform: rotate(45deg);
+      height: 20px;
+      width: 70px;
+      background-color: #fdebb3;
+      color: #ffc24b;
+      font-size: 12px;
+      text-align: center;
+      line-height: 20px;
+      z-index: 1;
+
+      &.not-active {
+        color: #fff;
+        background-color: #ccc;
+        font-size: 10px;
+      }
+
+      &.active {
+        color: #67c23a;
+        background-color: #e1f3d8;
+        font-size: 10px;
+      }
     }
   }
 }
