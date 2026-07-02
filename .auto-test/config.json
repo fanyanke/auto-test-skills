@@ -1,0 +1,63 @@
+{
+  "name": "view-ai-study",
+  "framework": "vue3",
+  "language": "typescript",
+  "baseUrl": "http://localhost:88/aistudy",
+  "devServerPort": 5678,
+  "codeFileExtensions": [".vue", ".ts", ".tsx"],
+  "qualityCheck": {
+    "lint": "npx eslint {files}",
+    "typeCheck": "npx vue-tsc -b"
+  },
+  "fileRouteMap": {
+    "src/views/home/**": { "route": "/home", "name": "首页" },
+    "src/views/course/**": { "route": "/course", "name": "课程管理（学生）" },
+    "src/views/course-detail/**": { "route": "/course/:id", "name": "课程详情" },
+    "src/views/course-review/**": { "route": "/course/:id/review", "name": "课程回顾" },
+    "src/views/user/**": { "route": "/user", "name": "个人中心" },
+    "src/views/login/**": { "route": "/login", "name": "登录页" },
+    "src/views/exam-center/**": { "route": "/exam-center", "name": "考试中心" },
+    "src/views/question-bank-training/**": { "route": "/question-bank-training", "name": "题库训练" },
+    "src/views/ai-tools/**": { "route": "/ai-tools", "name": "AI工具" },
+    "src/views/training-center/**": { "route": "/training-center", "name": "训练中心" },
+    "src/views/teacher/home/**": { "route": "/teacher/course-manage", "name": "教学管理首页" },
+    "src/views/teacher/course-manage/**": { "route": "/teacher/course-manage", "name": "课程管理（教师）" },
+    "src/views/teacher/create-course/**": { "route": "/teacher/course-manage/create-course", "name": "创建课程" },
+    "src/views/teacher/course-detail/**": { "route": "/teacher/course-manage/course-detail", "name": "课程详情（教师）" },
+    "src/views/teacher/course-record/**": { "route": "/teacher/course-record", "name": "授课记录" },
+    "src/views/teacher/course-record-list/**": { "route": "/teacher/course-record", "name": "授课记录列表" },
+    "src/views/teacher/course-record-detail/**": { "route": "/teacher/course-record/detail", "name": "查看作业" },
+    "src/views/teacher/class-practice/**": { "route": "/teacher/class-practice", "name": "课堂练习" },
+    "src/views/teacher/question-manage/**": { "route": "/teacher/question-manage", "name": "题库管理" },
+    "src/views/teacher/question-group/**": { "route": "/teacher/question-group", "name": "试题管理" },
+    "src/views/teacher/question-paper/**": { "route": "/teacher/question-paper", "name": "试卷管理" },
+    "src/views/teacher/courseware-manage/**": { "route": "/teacher/courseware-manage", "name": "课件管理" },
+    "src/views/teacher/offline-exam/**": { "route": "/teacher/offline-exam", "name": "线下考试" },
+    "src/views/teacher/exam-arrange/**": { "route": "/teacher/exam-arrange", "name": "考试编排" },
+    "src/views/teacher/exam-site/**": { "route": "/teacher/exam-site", "name": "考点考场" },
+    "src/views/teacher/marking-manage/**": { "route": "/teacher/marking-manage", "name": "阅卷管理" },
+    "src/views/teacher/exam-record/**": { "route": "/teacher/exam-record", "name": "考试记录" },
+    "src/views/teacher/exam-statistics/**": { "route": "/teacher/exam-statistics", "name": "考试统计" },
+    "src/views/teacher/mall/**": { "route": "/teacher/mall-code", "name": "激活码管理" },
+    "src/views/teacher/role-manage/**": { "route": "/teacher/role-manage", "name": "角色管理" },
+    "src/components/**": { "route": "dynamic", "name": "组件（需查找引用）" },
+    "src/stores/**": { "route": "dynamic", "name": "Store（需推断影响页面）" },
+    "src/api/**": { "route": "dynamic", "name": "API（需推断影响页面）" },
+    "src/router/**": { "route": "all", "name": "路由配置" }
+  },
+  "testScenarios": {
+    "/course": [
+      { "name": "页面加载", "type": "basic" },
+      { "name": "课程类型切换", "type": "interaction", "selector": "button:has-text('平台课程')", "action": "click" },
+      { "name": "等级筛选", "type": "interaction", "selector": ".filter-layout .el-select", "action": "click" }
+    ],
+    "/teacher/course-manage": [
+      { "name": "页面加载", "type": "basic" },
+      { "name": "等级筛选", "type": "interaction", "selector": ".filter-layout .el-select", "action": "click" },
+      { "name": "分类筛选", "type": "interaction", "selector": ".filter-layout .el-select:nth-child(2)", "action": "click" }
+    ],
+    "/teacher/course-record": [
+      { "name": "页面加载", "type": "basic" }
+    ]
+  }
+}
