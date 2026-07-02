@@ -2,7 +2,11 @@
   <div class="course-record-layout flex flex-col flex-1 p-4">
     <TeacherRouteBreadcrumb />
 
-    <RouterView> </RouterView>
+    <RouterView v-slot="{ Component }">
+      <keep-alive :include="['TeachingRecordsList']">
+        <component :is="Component" />
+      </keep-alive>
+    </RouterView>
   </div>
 </template>
 <script setup lang="ts">

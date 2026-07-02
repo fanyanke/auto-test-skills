@@ -180,6 +180,29 @@ import dayjs from 'dayjs';
 const router = useRouter();
 const schoolSwitchStore = useSchoolSwitchStore();
 
+/** 滚动容器 ref（对应模板中 .course-record-list-body），用于 keep-alive 场景下保存/恢复滚动位置 */
+const listBodyRef = ref<HTMLElement>();
+let savedScrollTop = 0;
+
+/** 实时监听滚动位置，onDeactivated 时 DOM 已脱离文档树，scrollTop 会被重置为 0 */
+const onScroll = (e: Event) => {
+  savedScrollTop = (e.target as HTMLElement).scrollTop;
+};
+
+onMounted(() => {
+  listBodyRef.value?.addEventListener('scroll', onScroll, { passive: true });
+});
+
+onBeforeUnmount(() => {
+  listBodyRef.value?.removeEventListener('scroll', onScroll);
+});
+
+onActivated(() => {
+  nextTick(() => {
+    listBodyRef.value?.scrollTo(0, savedScrollTop);
+  });
+});
+
 /** 接口请求参数：分页 + 筛选条件 */
 const params = reactive({
   current: 1,
