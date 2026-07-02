@@ -14,6 +14,13 @@
 
 1. **提交暂存区** — 当用户说"提交暂存区"时，只提交已 `git add` 的文件，不要自动 add 未暂存的文件。先用 `git status` 检查暂存区状态，然后直接 commit。
 
+## 自动测试规则
+
+- 每次完成代码修改（bug 修复、需求实现）后，自动调用 /auto-test
+- 修改涉及 .vue/.ts/.tsx 文件时触发
+- 仅修改 .md/.json/.scss 等不触发
+- 仅修改样式（CSS/SCSS）时跳过 UI 测试，只做代码质量检查
+
 ## 可用 Skills
 
 Skills 位于 `.claude/skills/` 目录，每个 skill 有独立的 `SKILL.md` 文件。
