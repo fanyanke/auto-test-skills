@@ -23,6 +23,7 @@ export interface CourseLevelResponse extends BaseResponse {
 export interface CourseListParams extends PageParamsType<{
   title?: string;
   grade?: string;
+  courseCategory?: number;
 }> {}
 
 /**

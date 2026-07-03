@@ -176,7 +176,7 @@ import CourseDefaultCover from '@/assets/images/course/课程默认封面.png';
 const courseCategoryOptions = [
   {
     id: 2,
-    title: '个人课程',
+    title: '机构课程',
   },
   {
     id: 1,
@@ -217,22 +217,10 @@ watch([gradeFilter, courseCategory], () => {
 
 const { courseList, courseLevelList } = storeToRefs(courseStore);
 
-const filteredTotal = computed(() => {
-  // 等级筛选通过API传参，总数由后端返回；分类筛选仍在前端，需要特殊处理
-  const hasCategoryFilter = courseCategory.value;
-  return hasCategoryFilter ? courseListComputed.value.length : total.value;
-});
+// 筛选通过API传参，总数由后端返回
+const filteredTotal = computed(() => total.value);
 
-const courseListComputed = computed(() => {
-  let list = courseList.value;
-
-  // 按分类筛选（前端过滤，API不支持courseCategory参数）
-  if (courseCategory.value) {
-    list = list.filter((course) => course.courseCategory === courseCategory.value);
-  }
-
-  return list;
-});
+const courseListComputed = computed(() => courseList.value);
 
 // 监听路由变化
 watch(
@@ -256,8 +244,9 @@ function handleCreateCourse() {
 
 function getList() {
   loading.value = true;
-  // 同步等级筛选到 API 参数
+  // 同步筛选到 API 参数
   params.params.grade = gradeFilter.value || '';
+  params.params.courseCategory = courseCategory.value || undefined;
   getCourseListService(params)
     .then((res) => {
       if (res.code === 0) {

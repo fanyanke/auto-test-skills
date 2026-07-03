@@ -48,7 +48,7 @@
   "testScenarios": {
     "/course": [
       { "name": "页面加载", "type": "basic" },
-      { "name": "课程类型切换", "type": "interaction", "selector": "button:has-text('平台课程')", "action": "click" },
+      { "name": "课程类型切换", "type": "interaction", "selector": "button:has-text('官方课程')", "action": "click" },
       { "name": "等级筛选", "type": "interaction", "selector": ".filter-layout .el-select", "action": "click" }
     ],
     "/teacher/course-manage": [

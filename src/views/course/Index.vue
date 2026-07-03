@@ -144,8 +144,8 @@ const total = ref(0);
 const currentBtnIndex = ref<number>(0);
 const btnInfoList = ref<BtnInfo[]>([
   { id: 0, name: '全部' },
-  { id: 1, name: '平台课程' },
-  { id: 2, name: '教师自创' },
+  { id: 1, name: '官方课程' },
+  { id: 2, name: '机构课程' },
 ]);
 
 const selectedOption = ref<string>();
@@ -153,30 +153,14 @@ const selectedOption = ref<string>();
 const courseList = ref<CourseDetail[]>([]);
 
 const courseInfoList = computed(() => {
-  let filteredCourseList: CourseDetail[] = [];
-  if (currentBtnIndex.value === 0) {
-    filteredCourseList = courseList.value;
-  } else if (currentBtnIndex.value === 1) {
-    // 使用courseCategory(课程分类)区分平台课程和教师自创（课程分类 1:平台课程, 2:教师自创）
-    filteredCourseList = courseList.value.filter(
-      (courseInfo) => courseInfo.courseCategory === 1,
-    );
-  } else if (currentBtnIndex.value === 2) {
-    filteredCourseList = courseList.value.filter(
-      (courseInfo) => courseInfo.courseCategory === 2,
-    );
-  }
   setTimeout(() => {
     loading.value = false;
   }, 500);
-  return filteredCourseList;
+  return courseList.value;
 });
 
-const filteredTotal = computed(() => {
-  // 等级筛选通过API传参，总数由后端返回；课程类型筛选仍在前端，需要特殊处理
-  const hasCategoryFilter = currentBtnIndex.value !== 0;
-  return hasCategoryFilter ? courseInfoList.value.length : total.value;
-});
+// 筛选通过API传参，总数由后端返回
+const filteredTotal = computed(() => total.value);
 
 /**
  * 点击课程类型按钮回调
@@ -197,8 +181,10 @@ function handleViewDetails(courseInfo: CourseDetail) {
 
 function getCourseList() {
   loading.value = true;
-  // 同步等级筛选到 API 参数
+  // 同步筛选到 API 参数
   params.params.grade = selectedOption.value || '';
+  // 课程分类筛选: 1=官方, 2=机构，全部不传
+  params.params.courseCategory = currentBtnIndex.value || undefined;
   // 此处需要根据角色调用不同接口，学生就调用学生专属接口，其它角色调用getCourseListService
   (isStudent() ? getStudentCourseListService : getCourseListService)(params)
     .then((res) => {
