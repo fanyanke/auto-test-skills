@@ -1,0 +1,11 @@
+{
+  "name": "auto-test-skills",
+  "description": "Auto-test and analyze-project skills for automated UI testing with Playwright/ChromeDevTools MCP. Analyze project structure to generate test configs, then run automated tests on code changes.",
+  "version": "1.0.0",
+  "author": {
+    "name": "fyk"
+  },
+  "license": "MIT",
+  "keywords": ["testing", "playwright", "ui-testing", "auto-test", "project-analysis"],
+  "skills": ["./skills/auto-test", "./skills/analyze-project"]
+}
