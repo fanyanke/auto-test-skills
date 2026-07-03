@@ -133,7 +133,7 @@ const params = reactive<CourseListParams>({
   size: 8,
   params: {
     title: '',
-    level: '',
+    grade: '',
   },
   t: new Date().getTime(),
 });
@@ -198,7 +198,7 @@ function handleViewDetails(courseInfo: CourseDetail) {
 function getCourseList() {
   loading.value = true;
   // 同步等级筛选到 API 参数
-  params.params.level = selectedOption.value || '';
+  params.params.grade = selectedOption.value || '';
   // 此处需要根据角色调用不同接口，学生就调用学生专属接口，其它角色调用getCourseListService
   (isStudent() ? getStudentCourseListService : getCourseListService)(params)
     .then((res) => {

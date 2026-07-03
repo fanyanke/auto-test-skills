@@ -12,7 +12,7 @@
             <span>创建课程</span>
           </ElButton>
           <div class="filter-layout flex gap-4">
-            <ElSelect clearable class="!w-40 !h-8" v-model="levelFilter" placeholder="等级筛选">
+            <ElSelect clearable class="!w-40 !h-8" v-model="gradeFilter" placeholder="等级筛选">
               <ElOption v-for="level in courseLevelList" :key="level.id" :value="level.title">
                 {{ level.title }}
               </ElOption>
@@ -199,18 +199,18 @@ const params = reactive<CourseListParams>({
   size: 8,
   params: {
     title: '',
-    level: '',
+    grade: '',
   },
   t: new Date().getTime(),
 });
 const loading = ref(false);
 const total = ref(0);
 
-const levelFilter = ref('');
+const gradeFilter = ref('');
 const courseCategory = ref<number>();
 
 // 筛选条件变化时重置分页并重新请求
-watch([levelFilter, courseCategory], () => {
+watch([gradeFilter, courseCategory], () => {
   params.current = 1;
   getList();
 });
@@ -257,7 +257,7 @@ function handleCreateCourse() {
 function getList() {
   loading.value = true;
   // 同步等级筛选到 API 参数
-  params.params.level = levelFilter.value || '';
+  params.params.grade = gradeFilter.value || '';
   getCourseListService(params)
     .then((res) => {
       if (res.code === 0) {
