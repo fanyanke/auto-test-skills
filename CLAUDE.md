@@ -18,6 +18,7 @@
 
 - 每次完成代码修改（bug 修复、需求实现）后，自动调用 /auto-test
 - 仅修改 .md/.json/.scss 等不触发
+- 测试基准 URL 从 `.env.development` 的 `VITE_TEST_BASE_URL` 读取
 - 配置文件：`.auto-test/config.json`（由 /analyze-project 生成）
 
 ## 可用 Skills

@@ -1,5 +1,15 @@
 <template>
-  <div class="flex flex-row gap-5 p-6 content cursor-pointer" @click="handleCourseClick">
+  <!-- 课程卡片组件 -->
+  <div class="relative flex flex-row gap-5 p-6 content cursor-pointer" @click="handleCourseClick">
+    <div
+      v-if="route.name === 'Home'"
+      class="absolute flex items-center justify-center gap-1 h-6 px-2 text-sm text-white rounded-lg top-2 right-2 z-10 bg-black/50"
+    >
+      <ElIcon class="!text-xs">
+        <component :is="isCourseActive ? Unlock : Lock" />
+      </ElIcon>
+      {{ isCourseActive ? '已激活' : '未激活' }}
+    </div>
     <img class="cover" :src="courseInfo.courseCover || CourseCover" alt="" />
     <div class="flex flex-col justify-between info flex-1">
       <div class="mb-4 text-xl font-medium title text-50">
@@ -43,6 +53,7 @@ import CourseCover from '@/assets/images/home/课程封面.png';
 import { checkNeedOpenActivationModal } from '@/utils/user';
 import { isAdmin, isStudent } from '@/utils';
 import { isTablet } from '@/utils/device';
+import { Lock, Unlock } from '@element-plus/icons-vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -59,6 +70,7 @@ const props = defineProps<{
 const emit = defineEmits<{}>();
 
 const isPseudoLive = computed(() => courseInfo.value.courseType === 1);
+const isCourseActive = computed(() => courseInfo.value.rawData?.isActive == 1);
 
 const cardList = computed(() => {
   let list = props.courseInfoCardList || [];
