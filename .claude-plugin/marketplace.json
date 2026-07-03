@@ -2,7 +2,7 @@
   "name": "auto-test-skills-marketplace",
   "id": "auto-test-skills-marketplace",
   "owner": {
-    "name": "fyk"
+    "name": "fanyanke"
   },
   "metadata": {
     "description": "Automated UI testing skills for Claude Code: project analysis + test execution with Playwright/ChromeDevTools MCP",
@@ -15,7 +15,7 @@
       "description": "Auto-test and analyze-project: analyze your project structure to generate test configs, then run automated UI tests on every code change",
       "version": "1.0.0",
       "author": {
-        "name": "fyk"
+        "name": "fanyanke"
       },
       "keywords": [
         "testing",

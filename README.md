@@ -15,7 +15,7 @@ Claude Code 自动测试技能包：项目分析 + UI 自动化测试。
 
 ```bash
 # 1. 注册市场
-claude plugin marketplace add https://github.com/fyk/auto-test-skills
+claude plugin marketplace add https://github.com/fanyanke/auto-test-skills
 
 # 2. 安装插件
 claude plugin install auto-test-skills@auto-test-skills-marketplace
@@ -30,7 +30,7 @@ claude plugin install auto-test-skills@auto-test-skills-marketplace
   "extraKnownMarketplaces": {
     "auto-test-skills-marketplace": {
       "source": {
-        "repo": "fyk/auto-test-skills",
+        "repo": "fanyanke/auto-test-skills",
         "source": "github"
       }
     }
